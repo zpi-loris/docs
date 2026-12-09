@@ -21,6 +21,12 @@
 
 #let distance_km = 10;
 
+#pdf.attach(
+  "assets/api-spec.html",
+  mime-type: "text/html",
+  description: "Interaktywna specyfikacja API"
+)
+
 = Wykaz symboli, oznaczeń i akronimów
 #table(
   columns: (auto, auto),
@@ -39,6 +45,8 @@
   integracji z innymi aplikacjami poprzez ustandaryzowany zestaw funkcji],
   [*REST*], [Architektura API (_RESTful API_) wykorzystująca jednorodną,
   bezstanową komunikację przy zachowaniu niezależności klienta od serwera.],
+  [*Endpoint*], [Adres URL na którym API otrzymuje zapytania. Najczęściej
+  przedstawiany bez prefixu składającego się z protokołu, domeny i portu],
   [*CLI*], [z ang. _Command Line Interface_ -- interfejs wiersza poleceń]
 )
 
@@ -162,6 +170,38 @@ zdarzeń zasilających automatyzacje. Aplikacja została napisana w języku C\#
 wykorzystując do tego środowisko Dotnet 10, oraz framework aplikacji webowych
 ASP.NET core.
 
+
+=== Specyfikacja REST API
+
+Na potrzeby dokumentacji wygenerowana została pełna specyfikacja API w
+standardzie OpenAPI. Załączony #link("assets/api-spec.html")[*plik*] zawiera
+statyczną stronę HTML przedstawiającą szczegóły. Poniżej znajduje się spis
+wszystkich endpointów.
+
+#let spec = json("assets/api-spec.json")
+#let http-methods = ("get", "post", "put", "patch", "delete")
+
+#let rows = ()
+#for (path, methods) in spec.paths {
+  for (method, details) in methods {
+    if lower(method) in http-methods {
+      rows.push([*#upper(method)*])
+      rows.push(raw(path))
+      rows.push([#details.at("summary", default: "-")])
+    }
+  }
+}
+
+#table(
+  columns: (auto, auto, 1fr),
+  inset: 7pt,
+  align: (center, left, left),
+  fill: (_, y) => if y == 0 { luma(235) } else if calc.odd(y) { luma(248) },
+  table.header(
+    [*Metoda*], [*Endpoint*], [*Opis (ang)*]
+  ),
+  ..rows
+)
 
 // Add bibliography and create Bibiliography section
 #bibliography("bibliography.bib")
