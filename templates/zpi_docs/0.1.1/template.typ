@@ -113,7 +113,7 @@
   pagebreak()
 
   // Main body.
-  set par(justify: true)
+  set par(justify: true, first-line-indent: 1.5em)
   set text(hyphenate: false)
   body
 }
