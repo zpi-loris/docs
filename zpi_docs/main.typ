@@ -85,7 +85,7 @@ składają się:
 
   [*Serwer aplikacji*],
   [],
-  [W stosie LoRaWAN odpowiada za szyfrowanie i odszyfrowywanie wychodzączych i
+  [Element w stosie LoRaWAN odpowiedzialny za szyfrowanie i odszyfrowywanie wychodzączych i
     przychodzących pakietów. Komunikuje się z serwerem sieciowym],
 
   [*Serwer sieciowy i aplikacyjny*],
