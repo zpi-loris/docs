@@ -32,6 +32,11 @@
   "0" * calc.max(0, width - s.len()) + s
 }
 
+#pdf.attach(
+  "assets/api-spec.html",
+  mime-type: "text/html",
+  description: "Interaktywna specyfikacja API"
+)
 
 = Wykaz symboli, oznaczeń i akronimów
 #table(
@@ -44,14 +49,19 @@
   [*CLI*], [z ang. _Command Line Interface_ -- interfejs wiersza poleceń],
   [*SoC*], [z ang. _System on a Chip_ -- system na chipie],
   [*ROM*], [z ang. _Read-Only Memory_ -- pamięć tylko do odczytu],
+  [*RTOS*], [z ang. _Real Time Operating System_ -- system czasu rzeczywistego],
+  [*API*], [Interfejs programistyczny udostępniany przez aplikację do
+  integracji z innymi aplikacjami poprzez ustandaryzowany zestaw funkcji],
+  [*REST*], [Architektura API (_RESTful API_) wykorzystująca jednorodną,
+  bezstanową komunikację przy zachowaniu niezależności klienta od serwera.],
+  [*Endpoint*], [Adres URL na którym API otrzymuje zapytania. Najczęściej
+  przedstawiany bez prefixu składającego się z protokołu, domeny i portu],
 )
 
 = Cel i zakres przedsięwzięcia
 Celem przedsięwzięcia jest wytworzenie energooszczędnego systemu zdalnej
-rozproszonej automatyki umożliwiającego komunikację na odległość do
-#distance_km~km#footnote[Odległość mierzona jest od urządzenia końcowego do bramki
-w linii prostej.]. Głównym obszarem jego zastosowań jest szeroko rozumiany
-agrobiznes.
+rozproszonej automatyki wielkoobszarowej. Głównym obszarem jego zastosowań jest
+szeroko rozumiany agrobiznes.
 
 Kluczowym elementem końcowego produktu jest umożliwienie użytkownikom
 monitorowania odczytów z urządzeń końcowych oraz automatyzacji ich pracy za
@@ -64,8 +74,8 @@ składają się:
 - prototypy przykładowych urządzeń końcowych,
 - framework do wytwarzania oprogramowania wbudowanego urządzeń końcowych,
 - prototyp bramki,
-- oprogramowanie serwerowe odpowiedzialne za akwizycję danych i logikę
-  automatyzacji,
+- oprogramowanie serwerowe odpowiedzialne za zbieranie oraz agregację danych i
+  logikę automatyzacji,
 - aplikacja CLI służąca do zarządzania urządzeniami końcowymi oraz
   regułami automatyzacji,
 - graficzny interfejs użytkownika służący do monitorowania pomiarów z czujników
@@ -77,15 +87,131 @@ składają się:
   inset: 5pt,
   align: (left, left, left),
   [*Pojęcie*], [*Synonimy*], [*Definicja*],
-  [*bramka LoRaWAN*], [bramka, GW (od ang. _Gateway_)], [#todo[]],
-  [*czujnik*], [sensor], [element elektroniczny zdolny do mierzenia warunków
-  otoczenia],
-  [*element wykonawczy*], [aktuator], [element elektroniczny zdolny do
-  oddziaływania na otoczenie],
-  [*urządzenie konćowe*], [], [urządzenie komunikujące się z bramką za pomocą
-  LoRaWAN],
+  [*LoRa*],
+  [],
+  [Technika modulacji radiowej, operująca na otwartym paśmie
+    868MHz. Warstwa fizyczna protokołu komunikacji LoRaWAN.],
+
+  [*LoRaWAN*], [], [Protokół komunikacji z wykorzystaniem technologii LoRa],
+  [*bramka LoRaWAN*],
+  [bramka, GW (od ang. _Gateway_)],
+  [Urządzenie odpowiedzialne za
+    propagację pakietów LoRaWAN oraz obustronną komunikację z urządzeniami
+    brzegowymi i serwerem sieciowym.],
+
+  [*Serwer sieciowy*],
+  [],
+  [Element stosu LoRaWAN odpowiedzialny ze deduplikację i
+    odbieranie przychodzących ramek LoRaWAN],
+
+  [*Serwer aplikacji*],
+  [],
+  [Element w stosie LoRaWAN odpowiedzialny za szyfrowanie i odszyfrowywanie wychodzączych i
+    przychodzących pakietów. Komunikuje się z serwerem sieciowym],
+
+  [*Serwer sieciowy i aplikacyjny*],
+  [Serwer ChirpStack],
+  [Urządzenie łączące funkcjonalność serwera sieciowego i serwera aplikacji. Oparty na otwartoźródłowym oprogramowaniu ChirpStack.],
+
+  [*czujnik*],
+  [sensor],
+  [Element elektroniczny zdolny do mierzenia warunków
+    otoczenia],
+
+  [*element wykonawczy*],
+  [aktuator],
+  [Element elektroniczny zdolny do
+    oddziaływania na otoczenie],
+
+  [*urządzenie końcowe*],
+  [urządzenie brzegowe],
+  [Urządzenie komunikujące się z bramką za pomocą
+    LoRaWAN],
+
   [*downlink*], [wiadomość downlink], [#todo[Nie mam na to teraz pomysłu]],
   [*uplink*], [wiadomość uplink], [#todo[Nie mam na to teraz pomysłu]]
+)
+
+#pagebreak()
+= Założenia wstępne
+Głównym ograniczeniem w planowaniu automatyzacji i monitorowania w rolnictwie jest
+ograniczony dostęp do infrastruktury sieciowej i energetycznej na rozległych
+połaciach terenu. Aby temu sprostać, za kluczowe kryteria w doborze technologii
+uznano energooszczędność oraz daleki zasięg komunikacji bezprzewodowej urządzeń
+brzegowych.
+
+Spełniając powyższe kryteria, system z powodzeniem będzie można wdrożyć na
+obszarach, na których automatyzacja nie była możliwa do tej pory z powodu
+warunków infrastrukturalnych. Dlatego wybrano technikę modulacji radiowej LoRa,
+// #TODO: Wstawić odwołanie do testów z zasięgu
+która skutecznie radzi sobie z energooszczędną komunikacją dalekiego zasięgu w
+zróżnicowanych warunkach.
+
+LoRa (od ang. Long Range) swój daleki zasięg zawdzięcza modulacji z widmem
+rozproszonym typu CSS, zwanym po polsku świergotowym. Ponieważ LoRa definiuje
+jedynie warstwę fizyczną jako protokół komunikacyjny wykorzystano LoRaWAN.
+Zapewnia on m.in. integralność dostarczonych pakietów, potwierdzenie
+dostarczenia oraz szyfrowanie.
+
+Do obsługi bramki oraz serwera sieciowego i aplikacyjnego wykorzystano
+otwartoźródłowe oprogramowanie ChirpStack @chirpstack_web. Pozwala to na
+wdrożenie gotowego do użytku rozwiązania rozwijanego przez społeczność,
+zapewniającego bezpieczną i niezawodną komunikację LoRaWAN.
+
+Jako środowisko do tworzenia oprogramowania i frameworku do urządzeń
+brzegowych, wybrano RTOS Zephyr, rozwijany pod patronatem The Linux Foundation.
+Wybór ten podyktowany został wymogiem wielowątkowości oraz nadawania
+priorytetów poszczególnym zadaniom (co pozwoliło na priorytetyzowanie zadań
+krytycznych, szczególnie ważnych w komunikacji bezprzewodowej). Dodatkowo
+Zephyr oferuje wiele gotowych modułów, które można zintegrować z własnym
+projektem, w tym moduł LoRaWAN, który upraszcza implementację protokołu w
+oprogramowaniu urządzeń. Istotną zaletą Zephyra jest także jego ugruntowana
+pozycja na rynku embedded jako jednego z najbardziej niezawodnych systemów
+czasu rzeczywistego @zephyr_turns_10.
+
+//#TODO: Frontend i backend. Dlaczego tak a nie inaczej
+
+= Projekt produktu programowego
+
+== Oprogramowanie serwerowe
+
+Oprogramowanie serwerowe to monolityczna platforma IoT do agregacji danych
+integrująca w sobie interfejs REST API, silnik reguł, oraz potok przetwarzania
+zdarzeń zasilających automatyzacje. Aplikacja została napisana w języku C\#
+wykorzystując do tego środowisko Dotnet 10, oraz framework aplikacji webowych
+ASP.NET core.
+
+
+=== Specyfikacja REST API
+
+Na potrzeby dokumentacji wygenerowana została pełna specyfikacja API w
+standardzie OpenAPI. Załączony #link("assets/api-spec.html")[*plik*] zawiera
+statyczną stronę HTML przedstawiającą szczegóły. Poniżej znajduje się spis
+wszystkich endpointów.
+
+#let spec = json("assets/api-spec.json")
+#let http-methods = ("get", "post", "put", "patch", "delete")
+
+#let rows = ()
+#for (path, methods) in spec.paths {
+  for (method, details) in methods {
+    if lower(method) in http-methods {
+      rows.push([*#upper(method)*])
+      rows.push(raw(path))
+      rows.push([#details.at("summary", default: "-")])
+    }
+  }
+}
+
+#table(
+  columns: (auto, auto, 1fr),
+  inset: 7pt,
+  align: (center, left, left),
+  fill: (_, y) => if y == 0 { luma(235) } else if calc.odd(y) { luma(248) },
+  table.header(
+    [*Metoda*], [*Endpoint*], [*Opis (ang)*]
+  ),
+  ..rows
 )
 
 = Specyfikacja wymagań na produkt programowy

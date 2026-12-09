@@ -1,0 +1,4316 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "Loris API",
+    "description": "Loris API for device management and automation",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5158/"
+    }
+  ],
+  "paths": {
+    "/auth": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Login user",
+        "description": "Authenticates a user and returns a JWT token if the credentials are valid.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request either syntactically or with json additional validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/automations/logs": {
+      "get": {
+        "tags": ["Automations"],
+        "summary": "Get automation logs",
+        "description": "Returns a list of automation logs for the specified date range.\nIf no date range is specified, the default is the last 24 hours.",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AutomationLogResponse"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AutomationLogResponse"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AutomationLogResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/automations/validate": {
+      "post": {
+        "tags": ["Automations"],
+        "summary": "Validate rules",
+        "description": "Validates a list of automation rules, returning any validation errors found.\nThis does not apply the rules yet",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/AutomationDto"
+                }
+              }
+            },
+            "text/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/AutomationDto"
+                }
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/AutomationDto"
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Success"
+          },
+          "422": {
+            "description": "Automation rules are invalid. Compiler validations failed",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutomationProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutomationProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutomationProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not authorized to request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request either syntactically or with json additional validation",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/automations/apply": {
+      "post": {
+        "tags": ["Automations"],
+        "summary": "Apply rules",
+        "description": "Applies a list of automation rules, returning any validation errors found.\nThis will apply the rules to the system if they are valid",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/AutomationDto"
+                }
+              }
+            },
+            "text/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/AutomationDto"
+                }
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/AutomationDto"
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Success"
+          },
+          "422": {
+            "description": "Automation rules are invalid. Compiler validations failed",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutomationProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutomationProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutomationProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not authorized to request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request either syntactically or with json additional validation",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/automations": {
+      "get": {
+        "tags": ["Automations"],
+        "summary": "Get current rules",
+        "description": "Returns the current automation rules applied to the system",
+        "responses": {
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AutomationDto"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AutomationDto"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AutomationDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/devices": {
+      "get": {
+        "tags": ["Devices"],
+        "summary": "Get all devices",
+        "description": "Fetches all devices with sensors and functions attached.",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Optionally, filter by device status. Accepts unions.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/DeviceStatus"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DeviceDetailsResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/devices/by-id/{id}": {
+      "get": {
+        "tags": ["Devices"],
+        "summary": "Get device by id",
+        "description": "Fetches a device identified by its unique ID\nwith definitions for sensors and functions attached.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceDetailsResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The device was not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": ["Devices"],
+        "summary": "Rename device by id",
+        "description": "Renames a device identified by its unique ID.\nReturns the updated device only.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenameDeviceRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenameDeviceRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenameDeviceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The device friendly name already exists \n            and/or is used by another device.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The device was not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request either syntactically or with json additional validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not authorized to request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/devices/by-eui/{devEui}": {
+      "get": {
+        "tags": ["Devices"],
+        "summary": "Get device by devEui",
+        "description": "Fetches a device identified by its unique LoraWAN devEUI address\nwith definitions for sensors and functions attached.",
+        "parameters": [
+          {
+            "name": "devEui",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceDetailsResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The device was not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": ["Devices"],
+        "summary": "Rename device by devEui",
+        "description": "Renames a device identified by its unique LoraWAN devEUI address.\nReturns the updated device only.",
+        "parameters": [
+          {
+            "name": "devEui",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenameDeviceRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenameDeviceRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenameDeviceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The device friendly name already exists \n            and/or is used by another device.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The device was not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request either syntactically or with json additional validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not authorized to request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": ["Devices"],
+        "summary": "Delete device by devEui",
+        "description": "Deletes a device identified by its unique LoraWAN devEUI address.\nFor a deletion to be successful, the device can't be in an ACTIVE state.\nIf the device is ACTIVE, it must be disconnected first.",
+        "parameters": [
+          {
+            "name": "devEui",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "force",
+            "in": "query",
+            "description": "If true, the device will be deleted even if it is accepted.\nThere will be a disconnect downlink scheduled for the device, but the results of this operation are ignored.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "404": {
+            "description": "The device was not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not authorized to request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The device is in a state that does not allow the requested operation.\n            This involves accept, disconnect, ignore and delete operations.\n            The device must be in a state that allows the requested operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/devices/by-name/{name}": {
+      "get": {
+        "tags": ["Devices"],
+        "summary": "Get device by name",
+        "description": "Fetches a device identified by its unique friendly name\nwith definitions for sensors and functions attached.",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceDetailsResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The device was not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": ["Devices"],
+        "summary": "Rename device by name",
+        "description": "Renames a device identified by its unique friendly name.\nReturns the updated device only.",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenameDeviceRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenameDeviceRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenameDeviceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The device friendly name already exists \n            and/or is used by another device.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The device was not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request either syntactically or with json additional validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not authorized to request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": ["Devices"],
+        "summary": "Delete device by name",
+        "description": "Deletes a device identified by its unique friendly name.\nFor a deletion to be successful, the device can't be in an ACTIVE state.\nIf the device is ACTIVE, it must be disconnected first.",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "force",
+            "in": "query",
+            "description": "If true, the device will be deleted even if it is accepted.\nThere will be a disconnect downlink scheduled for the device, but the results of this operation are ignored.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "404": {
+            "description": "The device was not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not authorized to request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The device is in a state that does not allow the requested operation.\n            This involves accept, disconnect, ignore and delete operations.\n            The device must be in a state that allows the requested operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/devices/by-id/{id}/accept": {
+      "post": {
+        "tags": ["Devices"],
+        "summary": "Accept device by id",
+        "description": "Accepts a device, forcing it to send reports instead of capabilities until disconnected.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The device is in a state that does not allow the requested operation.\n            This involves accept, disconnect, ignore and delete operations.\n            The device must be in a state that allows the requested operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The device was not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not authorized to request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The LoraWAN server returned an error when trying to perform the requested operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "The LoraWAN server did not respond in time when trying to perform the requested operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/devices/by-name/{name}/accept": {
+      "post": {
+        "tags": ["Devices"],
+        "summary": "Accept device by name",
+        "description": "Accepts a device, forcing it to send reports instead of capabilities until disconnected.",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The device is in a state that does not allow the requested operation.\n            This involves accept, disconnect, ignore and delete operations.\n            The device must be in a state that allows the requested operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The device was not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not authorized to request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The LoraWAN server returned an error when trying to perform the requested operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "The LoraWAN server did not respond in time when trying to perform the requested operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/devices/by-eui/{devEui}/accept": {
+      "post": {
+        "tags": ["Devices"],
+        "summary": "Accept device by devEui",
+        "description": "Accepts a device, forcing it to send reports instead of capabilities until disconnected.",
+        "parameters": [
+          {
+            "name": "devEui",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The device is in a state that does not allow the requested operation.\n            This involves accept, disconnect, ignore and delete operations.\n            The device must be in a state that allows the requested operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The device was not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not authorized to request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The LoraWAN server returned an error when trying to perform the requested operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "The LoraWAN server did not respond in time when trying to perform the requested operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/devices/by-id/{id}/ignore": {
+      "post": {
+        "tags": ["Devices"],
+        "summary": "Ignore device by id",
+        "description": "Marks the device as ignored in the application without affecting the device itself.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "revert",
+            "in": "query",
+            "description": "If true, the device will be un-ignored.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The device is in a state that does not allow the requested operation.\n            This involves accept, disconnect, ignore and delete operations.\n            The device must be in a state that allows the requested operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The device was not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not authorized to request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/devices/by-name/{name}/ignore": {
+      "post": {
+        "tags": ["Devices"],
+        "summary": "Ignore device by name",
+        "description": "Marks the device as ignored in the application without affecting the device itself.",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "revert",
+            "in": "query",
+            "description": "If true, the device will be un-ignored.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The device is in a state that does not allow the requested operation.\n            This involves accept, disconnect, ignore and delete operations.\n            The device must be in a state that allows the requested operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The device was not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not authorized to request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/devices/by-eui/{devEui}/ignore": {
+      "post": {
+        "tags": ["Devices"],
+        "summary": "Ignore device by devEui",
+        "description": "Marks the device as ignored in the application without affecting the device itself.",
+        "parameters": [
+          {
+            "name": "devEui",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "revert",
+            "in": "query",
+            "description": "If true, the device will be un-ignored.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The device is in a state that does not allow the requested operation.\n            This involves accept, disconnect, ignore and delete operations.\n            The device must be in a state that allows the requested operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The device was not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not authorized to request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/devices/by-id/{id}/disconnect": {
+      "post": {
+        "tags": ["Devices"],
+        "summary": "Disconnect device by id",
+        "description": "Disconnects a device, forcing it to send capabilities instead of reports until the next uplink.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "force",
+            "in": "query",
+            "description": "If true, the device will be disconnected even if it is not accepted.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The device is in a state that does not allow the requested operation.\n            This involves accept, disconnect, ignore and delete operations.\n            The device must be in a state that allows the requested operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The device was not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not authorized to request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The LoraWAN server returned an error when trying to perform the requested operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "The LoraWAN server did not respond in time when trying to perform the requested operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/devices/by-name/{name}/disconnect": {
+      "post": {
+        "tags": ["Devices"],
+        "summary": "Disconnect device by name",
+        "description": "Disconnects a device, forcing it to send capabilities instead of reports until the next uplink.",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "force",
+            "in": "query",
+            "description": "If true, the device will be disconnected even if it is not accepted.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The device is in a state that does not allow the requested operation.\n            This involves accept, disconnect, ignore and delete operations.\n            The device must be in a state that allows the requested operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The device was not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not authorized to request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The LoraWAN server returned an error when trying to perform the requested operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "The LoraWAN server did not respond in time when trying to perform the requested operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/devices/by-eui/{devEui}/disconnect": {
+      "post": {
+        "tags": ["Devices"],
+        "summary": "Disconnect device by devEui",
+        "description": "Disconnects a device, forcing it to send capabilities instead of reports until the next uplink.",
+        "parameters": [
+          {
+            "name": "devEui",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "force",
+            "in": "query",
+            "description": "If true, the device will be disconnected even if it is not accepted. Note that this is the only Disconnect\nendpoint that tries to disconnect the device even if it is not in the database.\nThis is because the device may have been accepted and then deleted/replaced without successfully disconnecting it.\nWe can still schedule a downlink to disconnect the device using it's devEUI, even if it is not in the database.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The device is in a state that does not allow the requested operation.\n            This involves accept, disconnect, ignore and delete operations.\n            The device must be in a state that allows the requested operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The device was not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not authorized to request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The LoraWAN server returned an error when trying to perform the requested operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "The LoraWAN server did not respond in time when trying to perform the requested operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/devices/by-id/{id}/replace": {
+      "post": {
+        "tags": ["Devices"],
+        "summary": "Replace device by id",
+        "description": "Replaces a device identified by its unique id.\nFor a replacement to be successful, the substitute device must have the same capabilities as the original device.\nThe replacement device will inherit the original device's friendly name and will be accepted automatically.\nThe substitute device must be in a PENDING state and not be ignored. The replacement will attempt to disconnect the original device, but\nthe results of this operation are ignored. The replacement device will be accepted regardless of the original device's state.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceReplaceRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceReplaceRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceReplaceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The substitute device is mismatched, or in a wrong\n            state to proceed with the replacement",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The device was not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request either syntactically or with json additional validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not authorized to request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The LoraWAN server returned an error when trying to perform the requested operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "The LoraWAN server did not respond in time when trying to perform the requested operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/devices/by-name/{name}/replace": {
+      "post": {
+        "tags": ["Devices"],
+        "summary": "Replace device by name",
+        "description": "Replaces a device identified by its unique friendly name.\nFor a replacement to be successful, the substitute device must have the same capabilities as the original device.\nThe replacement device will inherit the original device's friendly name and will be accepted automatically.\nThe substitute device must be in a PENDING state and not be ignored. The replacement will attempt to disconnect the original device, but\nthe results of this operation are ignored. The replacement device will be accepted regardless of the original device's state.",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceReplaceRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceReplaceRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceReplaceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The substitute device is mismatched, or in a wrong\n            state to proceed with the replacement",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The device was not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request either syntactically or with json additional validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not authorized to request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The LoraWAN server returned an error when trying to perform the requested operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "The LoraWAN server did not respond in time when trying to perform the requested operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/devices/by-eui/{devEui}/replace": {
+      "post": {
+        "tags": ["Devices"],
+        "summary": "Replace device by devEui",
+        "description": "Replaces a device identified by its unique LoraWAN devEUI address.\nFor a replacement to be successful, the substitute device must have the same capabilities as the original device.\nThe replacement device will inherit the original device's friendly name and will be accepted automatically.\nThe substitute device must be in a PENDING state and not be ignored. The replacement will attempt to disconnect the original device, but\nthe results of this operation are ignored. The replacement device will be accepted regardless of the original device's state.",
+        "parameters": [
+          {
+            "name": "devEui",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceReplaceRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceReplaceRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceReplaceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The substitute device is mismatched, or in a wrong\n            state to proceed with the replacement",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The device was not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request either syntactically or with json additional validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not authorized to request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The LoraWAN server returned an error when trying to perform the requested operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "The LoraWAN server did not respond in time when trying to perform the requested operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/devices/by-id/{deviceId}": {
+      "delete": {
+        "tags": ["Devices"],
+        "summary": "Delete device by id",
+        "description": "Deletes a device identified by its unique id.\nFor a deletion to be successful, the device can't be in an ACTIVE state.\nIf the device is ACTIVE, it must be disconnected first.",
+        "parameters": [
+          {
+            "name": "deviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "force",
+            "in": "query",
+            "description": "If true, the device will be deleted even if it is accepted.\nThere will be a disconnect downlink scheduled for the device, but the results of this operation are ignored.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "404": {
+            "description": "The device was not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not authorized to request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The device is in a state that does not allow the requested operation.\n            This involves accept, disconnect, ignore and delete operations.\n            The device must be in a state that allows the requested operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/functions/{id}/invoke": {
+      "post": {
+        "tags": ["Functions"],
+        "summary": "Invoke device function by id",
+        "description": "Invokes a device function by providing its unique identifier\nand optional function argument in the request body. The request is validated against\nthe function's expected parameters, and if successful, the downlink call is scheduled.\nThe successful responnse is not a confirmation of the function execution on the device,\nbut rather a confirmation that the request has been accepted and scheduled for execution.\nThe time of the actual function execution on the device may vary based on the device's uplinks frequency.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The ID of the function to invoke.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "wakeAfter",
+            "in": "query",
+            "description": "Optionally specify the inverval (seconds) after which the device must wake outside of it's regular schedule.",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": ["integer", "string"],
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The request body containing the parameters for the function.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CallFunctionRequest"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CallFunctionRequest"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CallFunctionRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The sensor was not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request either syntactically or with json additional validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not authorized to request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Success",
+            "content": {
+              "application/json": {}
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/me": {
+      "get": {
+        "tags": ["Identity"],
+        "summary": "Get current user",
+        "description": "Retrieves the details of the currently authenticated user.",
+        "responses": {
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": ["Identity"],
+        "summary": "Update current user",
+        "description": "Updates the details of the currently authenticated user.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMeRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMeRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request either syntactically or with json additional validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The given username is already taken. Username must be unique",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/sensors/{id}/readings": {
+      "get": {
+        "tags": ["Sensors"],
+        "summary": "Get sensor readings by id",
+        "description": "Retrieves sensor readings for a specific sensor identified by its unique ID.\nThe readings can be filtered based on a specified time range\nusing the 'from' and 'to' query parameters. The response will contain\na collection of sensor readings within the specified time frame",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "The start datetime for filtering sensor readings. Defaults to Now() - 1 day when ommited",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "The end datetime for filtering sensor readings. Defaults to Now() when ommited",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SensorReadingResponse"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The sensor was not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/sensors/{id}/readings-average": {
+      "get": {
+        "tags": ["Sensors"],
+        "summary": "Gets averaged sensor reading by ID",
+        "description": "Retrieves <b>numeric</b> readings for a specific sensor identified by its unique ID.\nThe readings are grouped over specified time interval, and the average, min and max are returned.\nThe readings can be filtered based on a specified time range\nusing the 'from' and 'to' query parameters.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "The start datetime for filtering sensor readings. Defaults to Now() - 1 day when ommited",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "The end datetime for filtering sensor readings. Defaults to Now() when ommited",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "interval",
+            "in": "query",
+            "description": "The time interval for grouping. Defaults to 5min when ommited",
+            "schema": {
+              "pattern": "^-?(\\d+\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SensorReadingAverageResponse"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The sensor was not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The sensor must be numeric (float or int)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/users": {
+      "get": {
+        "tags": ["Users"],
+        "summary": "Get all users",
+        "description": "Fetches a list of all users in the system.",
+        "parameters": [
+          {
+            "name": "role",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Role"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not authorized to request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UserResponse"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": ["Users"],
+        "summary": "Create new user",
+        "description": "Creates a new user with specified role.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUserRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUserRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUserRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not authorized to request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "User created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request either syntactically or with json additional validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The given username is already taken. Username must be unique",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/users/{userId}": {
+      "get": {
+        "tags": ["Users"],
+        "summary": "Get user by ID",
+        "description": "Fetches specific user identified by userId.",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not authorized to request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The user was not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": ["Users"],
+        "summary": "Update user by ID",
+        "description": "Updates the details of a specific user identified by userId.",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUserRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUserRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUserRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not authorized to request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request either syntactically or with json additional validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The given username is already taken. Username must be unique",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The user was not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": ["Users"],
+        "summary": "Delete user by ID",
+        "description": "Deletes a specific user identified by userId.",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not authorized to request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Success",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "404": {
+            "description": "The user was not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AutomationDto": {
+        "required": ["id", "name", "triggers", "conditions", "actions"],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "triggers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ITriggerDto"
+            }
+          },
+          "conditions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IConditionDto"
+            }
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IActionDto"
+            }
+          }
+        }
+      },
+      "AutomationFieldError": {
+        "required": ["pointer", "value", "details"],
+        "type": "object",
+        "properties": {
+          "pointer": {
+            "type": "string"
+          },
+          "value": {},
+          "details": {
+            "type": "string"
+          }
+        }
+      },
+      "AutomationLogResponse": {
+        "type": "object",
+        "properties": {
+          "trigger": {
+            "$ref": "#/components/schemas/ITriggerDto"
+          },
+          "time": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "metConditions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MetConditionResponse"
+            }
+          },
+          "action": {
+            "$ref": "#/components/schemas/IActionDto"
+          },
+          "succeed": {
+            "type": "boolean"
+          },
+          "error": {
+            "type": ["null", "string"]
+          }
+        }
+      },
+      "AutomationProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": ["null", "string"]
+          },
+          "title": {
+            "type": ["null", "string"]
+          },
+          "status": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": ["null", "integer", "string"],
+            "format": "int32"
+          },
+          "detail": {
+            "type": ["null", "string"]
+          },
+          "instance": {
+            "type": ["null", "string"]
+          },
+          "invalidRules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InvalidRule"
+            }
+          }
+        }
+      },
+      "CallFunctionRequest": {
+        "required": ["arg"],
+        "type": "object",
+        "properties": {
+          "arg": {
+            "oneOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "pattern": "^-?(?:0|[1-9]\\d*)$",
+                "type": ["integer", "string"],
+                "format": "int32"
+              },
+              {
+                "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+                "type": ["number", "string"],
+                "format": "float"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        }
+      },
+      "CreateUserRequest": {
+        "required": ["username", "password", "role"],
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          }
+        }
+      },
+      "DataBehaviour": {
+        "enum": ["overlap", "discard"]
+      },
+      "DevEui": {
+        "maxLength": 16,
+        "minLength": 16,
+        "pattern": "^[0-9a-fA-F]{16}$",
+        "type": "string"
+      },
+      "DeviceDetailsResponse": {
+        "required": [
+          "deviceId",
+          "devEui",
+          "deviceName",
+          "friendlyName",
+          "lastSeen",
+          "deviceStatus"
+        ],
+        "type": "object",
+        "properties": {
+          "deviceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "devEui": {
+            "$ref": "#/components/schemas/DevEui"
+          },
+          "deviceName": {
+            "type": "string"
+          },
+          "friendlyName": {
+            "type": "string"
+          },
+          "lastSeen": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "deviceStatus": {
+            "$ref": "#/components/schemas/DeviceStatus"
+          },
+          "functions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FunctionResponse"
+            }
+          },
+          "sensors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SensorResponse"
+            }
+          }
+        }
+      },
+      "DeviceReplaceRequest": {
+        "required": ["with"],
+        "type": "object",
+        "properties": {
+          "with": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DevEui"
+              },
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "readingsBehaviour": {
+            "default": "discard",
+            "$ref": "#/components/schemas/DataBehaviour"
+          }
+        }
+      },
+      "DeviceResponse": {
+        "required": [
+          "deviceId",
+          "devEui",
+          "deviceName",
+          "friendlyName",
+          "lastSeen",
+          "deviceStatus"
+        ],
+        "type": "object",
+        "properties": {
+          "deviceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "devEui": {
+            "$ref": "#/components/schemas/DevEui"
+          },
+          "deviceName": {
+            "type": "string"
+          },
+          "friendlyName": {
+            "type": "string"
+          },
+          "lastSeen": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "deviceStatus": {
+            "$ref": "#/components/schemas/DeviceStatus"
+          }
+        }
+      },
+      "DeviceStatus": {
+        "enum": ["pending", "ignored", "active", "disconnected"]
+      },
+      "FuncArgType": {
+        "enum": ["unspecified", "void", "int", "float", "string", "bool"]
+      },
+      "FunctionResponse": {
+        "type": "object",
+        "properties": {
+          "functionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "deviceFunctionId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": ["integer", "string"],
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "argType": {
+            "$ref": "#/components/schemas/FuncArgType"
+          }
+        }
+      },
+      "HttpHeader": {
+        "required": ["header", "value"],
+        "type": "object",
+        "properties": {
+          "header": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        }
+      },
+      "IActionDto": {
+        "required": ["$type"],
+        "type": "object",
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/IActionDtoExampleActionDto"
+          },
+          {
+            "$ref": "#/components/schemas/IActionDtoDeviceCallActionDto"
+          },
+          {
+            "$ref": "#/components/schemas/IActionDtoHttpRequestActionDto"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "$type",
+          "mapping": {
+            "example": "#/components/schemas/IActionDtoExampleActionDto",
+            "device-call": "#/components/schemas/IActionDtoDeviceCallActionDto",
+            "http": "#/components/schemas/IActionDtoHttpRequestActionDto"
+          }
+        }
+      },
+      "IActionDtoDeviceCallActionDto": {
+        "required": ["function", "device"],
+        "properties": {
+          "$type": {
+            "enum": ["device-call"],
+            "type": "string"
+          },
+          "value": {
+            "oneOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "pattern": "^-?(?:0|[1-9]\\d*)$",
+                "type": ["integer", "string"],
+                "format": "int32"
+              },
+              {
+                "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+                "type": ["number", "string"],
+                "format": "float"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "wake-after": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": ["null", "integer", "string"],
+            "format": "int32"
+          },
+          "function": {
+            "type": "string"
+          },
+          "device": {
+            "type": "string"
+          }
+        }
+      },
+      "IActionDtoExampleActionDto": {
+        "required": ["name"],
+        "properties": {
+          "$type": {
+            "enum": ["example"],
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "IActionDtoHttpRequestActionDto": {
+        "properties": {
+          "$type": {
+            "enum": ["http"],
+            "type": "string"
+          },
+          "get": {
+            "type": ["null", "string"]
+          },
+          "post": {
+            "type": ["null", "string"]
+          },
+          "put": {
+            "type": ["null", "string"]
+          },
+          "patch": {
+            "type": ["null", "string"]
+          },
+          "delete": {
+            "type": ["null", "string"]
+          },
+          "text": {
+            "type": ["null", "string"]
+          },
+          "json": {
+            "type": ["null", "string"]
+          },
+          "headers": {
+            "type": ["null", "array"],
+            "items": {
+              "$ref": "#/components/schemas/HttpHeader"
+            }
+          }
+        }
+      },
+      "IConditionDto": {
+        "required": ["$type"],
+        "type": "object",
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/IConditionDtoExampleConditionDto"
+          },
+          {
+            "$ref": "#/components/schemas/IConditionDtoTimeConditionDto"
+          },
+          {
+            "$ref": "#/components/schemas/IConditionDtoSensorConditionDto"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "$type",
+          "mapping": {
+            "example": "#/components/schemas/IConditionDtoExampleConditionDto",
+            "time": "#/components/schemas/IConditionDtoTimeConditionDto",
+            "sensor": "#/components/schemas/IConditionDtoSensorConditionDto"
+          }
+        }
+      },
+      "IConditionDtoExampleConditionDto": {
+        "required": ["name"],
+        "properties": {
+          "$type": {
+            "enum": ["example"],
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "IConditionDtoSensorConditionDto": {
+        "required": ["sensor", "device"],
+        "properties": {
+          "$type": {
+            "enum": ["sensor"],
+            "type": "string"
+          },
+          "is": {
+            "oneOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "pattern": "^-?(?:0|[1-9]\\d*)$",
+                "type": ["integer", "string"],
+                "format": "int32"
+              },
+              {
+                "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+                "type": ["number", "string"],
+                "format": "float"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "not": {
+            "oneOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "pattern": "^-?(?:0|[1-9]\\d*)$",
+                "type": ["integer", "string"],
+                "format": "int32"
+              },
+              {
+                "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+                "type": ["number", "string"],
+                "format": "float"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "above": {
+            "oneOf": [
+              {
+                "pattern": "^-?(?:0|[1-9]\\d*)$",
+                "type": ["integer", "string"],
+                "format": "int32"
+              },
+              {
+                "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+                "type": ["number", "string"],
+                "format": "float"
+              }
+            ]
+          },
+          "below": {
+            "oneOf": [
+              {
+                "pattern": "^-?(?:0|[1-9]\\d*)$",
+                "type": ["integer", "string"],
+                "format": "int32"
+              },
+              {
+                "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+                "type": ["number", "string"],
+                "format": "float"
+              }
+            ]
+          },
+          "sensor": {
+            "type": "string"
+          },
+          "device": {
+            "type": "string"
+          }
+        }
+      },
+      "IConditionDtoTimeConditionDto": {
+        "properties": {
+          "$type": {
+            "enum": ["time"],
+            "type": "string"
+          },
+          "after": {
+            "oneOf": [
+              {
+                "pattern": "^-?(\\d+\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$",
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/TimeMap"
+              }
+            ]
+          },
+          "before": {
+            "oneOf": [
+              {
+                "pattern": "^-?(\\d+\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$",
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/TimeMap"
+              }
+            ]
+          }
+        }
+      },
+      "InvalidRule": {
+        "required": ["id", "name"],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "errors": {
+            "type": ["null", "array"],
+            "items": {
+              "$ref": "#/components/schemas/AutomationFieldError"
+            }
+          }
+        }
+      },
+      "ITriggerDto": {
+        "required": ["$type"],
+        "type": "object",
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/ITriggerDtoTimeTriggerDto"
+          },
+          {
+            "$ref": "#/components/schemas/ITriggerDtoExampleTriggerDto"
+          },
+          {
+            "$ref": "#/components/schemas/ITriggerDtoSensorCrossedTriggerDto"
+          },
+          {
+            "$ref": "#/components/schemas/ITriggerDtoSensorTriggerDto"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "$type",
+          "mapping": {
+            "time": "#/components/schemas/ITriggerDtoTimeTriggerDto",
+            "example": "#/components/schemas/ITriggerDtoExampleTriggerDto",
+            "sensor-crossed": "#/components/schemas/ITriggerDtoSensorCrossedTriggerDto",
+            "sensor": "#/components/schemas/ITriggerDtoSensorTriggerDto"
+          }
+        }
+      },
+      "ITriggerDtoExampleTriggerDto": {
+        "required": ["name", "value"],
+        "properties": {
+          "$type": {
+            "enum": ["example"],
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "value": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": ["integer", "string"],
+            "format": "int32"
+          }
+        }
+      },
+      "ITriggerDtoSensorCrossedTriggerDto": {
+        "required": ["value", "sensor", "device"],
+        "properties": {
+          "$type": {
+            "enum": ["sensor-crossed"],
+            "type": "string"
+          },
+          "value": {
+            "oneOf": [
+              {
+                "pattern": "^-?(?:0|[1-9]\\d*)$",
+                "type": ["integer", "string"],
+                "format": "int32"
+              },
+              {
+                "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+                "type": ["number", "string"],
+                "format": "float"
+              }
+            ]
+          },
+          "topBottom": {
+            "type": "boolean"
+          },
+          "sensor": {
+            "type": "string"
+          },
+          "device": {
+            "type": "string"
+          }
+        }
+      },
+      "ITriggerDtoSensorTriggerDto": {
+        "required": ["sensor", "device"],
+        "properties": {
+          "$type": {
+            "enum": ["sensor"],
+            "type": "string"
+          },
+          "changed": {
+            "type": ["null", "boolean"]
+          },
+          "crossed": {
+            "oneOf": [
+              {
+                "pattern": "^-?(?:0|[1-9]\\d*)$",
+                "type": ["integer", "string"],
+                "format": "int32"
+              },
+              {
+                "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+                "type": ["number", "string"],
+                "format": "float"
+              }
+            ]
+          },
+          "top-bottom": {
+            "type": ["null", "boolean"]
+          },
+          "above": {
+            "oneOf": [
+              {
+                "pattern": "^-?(?:0|[1-9]\\d*)$",
+                "type": ["integer", "string"],
+                "format": "int32"
+              },
+              {
+                "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+                "type": ["number", "string"],
+                "format": "float"
+              }
+            ]
+          },
+          "below": {
+            "oneOf": [
+              {
+                "pattern": "^-?(?:0|[1-9]\\d*)$",
+                "type": ["integer", "string"],
+                "format": "int32"
+              },
+              {
+                "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+                "type": ["number", "string"],
+                "format": "float"
+              }
+            ]
+          },
+          "value": {
+            "oneOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "pattern": "^-?(?:0|[1-9]\\d*)$",
+                "type": ["integer", "string"],
+                "format": "int32"
+              },
+              {
+                "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+                "type": ["number", "string"],
+                "format": "float"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "sensor": {
+            "type": "string"
+          },
+          "device": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ITriggerDtoTimeTriggerDto": {
+        "required": ["time"],
+        "properties": {
+          "$type": {
+            "enum": ["time"],
+            "type": "string"
+          },
+          "time": {
+            "oneOf": [
+              {
+                "pattern": "^-?(\\d+\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$",
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/TimeMap"
+              }
+            ]
+          }
+        }
+      },
+      "LoginRequest": {
+        "required": ["username", "password"],
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        }
+      },
+      "LoginResponse": {
+        "required": ["token", "expiresAt"],
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "MetConditionResponse": {
+        "required": ["condition", "met"],
+        "type": "object",
+        "properties": {
+          "condition": {
+            "$ref": "#/components/schemas/IConditionDto"
+          },
+          "met": {
+            "type": "boolean"
+          }
+        }
+      },
+      "RenameDeviceRequest": {
+        "required": ["newFriendlyName"],
+        "type": "object",
+        "properties": {
+          "newFriendlyName": {
+            "type": "string"
+          }
+        }
+      },
+      "ResultProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": ["null", "string"]
+          },
+          "title": {
+            "type": ["null", "string"]
+          },
+          "status": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": ["null", "integer", "string"],
+            "format": "int32"
+          },
+          "detail": {
+            "type": ["null", "string"]
+          },
+          "instance": {
+            "type": ["null", "string"]
+          },
+          "errorCode": {
+            "type": ["null", "string"]
+          }
+        }
+      },
+      "Role": {
+        "enum": ["admin", "viewer"]
+      },
+      "SensorReadingAverageResponse": {
+        "type": "object",
+        "properties": {
+          "time": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "average": {
+            "oneOf": [
+              {
+                "pattern": "^-?(?:0|[1-9]\\d*)$",
+                "type": ["integer", "string"],
+                "format": "int32"
+              },
+              {
+                "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+                "type": ["number", "string"],
+                "format": "float"
+              }
+            ]
+          },
+          "min": {
+            "oneOf": [
+              {
+                "pattern": "^-?(?:0|[1-9]\\d*)$",
+                "type": ["integer", "string"],
+                "format": "int32"
+              },
+              {
+                "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+                "type": ["number", "string"],
+                "format": "float"
+              }
+            ]
+          },
+          "max": {
+            "oneOf": [
+              {
+                "pattern": "^-?(?:0|[1-9]\\d*)$",
+                "type": ["integer", "string"],
+                "format": "int32"
+              },
+              {
+                "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+                "type": ["number", "string"],
+                "format": "float"
+              }
+            ]
+          },
+          "count": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": ["integer", "string"],
+            "format": "int32"
+          }
+        }
+      },
+      "SensorReadingResponse": {
+        "type": "object",
+        "properties": {
+          "time": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "value": {
+            "oneOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "pattern": "^-?(?:0|[1-9]\\d*)$",
+                "type": ["integer", "string"],
+                "format": "int32"
+              },
+              {
+                "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+                "type": ["number", "string"],
+                "format": "float"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        }
+      },
+      "SensorResponse": {
+        "type": "object",
+        "properties": {
+          "sensorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "deviceSensorId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": ["integer", "string"],
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "valueType": {
+            "$ref": "#/components/schemas/SensorValueType"
+          },
+          "semantics": {
+            "$ref": "#/components/schemas/SensorSemantics"
+          },
+          "unit": {
+            "type": ["null", "string"]
+          }
+        }
+      },
+      "SensorSemantics": {
+        "enum": [
+          "unspecified",
+          "universal",
+          "temperature",
+          "pressure",
+          "frequency",
+          "moisture",
+          "uptime",
+          "area",
+          "distance",
+          "duration",
+          "illuminance",
+          "water",
+          "weight",
+          "aqi",
+          "co2",
+          "pm1",
+          "pm25",
+          "pm4",
+          "pm10",
+          "humidity",
+          "windSpeed",
+          "battery",
+          "energy",
+          "voltage",
+          "current",
+          "dataRate",
+          "dataSize",
+          "signalStrength",
+          "ph",
+          "potassium",
+          "phosphorus",
+          "nitrogen"
+        ]
+      },
+      "SensorValueType": {
+        "enum": ["unspecified", "int", "float", "text", "bool"]
+      },
+      "TimeMap": {
+        "required": ["hour"],
+        "type": "object",
+        "properties": {
+          "hour": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": ["integer", "string"],
+            "format": "int32"
+          },
+          "minute": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": ["integer", "string"],
+            "format": "int32",
+            "default": 0
+          }
+        }
+      },
+      "UpdateMeRequest": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": ["null", "string"]
+          },
+          "password": {
+            "type": ["null", "string"]
+          }
+        }
+      },
+      "UpdateUserRequest": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": ["null", "string"]
+          },
+          "password": {
+            "type": ["null", "string"]
+          },
+          "role": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Role"
+              }
+            ]
+          }
+        }
+      },
+      "UserResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "username": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          }
+        }
+      },
+      "ValidationProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": ["null", "string"]
+          },
+          "title": {
+            "type": ["null", "string"]
+          },
+          "status": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": ["null", "integer", "string"],
+            "format": "int32"
+          },
+          "detail": {
+            "type": ["null", "string"]
+          },
+          "instance": {
+            "type": ["null", "string"]
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "Bearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "Json Web Token"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Auth"
+    },
+    {
+      "name": "Automations"
+    },
+    {
+      "name": "Devices"
+    },
+    {
+      "name": "Functions"
+    },
+    {
+      "name": "Identity"
+    },
+    {
+      "name": "Sensors"
+    },
+    {
+      "name": "Users"
+    }
+  ]
+}
+
