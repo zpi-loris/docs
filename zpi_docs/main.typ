@@ -27,16 +27,19 @@
   inset: 5pt,
   align: (left, left),
   [*Akronim*], [*Definicja*],
-  [*Framework*], [szkielet programistyczny do budowy aplikacji, definiujący
-  jej strukturę oraz reguły działania],
-  [*CLI*], [z ang. _Command Line Interface_ -- interfejs wiersza poleceń]
+  [*Framework*],
+  [szkielet programistyczny do budowy aplikacji, definiujący
+    jej strukturę oraz reguły działania],
+
+  [*CLI*], [z ang. _Command Line Interface_ -- interfejs wiersza poleceń],
+  [*RTOS*], [z ang. _Real Time Operating System_ -- system czasu rzeczywistego],
 )
 
 = Cel i zakres przedsięwzięcia
 Celem przedsięwzięcia jest wytworzenie energooszczędnego systemu zdalnej
 rozproszonej automatyki umożliwiającego komunikację na odległość do
 #distance_km~km#footnote[Odległość mierzona jest od urządzenia końcowego do bramki
-w linii prostej.]. Głównym obszarem jego zastosowań jest szeroko rozumiany
+  w linii prostej.]. Głównym obszarem jego zastosowań jest szeroko rozumiany
 agrobiznes.
 
 Kluczowym elementem końcowego produktu jest umożliwienie użytkownikom
@@ -63,50 +66,89 @@ składają się:
   inset: 5pt,
   align: (left, left, left),
   [*Pojęcie*], [*Synonimy*], [*Definicja*],
-  [*bramka LoRaWAN*], [bramka, GW (od ang. _Gateway_)], [#lorem(20)],
-  [*czujnik*], [sensor], [element elektroniczny zdolny do mierzenia warunków
-  otoczenia],
-  [*element wykonawczy*], [aktuator], [element elektroniczny zdolny do
-  oddziaływania na otoczenie],
-  [*urządzenie konćowe*], [], [urządzenie komunikujące się z bramką za pomocą
-  LoRaWAN]
+  [*LoRa*],
+  [],
+  [Technika modulacji radiowej, operująca na otwartym paśmie
+    868MHz. Warstwa fizyczna protokołu komunikacji LoRaWAN.],
+
+  [*LoRaWAN*], [], [Protokół komunikacji z wykorzystaniem technologii LoRa],
+  [*bramka LoRaWAN*],
+  [bramka, GW (od ang. _Gateway_)],
+  [Odpowiedzialna za
+    propagację pakietów LoRaWAN oraz obustronną komunikację z urządzeniami
+    brzegowymi i serwerem sieciowym.],
+
+  [*Serwer sieciowy*],
+  [],
+  [W stosie LoRaWAN odpowiada ze deduplikację i
+    odbieranie przychodzących ramek LoRaWAN],
+
+  [*Serwer aplikacji*],
+  [],
+  [W stosie LoRaWAN odpowiada za szyfrowanie i odszyfrowywanie wychodzączych i
+    przychodzących pakietów. Komunikuje się z serwerem sieciowym],
+
+  [*Serwer sieciowy i aplikacyjny*],
+  [Serwer ChirpStack],
+  [Łączy funkcjonalność serwera sieciowego i serwera aplikacji. Oparty na otwartoźródłowym oprogramowaniu ChirpStack.],
+
+  [*czujnik*],
+  [sensor],
+  [element elektroniczny zdolny do mierzenia warunków
+    otoczenia],
+
+  [*element wykonawczy*],
+  [aktuator],
+  [element elektroniczny zdolny do
+    oddziaływania na otoczenie],
+
+  [*urządzenie końcowe*],
+  [urządzenie brzegowe],
+  [urządzenie komunikujące się z bramką za pomocą
+    LoRaWAN],
 )
 
-// Add bibliography and create Bibiliography section
-#bibliography("bibliography.bib")
-
-= Słownik pojęć
-1. Urządzenie brzegowe
-
-
+#pagebreak()
 = Założenia wstępne
-Głównym ograniczeniem w planowaniu automatyzacji i monitorowania rolnictwa jest
+Głównym ograniczeniem w planowaniu automatyzacji i monitorowania w rolnictwie jest
 ograniczony dostęp do infrastruktury sieciowej i energetycznej na rozległych
 połaciach terenu. Aby temu sprostać, za kluczowe kryteria w doborze technologii
 uznano energooszczędność oraz daleki zasięg komunikacji bezprzewodowej urządzeń
-brzegowych. Za cele postawiono sobie aby system pozwolił na komunikację w
-zasięgu do 10 kilometrów w terenie niezabudowanym oraz średni pobór energii na
-poziomie 1mA uśredniając poziom złożoności urządzeń.
+brzegowych.
 
 Spełniając powyższe kryteria system z powodzeniem dałoby się wdrożyć na
 obszarach, na których automatyzacja nie była możliwa do tej pory z powodu
-warunków infrastrukturalnych. Dlatego też zdecydowano się na wykorzystanie
-techniki modulacji radiowej *LoRa*, która skutecznie (co wynika z udowodniej
-wiedzy jak i indywidualnych testów) radzi sobie z energooszczędną komunikacją
-dalekiego zasięgu w zróżnicowanych warunkach.
+warunków infrastrukturalnych. Dlatego wybrano technikę modulacji radiowej LoRa,
+// #TODO: Wstawić odwołanie do testów z zasięgu
+która skutecznie (co wynika z ugruntowanej wiedzy jak i indywidualnych testów)
+radzi sobie z energooszczędną komunikacją dalekiego zasięgu w zróżnicowanych
+warunkach.
 
-LoRa (od ang. Long Range) działa w Unii Europejskiej na otwartym paśmie 868MHz.
-Swój daleki zasięg zawdzięcza modulacji z widmem rozproszonym typu CSS, zwanym
-po polsku świergotowym. Ponieważ LoRa jest jedynie warstwą fizyczną całego
-stosu komunikacji, cały protokół z którego skorzystano to LoRaWAN. Zapewnia on
-m.in. integralność dostarczonych pakietów, potwierdzenie dostarczenia oraz
-szyfrowanie. LoRa jest intensywnie rozwijającą się technologią wdrażaną w dużej
-mierze przez społeczność. Jeżeli trend wzrostowy utrzyma się, pozwoli to pokryć
-coraz to większe obszary, co automatycznie przekłada się na rozwój zasięgu
-komunikacji systemu.
+LoRa (od ang. Long Range) swój daleki zasięg zawdzięcza modulacji z widmem
+rozproszonym typu CSS, zwanym po polsku świergotowym. Ponieważ LoRa definiuje
+jedynie warstwę fizyczną jako protokół komunikacyjny wykorzystano LoRaWAN.
+Zapewnia on m.in. integralność dostarczonych pakietów, potwierdzenie
+dostarczenia oraz szyfrowanie.
 
-#figure(
-  image("assets/things_network_gateways.png", height: 35%),
-  caption: [Lokalizacje bramek LoRaWAN połączonych z The Things Network na obszarze Europy],
-)
+Komunikacja oraz oprogramowanie do bramki oraz serwera sieciowego i
+aplikacyjnego oparte zostaną na otwartoźródłowym oprogramowaniu Chirpstack
+@chirpstack_web. Pozwala to na wdrożenie gotowego do użytku rozwiązania
+rozwijanego przez społeczność, zapewniającego bezpieczną i niezawodną
+komunikację LoRaWAN.
 
+Jako środowisko, w którym powstanie oprogramowanie i framework do urządzeń
+brzegowych, wybrano RTOS Zephyr, rozwijany pod patronatem The Linux Foundation.
+Wybór ten podyktowany został wymogiem wielowątkowości oraz nadawania
+priorytetów poszczególnym zadaniom (co pozwoliło na priorytetyzowanie zadań
+krytycznych, szczególnie ważnych w komunikacji bezprzewodowej). Dodatkowo
+Zephyr oferuje wiele gotowych modułów, które można zintegrować z własnym
+projektem, takich jak moduł LoRaWAN pozwalający na bezproblemową integrację
+protokołu LoRaWAN w projekcie. Istotną zaletą Zephyra jest także jego
+ugruntowana pozycja na rynku embedded jako jednego z najbezpieczniejszych i
+najbardziej niezawodnych systemów czasu rzeczywistego @zephyr_turns_10.
+
+//#TODO: Frontend i backend. Dlaczego tak a nie inaczej
+
+
+
+#bibliography("bibliography.bib")
