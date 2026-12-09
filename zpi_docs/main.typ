@@ -90,7 +90,7 @@ składają się:
 
   [*Serwer sieciowy i aplikacyjny*],
   [Serwer ChirpStack],
-  [Łączy funkcjonalność serwera sieciowego i serwera aplikacji. Oparty na otwartoźródłowym oprogramowaniu ChirpStack.],
+  [Urządzenie łączące funkcjonalność serwera sieciowego i serwera aplikacji. Oparty na otwartoźródłowym oprogramowaniu ChirpStack.],
 
   [*czujnik*],
   [sensor],
