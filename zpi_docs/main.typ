@@ -19,13 +19,19 @@
 #set cite(style: "gb-7714-2015-numeric")
 #show link: underline
 
+#let distance_km = 10;
+
 #let todo(body) = align(center)[
   #rect(fill: none, stroke: red, inset: 5pt, width: 100%)[
     #text(weight: "bold", fill: red)[TODO: #body]
   ]
 ]
 
-#let distance_km = 10;
+#let pad(x, width: 2) = {
+  let s = str(x)
+  "0" * calc.max(0, width - s.len()) + s
+}
+
 
 = Wykaz symboli, oznaczeń i akronimów
 #table(
@@ -37,6 +43,7 @@
   jej strukturę oraz reguły działania],
   [*CLI*], [z ang. _Command Line Interface_ -- interfejs wiersza poleceń],
   [*SoC*], [z ang. _System on a Chip_ -- system na chipie],
+  [*ROM*], [z ang. _Read-Only Memory_ -- pamięć tylko do odczytu],
 )
 
 = Cel i zakres przedsięwzięcia
@@ -83,55 +90,92 @@ składają się:
 
 = Specyfikacja wymagań na produkt programowy
 == Wymagania funkcjonalne
-#set enum(numbering: "a.")
-+ *Epika 1 -- projektowanie i wytwarzanie urządzeń końcowych*
-  + Jako użytkownik chcę mieć możliwość wytworzenia urządzenia końcowego
-    dostosowanego do potrzeb mojego zastosowania systemu.
-  + Jako użytkownik chcę mieć możliwość dostosowania systemu do mojego SoC
-  + Jako użytkownik chcę, aby system wspierał dodanie dowolnych czujników do
-    oprogramowania mojego urządzenia końcowego.
-  + Jako użytkownik chcę odczytywać wartości z czujników z dowolną określoną
-    częstotliwością.
-  + Jako użytkownik chcę, aby system wspierał dodanie dowolnych elementów
-    wykonawczych do oprogramowania mojego urządzenia końcowego.
-  + Jako użytkownik chcę mieć możliwość dodania opisu do określonych przeze mnie
-    sensorów oraz aktuatorów, aby ich wykorzystanie było prostsze dla reszty
-    zespołu.
-  + Jako użytkownik chcę mieć możliwość określenia jednostki zbieranych przeze
-    mnie danych z czujników, aby uniknąć nieporozumień z resztą zespołu.
-  + Jako użytkownik chcę określić wspierane tryby uśpienia przez moje
-    urządzenie, aby mieć kontrolę nad sposobem jego pracy.
-  + Jako użytkownik chcę mieć dostęp do przykładowego oprogramowania urządzeń
-    końcowych.
-+ *Epika 2 -- komunikacja*
-  + Jako użytkownik chcę mieć możliwość rozszerzania zasięgu komunikacji poprzez
-    rozmieszczenie dodatkowych bramek.
+#[
+  #let wf-cnt = counter("wf")
+
+  #set enum(
+    full: true,
+    numbering: (..nums) => {
+      let n = nums.pos()
+      if n.len() == 1 {
+        [*E#pad(n.first())*]
+      } else {
+        wf-cnt.step()
+        [*E#pad(n.first())/WF#context pad(wf-cnt.get().first())* ]
+      }
+    },
+  )
++ projektowanie i wytwarzanie urządzeń końcowych
+  + Jako programista urządzeń końcowych chcę mieć możliwość wytworzenia
+    urządzenia końcowego dostosowanego do potrzeb konkretnego wdrożenia.
+  + Jako programista urządzeń końcowych chcę mieć możliwość dostosowania systemu
+    do mojego SoC.
+  + Jako programista urządzeń końcowych chcę, aby system wspierał dodanie
+    dowolnych czujników do oprogramowania mojego urządzenia końcowego.
+  + Jako programista urządzeń końcowych chcę odczytywać wartości z czujników z
+    dowolną określoną przeze mnie częstotliwością z rozdzielczością do jednej
+    sekundy.
+  + Jako programista urządzeń końcowych chcę, aby system wspierał dodanie
+    dowolnych elementów wykonawczych do oprogramowania mojego urządzenia
+    końcowego.
+  + Jako programista urządzeń końcowych chcę mieć możliwość dodania opisu do
+    określonych przeze mnie sensorów oraz aktuatorów, aby ich wykorzystanie było
+    prostsze dla reszty zespołu.
+  + Jako programista urządzeń końcowych chcę mieć możliwość określenia jednostki
+    zbieranych przeze mnie danych z czujników, aby uniknąć nieporozumień z
+    resztą zespołu.
+  + Jako programista urządzeń końcowych chcę mieć możliwość określenia typu
+    wielkości fizycznej mierzonej przez czujnik (np. temperatura, wilgotność,
+    pH), aby system mógł poprawnie kategoryzować i wizualizować odczyty.
+  + Jako programista urządzeń końcowych chcę określić tryby uśpienia wspierane
+    przez moje urządzenie, aby mieć kontrolę nad sposobem jego pracy.
+  + Jako programista urządzeń końcowych chcę mieć dostęp do przykładowego
+    oprogramowania urządzeń końcowych.
++ komunikacja
+  + Jako administrator systemu chcę mieć możliwość rozszerzania zasięgu
+    komunikacji poprzez rozmieszczenie dodatkowych bramek.
+  + Jako administrator systemu chcę, aby nowe urządzenie końcowe po dołączeniu
+    do sieci automatycznie przekazywało swoją konfigurację (dostępne sensory i
+    aktuatory), aby uniknąć ręcznego wpisywania jego parametrów po
+    stronie serwera.
+]
 
 == Wymagania niefunkcjonalne
 #set enum(numbering: "a.")
-#todo[zastanowić się nad wymaganiami niefunkcjonalnymi jeszcze ponieważ te są
-dość niemierzalne, natomiast w wielu aspektach to będzie bardzo zależało od
-środowiska wprowadzeniowego -- może określić środowisko i parametry w nim
-oczekiwane?]
+#[
+  #let wnf-cnt = counter("wnf")
+
+  #set enum(
+    full: true,
+    numbering: (..nums) => {
+      wnf-cnt.step()
+      [*WNF#context pad(wnf-cnt.get().first())*]
+    },
+  )
 === Urządzenie końcowe
 + Framework do wytwarzania oprogramowania na urządzenia końcowe powinien
-  wprowadzać minimalny narzut pamięciowy, aby system wspierał nawet bardzo
-  ograniczone urządzenia wbudowane.
-+ Framework do wytwarzania oprogramowania na urządzenia końcowe powinien
-  zapewniać optymalne wykorzystanie dostępnych trybów uśpienia urządzenia, aby
-  minimalizować zużycie energii.
+  wprowadzać narzut pamięci operacyjnej nie większy niż 30~KB, a pamięci
+  nieulotnej nie większy niż 40~KB.
++ Oprogramowanie urządzenia końcowego wytworzone za pomocą frameworka
+  uruchomione na przykładowym urządzeniu powinno zapewniać średni pobór prądu
+  nie większy niż 1~mA podczas standardowej pracy urządzenia przy odczycie z
+  czujników i raportowaniu co 10~minut (nie wliczając w to natężenia prądu
+  podczas pracy aktuatorów).
 
 === Komunikacja
 + System powinien zapewniać zasięg do #distance_km km w linii prostej pomiędzy
-  bramką, a urządzeniem końcowym na terenie otwartym przy zachowaniu linii
+  bramką a urządzeniem końcowym na terenie otwartym przy zachowaniu linii
   wzroku (ang. _line of sight_).
-+ Narzut komunikacyjny związany z serializacją danych ustrukturyzowanych nie
-  powinien przekraczać 10% rozmiaru przesyłanej wiadomości, aby ograniczyć
-  wykorzystanie używanego pasma radiowego. // TODO: zmienić 10% na coś konkretniejszego
+// NOTE: Potem z tego moglibyśmy to jakoś udowodnić, że spełnione:
+// https://protobuf.com/efficiency/
++ Zastosowany binarny format serializacji danych powinien redukować średni
+  rozmiar przesyłanych wiadomości telemetrycznych i sterujących o co najmniej
+  50% względem równoważnej reprezentacji tekstowej w formacie JSON.
 + System powinien zapewniać mechanizm automatycznego ponawiania nieudanych
   transmisji typu _downlink_ maksymalnie $N$ razy w przypadku braku
   potwierdzenia odbioru ze strony urządzenia końcowego, gdzie liczba
   prób $N$ określana jest w konfiguracji wdrożeniowej systemu.
+]
 
 
 // Add bibliography and create Bibiliography section
