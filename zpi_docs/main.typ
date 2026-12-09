@@ -74,7 +74,7 @@ składają się:
   [*LoRaWAN*], [], [Protokół komunikacji z wykorzystaniem technologii LoRa],
   [*bramka LoRaWAN*],
   [bramka, GW (od ang. _Gateway_)],
-  [Odpowiedzialna za
+  [Urządzenie odpowiedzialne za
     propagację pakietów LoRaWAN oraz obustronną komunikację z urządzeniami
     brzegowymi i serwerem sieciowym.],
 
