@@ -116,13 +116,12 @@ połaciach terenu. Aby temu sprostać, za kluczowe kryteria w doborze technologi
 uznano energooszczędność oraz daleki zasięg komunikacji bezprzewodowej urządzeń
 brzegowych.
 
-Spełniając powyższe kryteria system z powodzeniem dałoby się wdrożyć na
+Spełniając powyższe kryteria, system z powodzeniem będzie można wdrożyć na
 obszarach, na których automatyzacja nie była możliwa do tej pory z powodu
 warunków infrastrukturalnych. Dlatego wybrano technikę modulacji radiowej LoRa,
 // #TODO: Wstawić odwołanie do testów z zasięgu
-która skutecznie (co wynika z ugruntowanej wiedzy jak i indywidualnych testów)
-radzi sobie z energooszczędną komunikacją dalekiego zasięgu w zróżnicowanych
-warunkach.
+która skutecznie radzi sobie z energooszczędną komunikacją dalekiego zasięgu w
+zróżnicowanych warunkach.
 
 LoRa (od ang. Long Range) swój daleki zasięg zawdzięcza modulacji z widmem
 rozproszonym typu CSS, zwanym po polsku świergotowym. Ponieważ LoRa definiuje
@@ -130,22 +129,21 @@ jedynie warstwę fizyczną jako protokół komunikacyjny wykorzystano LoRaWAN.
 Zapewnia on m.in. integralność dostarczonych pakietów, potwierdzenie
 dostarczenia oraz szyfrowanie.
 
-Komunikacja oraz oprogramowanie do bramki oraz serwera sieciowego i
-aplikacyjnego oparte zostaną na otwartoźródłowym oprogramowaniu Chirpstack
-@chirpstack_web. Pozwala to na wdrożenie gotowego do użytku rozwiązania
-rozwijanego przez społeczność, zapewniającego bezpieczną i niezawodną
-komunikację LoRaWAN.
+Do obsługi bramki oraz serwera sieciowego i aplikacyjnego wykorzystano
+otwartoźródłowe oprogramowanie ChirpStack @chirpstack_web. Pozwala to na
+wdrożenie gotowego do użytku rozwiązania rozwijanego przez społeczność,
+zapewniającego bezpieczną i niezawodną komunikację LoRaWAN.
 
-Jako środowisko, w którym powstanie oprogramowanie i framework do urządzeń
+Jako środowisko do tworzenia oprogramowania i frameworku do urządzeń
 brzegowych, wybrano RTOS Zephyr, rozwijany pod patronatem The Linux Foundation.
 Wybór ten podyktowany został wymogiem wielowątkowości oraz nadawania
 priorytetów poszczególnym zadaniom (co pozwoliło na priorytetyzowanie zadań
 krytycznych, szczególnie ważnych w komunikacji bezprzewodowej). Dodatkowo
 Zephyr oferuje wiele gotowych modułów, które można zintegrować z własnym
-projektem, takich jak moduł LoRaWAN pozwalający na bezproblemową integrację
-protokołu LoRaWAN w projekcie. Istotną zaletą Zephyra jest także jego
-ugruntowana pozycja na rynku embedded jako jednego z najbezpieczniejszych i
-najbardziej niezawodnych systemów czasu rzeczywistego @zephyr_turns_10.
+projektem, w tym moduł LoRaWAN, który upraszcza implementację protokołu w
+oprogramowaniu urządzeń. Istotną zaletą Zephyra jest także jego ugruntowana
+pozycja na rynku embedded jako jednego z najbardziej niezawodnych systemów
+czasu rzeczywistego @zephyr_turns_10.
 
 //#TODO: Frontend i backend. Dlaczego tak a nie inaczej
 
