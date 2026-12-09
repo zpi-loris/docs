@@ -80,7 +80,7 @@ składają się:
 
   [*Serwer sieciowy*],
   [],
-  [W stosie LoRaWAN odpowiada ze deduplikację i
+  [Element stosu LoRaWAN odpowiedzialny ze deduplikację i
     odbieranie przychodzących ramek LoRaWAN],
 
   [*Serwer aplikacji*],
