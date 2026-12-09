@@ -1,4 +1,5 @@
 #import "@local/zpi_docs:0.1.1": zpi_docs
+#import "@preview/merman:0.7.0": mermaid, mermaid-figure, mermaid-profile
 #show: zpi_docs.with(
   title: "Bezprzewodowy system IoT do monitoringu parametrów środowiskowych i nadzoru upraw rolniczych bazujących na technologii LoRa ",
   authors: (
@@ -18,6 +19,12 @@
 )
 #set cite(style: "gb-7714-2015-numeric")
 #show link: underline
+
+#let diagrams = mermaid-profile(
+  typography: (size: 18pt),
+  figure: (supplement: [Diagram]),
+  site-config: (layout: "shoal")
+)
 
 #let distance_km = 10;
 
@@ -156,6 +163,7 @@ czasu rzeczywistego @zephyr_turns_10.
 
 //#TODO: Frontend i backend. Dlaczego tak a nie inaczej
 
+#pagebreak()
 = Projekt produktu programowego
 
 == Oprogramowanie serwerowe
@@ -166,6 +174,117 @@ zdarzeń zasilających automatyzacje. Aplikacja została napisana w języku C\#
 wykorzystując do tego środowisko Dotnet 10, oraz framework aplikacji webowych
 ASP.NET core.
 
+=== Projekt bazy danych
+
+Przy projektowaniu bazy danych wykorzystano hybrydowe podejście składające się
+z:
+
++ przygotowania uproszczonego diagramu relacyjnej bazy danych zawierającego
+  najważniejsze encje domenowe
++ wygenerowania skryptu SQL i utworzenia roboczej bazy danych
++ przeniesienia schematu bezpośrednio do kodu za pomocą inżynierii wstecznej
+  frameworku EF core
++ ukonkretyzowania encji i dołączenia tabel dostarczanych przez framework (np.
+  tabel dotyczących użytkowników dostarczanych przez bibliotekę Identity)
++ wygenerowania migracji i przeniesienia ciężaru projektowego bezpośrednio na
+  modele domenowe w kodzie
+
+Model ten pozwolił na szybkie wdrożenie projektu bazy do procesu
+deweloperskiego oraz na elastyczne podejście przy projektowaniu systemu który
+ewoluował w trakcie trwania projektu. Za mapowanie obiektowo relacyjne oraz
+generowanie migracji odpowiedzialny był framework EF core dedykowany aplikacjom
+ASP.NET.
+
+#let schema-source = "
+erDiagram
+    Users {
+        uuid id PK
+        text password_hash
+        role application_role
+        varchar user_name
+    }
+
+    devices {
+        uuid device_id PK
+        bytea dev_eui
+        text device_name
+        text friendly_name
+        timestamptz last_seen
+        device_status device_status
+    }
+
+    functions {
+        uuid function_id PK
+        int device_function_id
+        text name
+        text description
+        func_arg_type arg_type
+        uuid device_id FK
+    }
+
+    sensors {
+        uuid sensor_id PK
+        int device_sensor_id
+        text name
+        text description
+        text? unit
+        sensor_value_type value_type
+        sensor_semantics semantics
+        uuid device_id FK
+    }
+
+    sensor_readings {
+        uuid sensor_id PK, FK
+        timestamptz time PK
+        int? int_value 
+        real? float_value
+        text? string_value
+        boolean? bool_value
+    }
+
+    automations {
+        uuid automation_id PK
+        text name
+        jsonb triggers
+        jsonb conditions
+        jsonb actions
+    }
+
+    automation_function {
+        uuid automations_automation_id PK, FK
+        uuid functions_function_id PK, FK
+    }
+
+    automation_sensor {
+        uuid automations_automation_id PK, FK
+        uuid sensors_sensor_id PK, FK
+    }
+
+    automation_logs {
+        uuid id PK
+        timestamptz time PK
+        jsonb trigger
+        jsonb action
+        boolean succeed
+        text? error
+        jsonb met_conditions
+    }
+
+    devices ||--o{ functions : has
+    devices ||--o{ sensors : has
+    sensors ||--o{ sensor_readings : produces
+    automations ||--o{ automation_function : uses
+    functions ||--o{ automation_function : \"used in\"
+    automations ||--o{ automation_sensor : uses
+    sensors ||--o{ automation_sensor : \"used in\"
+"
+
+#mermaid-figure(
+  schema-source,
+  profile: diagrams,
+  caption: [Uproszczony diagram bazy danych z pominiętymi encjami ASP.NET core
+  Identity]
+)
 
 === Specyfikacja REST API
 
