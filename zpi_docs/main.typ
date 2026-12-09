@@ -33,6 +33,13 @@
 
   [*CLI*], [z ang. _Command Line Interface_ -- interfejs wiersza poleceń],
   [*RTOS*], [z ang. _Real Time Operating System_ -- system czasu rzeczywistego],
+  [*Framework*], [szkielet programistyczny do budowy aplikacji, definiujący
+  jej strukturę oraz reguły działania],
+  [*API*], [Interfejs programistyczny udostępniany przez aplikację do
+  integracji z innymi aplikacjami poprzez ustandaryzowany zestaw funkcji],
+  [*REST*], [Architektura API (_RESTful API_) wykorzystująca jednorodną,
+  bezstanową komunikację przy zachowaniu niezależności klienta od serwera.],
+  [*CLI*], [z ang. _Command Line Interface_ -- interfejs wiersza poleceń]
 )
 
 = Cel i zakres przedsięwzięcia
@@ -145,6 +152,16 @@ czasu rzeczywistego @zephyr_turns_10.
 
 //#TODO: Frontend i backend. Dlaczego tak a nie inaczej
 
+= Projekt produktu programowego
+
+== Oprogramowanie serwerowe
+
+Oprogramowanie serwerowe to monolityczna platforma IoT do agregacji danych
+integrująca w sobie interfejs REST API, silnik reguł, oraz potok przetwarzania
+zdarzeń zasilających automatyzacje. Aplikacja została napisana w języku C\#
+wykorzystując do tego środowisko Dotnet 10, oraz framework aplikacji webowych
+ASP.NET core.
 
 
+// Add bibliography and create Bibiliography section
 #bibliography("bibliography.bib")
