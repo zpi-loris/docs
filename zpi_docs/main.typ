@@ -37,10 +37,8 @@
 
 = Cel i zakres przedsięwzięcia
 Celem przedsięwzięcia jest wytworzenie energooszczędnego systemu zdalnej
-rozproszonej automatyki umożliwiającego komunikację na odległość do
-#distance_km~km#footnote[Odległość mierzona jest od urządzenia końcowego do bramki
-  w linii prostej.]. Głównym obszarem jego zastosowań jest szeroko rozumiany
-agrobiznes.
+rozproszonej automatyki wielkoobszarowej. Głównym obszarem jego zastosowań jest
+szeroko rozumiany agrobiznes.
 
 Kluczowym elementem końcowego produktu jest umożliwienie użytkownikom
 monitorowania odczytów z urządzeń końcowych oraz automatyzacji ich pracy za
@@ -53,8 +51,8 @@ składają się:
 - prototypy przykładowych urządzeń końcowych,
 - framework do wytwarzania oprogramowania wbudowanego urządzeń końcowych,
 - prototyp bramki,
-- oprogramowanie serwerowe odpowiedzialne za akwizycję danych i logikę
-  automatyzacji,
+- oprogramowanie serwerowe odpowiedzialne za zbieranie oraz agregację danych i
+  logikę automatyzacji,
 - aplikacja CLI służąca do zarządzania urządzeniami końcowymi oraz
   regułami automatyzacji,
 - graficzny interfejs użytkownika służący do monitorowania pomiarów z czujników
