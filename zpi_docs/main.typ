@@ -23,7 +23,7 @@
 #let diagrams = mermaid-profile(
   typography: (size: 18pt),
   figure: (supplement: [Diagram]),
-  site-config: (layout: "shoal")
+  site-config: (layout: "shoal"),
 )
 
 #let distance_km = 10;
@@ -31,7 +31,7 @@
 #pdf.attach(
   "assets/api-spec.html",
   mime-type: "text/html",
-  description: "Interaktywna specyfikacja API"
+  description: "Interaktywna specyfikacja API",
 )
 
 = Wykaz symboli, oznaczeń i akronimów
@@ -43,19 +43,29 @@
   [*Framework*],
   [szkielet programistyczny do budowy aplikacji, definiujący
     jej strukturę oraz reguły działania],
+
   [*CLI*], [z ang. _Command Line Interface_ -- interfejs wiersza poleceń],
   [*RTOS*], [z ang. _Real Time Operating System_ -- system czasu rzeczywistego],
-  [*API*], [Interfejs programistyczny udostępniany przez aplikację do
-  integracji z innymi aplikacjami poprzez ustandaryzowany zestaw funkcji],
-  [*REST*], [Architektura API (_RESTful_ API) wykorzystująca jednorodną,
-  bezstanową komunikację przy zachowaniu niezależności klienta od serwera.],
-  [*Endpoint*], [Adres URL na którym API otrzymuje zapytania. Najczęściej
-  przedstawiany bez prefixu składającego się z protokołu, domeny i portu],
-  [*ORM*], [Mapowanie obiektowo relacyjne (od ang. Object-Relational Mapping),
-  najczęściej rozumiany w kontekście narzędzia ORM wykorzystywanego w
-  implementacjach integrujących bazę danych],
-  [*IPC*], [Komunikacja między procesami (od ang. Inter-process communication).
-  Modele wymiany informacji pomiędzy pomiędzy procesami w systemie operacyjnym]
+  [*API*],
+  [Interfejs programistyczny udostępniany przez aplikację do
+    integracji z innymi aplikacjami poprzez ustandaryzowany zestaw funkcji],
+
+  [*REST*],
+  [Architektura API (_RESTful_ API) wykorzystująca jednorodną,
+    bezstanową komunikację przy zachowaniu niezależności klienta od serwera.],
+
+  [*Endpoint*],
+  [Adres URL na którym API otrzymuje zapytania. Najczęściej
+    przedstawiany bez prefixu składającego się z protokołu, domeny i portu],
+
+  [*ORM*],
+  [Mapowanie obiektowo relacyjne (od ang. Object-Relational Mapping),
+    najczęściej rozumiany w kontekście narzędzia ORM wykorzystywanego w
+    implementacjach integrujących bazę danych],
+
+  [*IPC*],
+  [Komunikacja między procesami (od ang. Inter-process communication).
+    Modele wymiany informacji pomiędzy pomiędzy procesami w systemie operacyjnym],
 )
 
 = Cel i zakres przedsięwzięcia
@@ -127,6 +137,8 @@ składają się:
   [urządzenie brzegowe],
   [urządzenie komunikujące się z bramką za pomocą
     LoRaWAN],
+
+  [*Aplikacja Zephyr*], [], [Program wytworzony w środowisku RTOS Zephyr],
 )
 
 #pagebreak()
@@ -221,11 +233,15 @@ bezpieczeństwo.
 #pagebreak()
 = Projekt produktu programowego
 
+// #TODO: Protobuf
+== Protokół komunikacyjny
+Protobuf protobuf hejże ha
+
 == Oprogramowanie serwerowe
 
 Oprogramowanie serwerowe to monolityczna platforma IoT do agregacji danych
 integrująca w sobie interfejs REST API, silnik reguł, oraz potok przetwarzania
-zdarzeń zasilających automatyzacje. 
+zdarzeń zasilających automatyzacje.
 
 === Projekt bazy danych
 
@@ -334,7 +350,7 @@ erDiagram
   schema-source,
   profile: diagrams,
   caption: [Uproszczony diagram bazy danych z pominiętymi encjami ASP.NET core
-  Identity]
+    Identity],
 )
 
 === Specyfikacja REST API
@@ -363,11 +379,73 @@ wszystkich endpointów.
   inset: 7pt,
   align: (center, left, left),
   fill: (_, y) => if y == 0 { luma(235) } else if calc.odd(y) { luma(248) },
-  table.header(
-    [*Metoda*], [*Endpoint*], [*Opis (ang)*]
-  ),
-  ..rows
+  table.header([*Metoda*], [*Endpoint*], [*Opis (ang)*]),
+  ..rows,
 )
+
+#pagebreak()
+== Framework do integracji urządzeń brzegowych
+
+Framework do integracji urządzeń brzegowych z systemem loris został napisany
+jako moduł RTOS Zephyr. Ma on na celu bezproblemowe umożliwienie podłączenia
+dowolnego urządzenia opartego na mikrokontrolerze do systemu.
+
+// #TODO: dodaj architekturę frameworka z lotu ptaka
+// #figure()
+
+Aby zrozumieć istotę wytworzonego frameworku należy pokrótce opisać jego
+działanie. Framework opiera się na możliwościach (_capabilities_) urządzenia,
+które należy zdefiniować w aplikacji Zephyr. Możliwości urządzenia zostały
+podzielone na funkcje oraz sensory. Funkcje mogą być jakimkolwiek zdefiniowanym
+przez użytkownika działaniem programu, może być to zarówno fizyczne działanie
+aktuatora lub abstrakcyjne działanie w kodzie. Sensory z kolei opierają się na
+okresowym raportowaniu wskazanej wartości (ponownie nie musi to być fizyczny
+odczyt z sensora). Po zdefiniowaniu możliwości urządzenia wystarczy połączyć
+się do sieci LoRaWAN oraz uruchomić główną pętlę biblioteki frameworkowej, za
+pomocą funkcji `lr_start`, przekazując jej obiekt możliwości.
+```c
+  capabilities_init(&capabilities, "food_dispenser", DEVICE_CLASS_A);
+  capabilities_add_sensor(
+      &capabilities,
+      "Weight",
+      SENSOR_VALUE_TYPE_INT,
+      SENSOR_SEMANTICS_WEIGHT,
+      "g",
+      &report_weight, // Callback do funkcji pobierającej dane z sensora wagi
+      30 // Częstotliwość raportowania (sekundy)
+  );
+
+  capabilities_add_function(
+      &capabilities,
+      "Dispense food",
+      FUNC_ARG_TYPE_VOID,
+      &turn_on // Callback do funkcji aktuatora
+  );
+
+  lr_lw_join_otaa(&cfg, LORAWAN_REGION_EU868);
+  lr_start(&capabilities);
+```
+
+W ten sposób wytworzony system nie wymaga od użytkownika wchodzenia w szczegóły
+implementacyjne, a jedynie dołączenia własnego urządzenia za pomocą kilku
+intuicyjnych funkcji udostępnionych przez framework.
+
+=== Opis architektoniczny
+// #TODO: Diagram z architekturą działania silnika frameworka
+
+Funkcjonalność frameworka została podzielona na moduły, które łączone są w
+ramach działania całego programu. Wyszczególnione zostały moduły:
+// #TODO: opisać co robią moduły
+- _capabilities_
+- _NVS_
+- _LoRaWAN_
+- _Protobuf codec_
+- _loris_
+
+// #TODO: opisać rozmaite wzorce projektowe tu wykorzystane np. komunikacja
+// między wątkami, semafory, protobuf jako protokół komunikacji projektowy (to
+// może nawet w osobnym punkcie)
+
 
 // Add bibliography and create Bibiliography section
 #bibliography("bibliography.bib")
