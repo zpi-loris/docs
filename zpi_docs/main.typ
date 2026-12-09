@@ -27,9 +27,12 @@
   inset: 5pt,
   align: (left, left),
   [*Akronim*], [*Definicja*],
-  [*Framework*], [szkielet programistyczny do budowy aplikacji, definiujący
-  jej strukturę oraz reguły działania],
-  [*CLI*], [z ang. _Command Line Interface_ -- interfejs wiersza poleceń]
+  [*Framework*],
+  [szkielet programistyczny do budowy aplikacji, definiujący
+    jej strukturę oraz reguły działania],
+
+  [*CLI*], [z ang. _Command Line Interface_ -- interfejs wiersza poleceń],
+  [*RTOS*], [z ang. _Real Time Operating System_ -- system czasu rzeczywistego],
 )
 
 = Cel i zakres przedsięwzięcia
@@ -61,16 +64,87 @@ składają się:
   inset: 5pt,
   align: (left, left, left),
   [*Pojęcie*], [*Synonimy*], [*Definicja*],
-  [*bramka LoRaWAN*], [bramka, GW (od ang. _Gateway_)], [#lorem(20)],
-  [*czujnik*], [sensor], [element elektroniczny zdolny do mierzenia warunków
-  otoczenia],
-  [*element wykonawczy*], [aktuator], [element elektroniczny zdolny do
-  oddziaływania na otoczenie],
-  [*urządzenie konćowe*], [], [urządzenie komunikujące się z bramką za pomocą
-  LoRaWAN]
+  [*LoRa*],
+  [],
+  [Technika modulacji radiowej, operująca na otwartym paśmie
+    868MHz. Warstwa fizyczna protokołu komunikacji LoRaWAN.],
+
+  [*LoRaWAN*], [], [Protokół komunikacji z wykorzystaniem technologii LoRa],
+  [*bramka LoRaWAN*],
+  [bramka, GW (od ang. _Gateway_)],
+  [Urządzenie odpowiedzialne za
+    propagację pakietów LoRaWAN oraz obustronną komunikację z urządzeniami
+    brzegowymi i serwerem sieciowym.],
+
+  [*Serwer sieciowy*],
+  [],
+  [Element stosu LoRaWAN odpowiedzialny ze deduplikację i
+    odbieranie przychodzących ramek LoRaWAN],
+
+  [*Serwer aplikacji*],
+  [],
+  [Element w stosie LoRaWAN odpowiedzialny za szyfrowanie i odszyfrowywanie wychodzączych i
+    przychodzących pakietów. Komunikuje się z serwerem sieciowym],
+
+  [*Serwer sieciowy i aplikacyjny*],
+  [Serwer ChirpStack],
+  [Urządzenie łączące funkcjonalność serwera sieciowego i serwera aplikacji. Oparty na otwartoźródłowym oprogramowaniu ChirpStack.],
+
+  [*czujnik*],
+  [sensor],
+  [element elektroniczny zdolny do mierzenia warunków
+    otoczenia],
+
+  [*element wykonawczy*],
+  [aktuator],
+  [element elektroniczny zdolny do
+    oddziaływania na otoczenie],
+
+  [*urządzenie końcowe*],
+  [urządzenie brzegowe],
+  [urządzenie komunikujące się z bramką za pomocą
+    LoRaWAN],
 )
 
-// Add bibliography and create Bibiliography section
+#pagebreak()
+= Założenia wstępne
+Głównym ograniczeniem w planowaniu automatyzacji i monitorowania w rolnictwie jest
+ograniczony dostęp do infrastruktury sieciowej i energetycznej na rozległych
+połaciach terenu. Aby temu sprostać, za kluczowe kryteria w doborze technologii
+uznano energooszczędność oraz daleki zasięg komunikacji bezprzewodowej urządzeń
+brzegowych.
+
+Spełniając powyższe kryteria, system z powodzeniem będzie można wdrożyć na
+obszarach, na których automatyzacja nie była możliwa do tej pory z powodu
+warunków infrastrukturalnych. Dlatego wybrano technikę modulacji radiowej LoRa,
+// #TODO: Wstawić odwołanie do testów z zasięgu
+która skutecznie radzi sobie z energooszczędną komunikacją dalekiego zasięgu w
+zróżnicowanych warunkach.
+
+LoRa (od ang. Long Range) swój daleki zasięg zawdzięcza modulacji z widmem
+rozproszonym typu CSS, zwanym po polsku świergotowym. Ponieważ LoRa definiuje
+jedynie warstwę fizyczną jako protokół komunikacyjny wykorzystano LoRaWAN.
+Zapewnia on m.in. integralność dostarczonych pakietów, potwierdzenie
+dostarczenia oraz szyfrowanie.
+
+Do obsługi bramki oraz serwera sieciowego i aplikacyjnego wykorzystano
+otwartoźródłowe oprogramowanie ChirpStack @chirpstack_web. Pozwala to na
+wdrożenie gotowego do użytku rozwiązania rozwijanego przez społeczność,
+zapewniającego bezpieczną i niezawodną komunikację LoRaWAN.
+
+Jako środowisko do tworzenia oprogramowania i frameworku do urządzeń
+brzegowych, wybrano RTOS Zephyr, rozwijany pod patronatem The Linux Foundation.
+Wybór ten podyktowany został wymogiem wielowątkowości oraz nadawania
+priorytetów poszczególnym zadaniom (co pozwoliło na priorytetyzowanie zadań
+krytycznych, szczególnie ważnych w komunikacji bezprzewodowej). Dodatkowo
+Zephyr oferuje wiele gotowych modułów, które można zintegrować z własnym
+projektem, w tym moduł LoRaWAN, który upraszcza implementację protokołu w
+oprogramowaniu urządzeń. Istotną zaletą Zephyra jest także jego ugruntowana
+pozycja na rynku embedded jako jednego z najbardziej niezawodnych systemów
+czasu rzeczywistego @zephyr_turns_10.
+
+//#TODO: Frontend i backend. Dlaczego tak a nie inaczej
+
+
+
 #bibliography("bibliography.bib")
-
-
