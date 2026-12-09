@@ -36,18 +36,14 @@
   [*Framework*],
   [szkielet programistyczny do budowy aplikacji, definiujący
     jej strukturę oraz reguły działania],
-
   [*CLI*], [z ang. _Command Line Interface_ -- interfejs wiersza poleceń],
   [*RTOS*], [z ang. _Real Time Operating System_ -- system czasu rzeczywistego],
-  [*Framework*], [szkielet programistyczny do budowy aplikacji, definiujący
-  jej strukturę oraz reguły działania],
   [*API*], [Interfejs programistyczny udostępniany przez aplikację do
   integracji z innymi aplikacjami poprzez ustandaryzowany zestaw funkcji],
   [*REST*], [Architektura API (_RESTful API_) wykorzystująca jednorodną,
   bezstanową komunikację przy zachowaniu niezależności klienta od serwera.],
   [*Endpoint*], [Adres URL na którym API otrzymuje zapytania. Najczęściej
   przedstawiany bez prefixu składającego się z protokołu, domeny i portu],
-  [*CLI*], [z ang. _Command Line Interface_ -- interfejs wiersza poleceń]
 )
 
 = Cel i zakres przedsięwzięcia
