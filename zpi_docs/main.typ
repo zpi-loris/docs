@@ -56,9 +56,14 @@
     jej strukturę oraz reguły działania],
 
   [*CLI*], [z ang. _Command Line Interface_ -- interfejs wiersza poleceń],
+
+  [*RTOS*],
+  [z ang. _Real Time Operating System_ -- system operacyjny czasu
+    rzeczywistego],
+
   [*SoC*], [z ang. _System on a Chip_ -- system na chipie],
   [*ROM*], [z ang. _Read-Only Memory_ -- pamięć tylko do odczytu],
-  [*RTOS*], [z ang. _Real Time Operating System_ -- system czasu rzeczywistego],
+
   [*API*],
   [Interfejs programistyczny udostępniany przez aplikację do
     integracji z innymi aplikacjami poprzez ustandaryzowany zestaw funkcji],
@@ -153,6 +158,8 @@ składają się:
   [Urządzenie komunikujące się z bramką za pomocą
     LoRaWAN],
 
+  [*Aplikacja Zephyr*], [], [Program wytworzony w środowisku RTOS Zephyr],
+  [*OTAA*], [], [z ang. _Over The Air Activation_  -- sposób zdalnej aktywacji urządzeń w sieci LoRaWAN],
   [*downlink*],
   [wiadomość downlink],
   [Wiadomość przesyłana od serwera aplikacji
@@ -181,9 +188,9 @@ zróżnicowanych warunkach.
 
 LoRa (od ang. Long Range) swój daleki zasięg zawdzięcza modulacji z widmem
 rozproszonym typu CSS, zwanym po polsku świergotowym. Ponieważ LoRa definiuje
-jedynie warstwę fizyczną jako protokół komunikacyjny wykorzystano LoRaWAN.
-Zapewnia on m.in. integralność dostarczonych pakietów, potwierdzenie
-dostarczenia oraz szyfrowanie.
+jedynie warstwę fizyczną jako protokół komunikacyjny wykorzystano
+LoRaWAN@lorawan_spec. Zapewnia on m.in. integralność dostarczonych pakietów,
+potwierdzenie dostarczenia oraz szyfrowanie.
 
 Do obsługi bramki oraz serwera sieciowego i aplikacyjnego wykorzystano
 otwartoźródłowe oprogramowanie ChirpStack @chirpstack_web. Pozwala to na
@@ -346,6 +353,10 @@ bezpieczeństwo.
 #pagebreak()
 = Projekt produktu programowego
 
+// #TODO: Protobuf
+== Protokół komunikacyjny
+Protobuf protobuf hejże ha
+
 == Oprogramowanie serwerowe
 
 Oprogramowanie serwerowe to monolityczna platforma IoT do agregacji danych
@@ -491,6 +502,77 @@ wszystkich endpointów.
   table.header([*Metoda*], [*Endpoint*], [*Opis (ang)*]),
   ..rows,
 )
+
+#pagebreak()
+== Framework do integracji urządzeń brzegowych
+
+Framework do integracji urządzeń brzegowych z systemem loris został napisany
+jako moduł RTOS Zephyr. Ma on na celu bezproblemowe umożliwienie podłączenia
+dowolnego urządzenia opartego na mikrokontrolerze do systemu.
+
+// #TODO: dodaj architekturę frameworka z lotu ptaka
+// #figure()
+
+Aby zrozumieć istotę wytworzonego frameworku należy pokrótce opisać jego
+działanie. Framework opiera się na możliwościach (_capabilities_) urządzenia,
+które należy zdefiniować w aplikacji Zephyr. Możliwości urządzenia zostały
+podzielone na funkcje oraz sensory. Funkcje mogą być jakimkolwiek zdefiniowanym
+przez użytkownika działaniem programu, może być to zarówno fizyczne działanie
+aktuatora lub abstrakcyjne działanie w kodzie. Sensory z kolei opierają się na
+okresowym raportowaniu wskazanej wartości (nie musi to być fizyczny
+odczyt z sensora). Po zdefiniowaniu możliwości urządzenia wystarczy połączyć
+się do sieci LoRaWAN oraz uruchomić główną pętlę biblioteki frameworkowej, za
+pomocą funkcji `lr_start`, przekazując jej obiekt możliwości.
+#figure(
+  ```c
+    capabilities_init(&capabilities, "food_dispenser", DEVICE_CLASS_A);
+    capabilities_add_sensor(
+        &capabilities,
+        "Weight",
+        SENSOR_VALUE_TYPE_INT,
+        SENSOR_SEMANTICS_WEIGHT,
+        "g",
+        &report_weight, // Callback do funkcji pobierającej dane z sensora wagi
+        30 // Częstotliwość raportowania (sekundy)
+    );
+
+    capabilities_add_function(
+        &capabilities,
+        "Dispense food",
+        FUNC_ARG_TYPE_VOID,
+        &turn_on // Callback do funkcji aktuatora
+    );
+
+    lr_lw_join_otaa(&cfg, LORAWAN_REGION_EU868); // dołączenie do sieci LoRaWAN za pomocą OTAA
+    lr_start(&capabilities);
+  ```,
+  caption: [Przykład integracji smart paszownika do systemu],
+)
+
+W ten sposób wytworzony system nie wymaga od użytkownika wchodzenia w szczegóły
+implementacyjne, a jedynie dołączenia własnego urządzenia do systemu za pomocą
+kilku intuicyjnych funkcji udostępnionych przez framework.
+
+=== Opis architektoniczny silnika frameworku
+// #TODO: Diagram z architekturą działania silnika frameworka
+
+Silnik opiera się na przepływie danych między podmodułami, na które został
+podzielony framework. Każdy podmoduł odpowiada za daną funkcjonalność silnika,
+udostępniając interfejsy gotowe do wykorzystania w ramach ich integracji.
+Wspomniana architektura pozwoliła na niezależny od siebie rozwój oraz testy
+jednostkowe w obrębie pojedynczego podmodułu. Rezultatem były przetestowane,
+gotowe do integracji podmoduły, z których wyszczególniono:
+// #TODO: opisać co robią moduły
+- _loris_
+- _capabilities_
+- _NVS_
+- _LoRaWAN_
+- _Protobuf codec_
+
+// #TODO: opisać rozmaite wzorce projektowe tu wykorzystane np. komunikacja
+// między wątkami, semafory, protobuf jako protokół komunikacji projektowy (to
+// może nawet w osobnym punkcie)
+
 
 // Add bibliography and create Bibiliography section
 #bibliography("bibliography.bib")
