@@ -573,7 +573,7 @@ wszystkich podmodułów i stanowi środowisko wykonawcze całego frameworku.
 Zarządza wykonywaniem instrukcji z przychodzących poleceń downlink oraz
 okresowym raportowaniem uplink, odbierając i nadając pakiety dzięki podmodułowi
 LoRaWAN. Do serializacji i deserializacji przychodzących oraz wychodzących
-pakietów używany jest podmoduł Protobuf.
+danych używany jest podmoduł Protobuf.
 
 loris odpowiada także za nawiązanie połączenia z oprogramowaniem serwerowym
 oraz zarządza aktualnym stanem urządzenia, zapisując go w nieulotnej pamięci
