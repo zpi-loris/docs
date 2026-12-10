@@ -448,7 +448,7 @@ Różnicę rozmiaru obliczano następująco:
 $ Delta_S = (S_"Proto" - S_"JSON")/(S_"JSON") dot 100% $
 gdzie:
 - $S_"Proto"$ -- rozmiar w bajtach zserializowanej wiadomości za pomocą Protobuf
-- $S_"JSON"$ -- rozmair w bajtach wiadomości zapisanej jako JSON.
+- $S_"JSON"$ -- rozmiar w bajtach wiadomości zapisanej jako JSON.
 
 #figure(
   caption: [Testy różnicy rozmiaru serializacji Protobuf względem JSON ($N = 100$
