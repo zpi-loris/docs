@@ -28,6 +28,7 @@
     grid(
       columns: (100%, 100%),
       column-gutter: -100%,
+      align: left + top,
       block(width: 100%, inset: 1em, for line in it.text.split("\n") {
         i += 1
         box(width: 0pt, align(right, str(i) + h(2em)))

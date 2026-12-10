@@ -423,7 +423,7 @@ erDiagram
     sensor_readings {
         uuid sensor_id PK, FK
         timestamptz time PK
-        int? int_value 
+        int? int_value
         real? float_value
         text? string_value
         boolean? bool_value
@@ -546,7 +546,7 @@ pomocą funkcji `lr_start`, przekazując jej obiekt możliwości.
     lr_lw_join_otaa(&cfg, LORAWAN_REGION_EU868); // dołączenie do sieci LoRaWAN za pomocą OTAA
     lr_start(&capabilities);
   ```,
-  caption: [Przykład integracji smart paszownika do systemu],
+  caption: [Przykład integracji inteligentnego paszownika do systemu],
 )
 
 W ten sposób wytworzony system nie wymaga od użytkownika wchodzenia w szczegóły
@@ -561,10 +561,37 @@ podzielony framework. Każdy podmoduł odpowiada za daną funkcjonalność silni
 udostępniając interfejsy gotowe do wykorzystania w ramach ich integracji.
 Wspomniana architektura pozwoliła na niezależny od siebie rozwój oraz testy
 jednostkowe w obrębie pojedynczego podmodułu. Rezultatem były przetestowane,
-gotowe do integracji podmoduły, z których wyszczególniono:
+gotowe do integracji podmoduły, z których wyszczególniono:\
 // #TODO: opisać co robią moduły
-- _loris_
-- _capabilities_
+
+_*loris*_\
+//TODO: Diagram podmodułu loris
+//#figure()
+Podmoduł loris jest podstawą działania całego silnika. Łączy funkcjonalność
+wszystkich podmodułów i stanowi środowisko wykonawcze całego frameworku.
+
+Zarządza wykonywaniem instrukcji z przychodzących poleceń downlink oraz
+okresowym raportowaniem uplink, odbierając i nadając pakiety dzięki podmodułowi
+LoRaWAN. Do serializacji i deserializacji przychodzących oraz wychodzących
+danych używany jest podmoduł kodeku Protobuf.
+
+loris odpowiada także za nawiązanie połączenia z oprogramowaniem serwerowym
+oraz zarządza aktualnym stanem urządzenia, zapisując go w nieulotnej pamięci
+mikrokontrolera za pomocą podmodułu NVS.
+
+Przepływ danych w trakcie działania programu zorganizowany jest wedle wzorca
+asynchronicznego. Dzięki temu program może współbieżnie przetwarzać kolejki z
+wiadomościami oraz priorytetyzować przychodzące wiadomości, jako te ważniejsze
+do wykonania w momencie ich otrzymania.
+
+
+_*Capabilities*_\
+Podmoduł możliwości opiera się na zdefiniowaniu zachowania urządzenia, które
+opiera się na raportowaniu -- uplinkach oraz funkcjach wykonawczych --
+downlinkach. Tym samym powstaje obiekt możliwości który jest częścią
+systemowego protokołu komunikacji, obiekt ten jest następnie serializowany i
+przesyłany do oprogramowania serwerowego.
+
 - _NVS_
 - _LoRaWAN_
 - _Protobuf codec_
