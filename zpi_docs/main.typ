@@ -234,18 +234,16 @@ z:
 + przygotowania uproszczonego diagramu relacyjnej bazy danych zawierającego
   najważniejsze encje domenowe
 + wygenerowania skryptu SQL i utworzenia roboczej bazy danych
-+ przeniesienia schematu bezpośrednio do kodu za pomocą inżynierii wstecznej
++ przeniesienia schematu bezpośrednio do kodu za pomocą narzędzi inżynierii wstecznej
   frameworku EF core
 + ukonkretyzowania encji i dołączenia tabel dostarczanych przez framework (np.
-  tabel dotyczących użytkowników dostarczanych przez bibliotekę Identity)
+  tabel dotyczących użytkowników z biblioteki ASP.NET Core Identity)
 + wygenerowania migracji i przeniesienia ciężaru projektowego bezpośrednio na
   modele domenowe w kodzie
 
 Model ten pozwolił na szybkie wdrożenie projektu bazy do procesu
 deweloperskiego oraz na elastyczne podejście przy projektowaniu systemu który
-ewoluował w trakcie trwania projektu. Za mapowanie obiektowo relacyjne oraz
-generowanie migracji odpowiedzialny był framework EF core dedykowany aplikacjom
-ASP.NET.
+ewoluował w trakcie trwania projektu.
 
 #let schema-source = "
 erDiagram
