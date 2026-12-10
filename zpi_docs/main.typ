@@ -595,7 +595,85 @@ erDiagram
 
 === Architektura aplikacji
 
-#lorem(100)
+Jak już wcześniej wspomniano, aplikacja backendowa to monolit. Integruje w sobie kilka współbieżnie działających podsystemów. Wyróżnić można przede wszystkim następujące podsystemy:
+
++ pobieranie danych z urządzeń,
++ silnik automatyzacji zasilany zdarzeniami,
++ serwis API do zarządzania i analityki
+
+Każdy z podsystemów jest odpowiedzialny za wydzieloną przestrzeń
+funkcjonalności. Systemy integrują się ze sobą poprzez łączniki danych, m.in.:
+współdzielony dostęp do bazy danych oraz systemowy cache a także model wymiany
+informacji oparty na wzorcu _producent_/_konsument_.
+
+#let platform-component-source = ```mermaid
+C4Component
+
+        Container_Boundary(b3, "Backend") {
+            Component(engine, "Silnik automatyzacji", "", "Potok
+            przetwarzania zdarzeń i wyzwalania automatyzacji")
+            Component(ingest, "Komponent Pobierania", "MQTT data ingestion", "Komponent pobierania danych (uplink) od brokera MQTT serwera aplikacji Chirpstack")
+            Component(cache, "Cache", "", "Cache systemu przechowujący stan urządzeń i najnowsze odczyty")
+            Component(api, "API", "MVC REST API", "Interfejs API do zarządzania oraz analityki ")
+            Component(downlink, "Komponent Downlinków", "gRPC service", "Serwis umożliwiający kolejkowanie downlinków oraz politykę ponawiania")
+        }
+        ContainerDb(db, "Baza danych", "PostgreSQL, TimescaleDB", "Zapisuje dane z urządzeń i użytkowników oraz reguły automatyzacji")
+
+    System_Boundary(b1, "Warstwa LoRaWAN") {
+        System_Ext(chirpstack, "ChirpStack", "Serwer sieciowy i aplikacyjny LoRaWAN (Network Server + Application Server)")
+    }
+
+    Rel(api, db, "Odczytuje i zapisuje dane", "SQL/ORM")
+    UpdateRelStyle(api, db, $offsetX="100", $offsetY="30")
+
+    Rel(ingest, db, "Zapisuje odczyty", "SQL/ORM")
+    UpdateRelStyle(ingest, db, $offsetX="290", $offsetY="80")
+
+    Rel(ingest, engine, "Przekazuje zdarzenia")
+
+    Rel(engine, downlink, "Zleca wysłanie poleceń")
+    UpdateRelStyle(engine, downlink, $offsetX="60")
+
+
+    Rel(api, downlink, "Zleca wysłanie poleceń")
+
+    Rel(downlink, chirpstack, "Kolejkuje downlinki", "gRPC")
+    UpdateRelStyle(downlink, chirpstack, $offsetX="35", $offsetY="-30")
+
+    Rel(ingest, chirpstack, "Subskrybuje uplinki", "MQTT")
+    UpdateRelStyle(ingest, chirpstack, $offsetX="-50", $offsetY="10")
+
+    Rel(api, cache, "Aktualizuje stan")
+    Rel(ingest, cache, "Odczytuje stan")
+
+ 
+    UpdateLayoutConfig($c4ShapeInRow="4", $c4BoundaryInRow="1")
+```
+
+#mermaid-figure(
+  platform-component-source,
+  profile: diagrams,
+  caption: [Warstwa trzecia w modelu C4 architektury aplikacji -- Komponenty backendu.],
+  // site-config: (layout: "dagre"),
+  width: 75%,
+)
+
+// TODO: opisać API jako podróba MVC, oparta na kontrolerach, serwisach, oraz modelach bazy danych. Wspomnieć że celowo została pominięta warstwa repozytorium, ponieważ w ef core DbContext niejako implementuje już Unit Of Work.
+
+// TODO: opisać pipeline pobierania danych. Na całość składa się moduł MQTT, z implementacjami handlerów do konkretnych subskrypcji, Background workery, w tym Device DbWrite oraz Event workery z odpowiednimi handlerami. Wymiana informacji pomiędzy komponentami jest zaimplementowana za pomocą wzorca Producent/Konsument przy wykorzystaniu Kanałów asynchronicznych w .NET
+
+// TODO: Silnik automatyzacji to komponent który jest łącznikiem pomiędzy
+// komponentem pobierania danych a serwisem API. Szczegóły implementacyjne
+// pipeline'u kompilowania i walidacji automatyzacji do punktu "8.
+// Implementacja". W architekturze opisać tylko overview, polegające na
+// przyjmowaniu reguł w API, przetworzeniu reguł do wykonywalnych jednostek, i
+// przygotowanie struktur do przechowywania automatyzacji i mapowania zdarzenia
+// do pojedynczej automatyzacji. Opisać 2 modele przechowywania automatyzacji, w tym odwrócony indeks, oraz zserializowane reguły w bazie danych. Opisać zależność BackgroundWorkera do eventów, który odpytuje indeks i uruchamia automatyzacje.
+//
+// TODO: Opisać przykładowego producenta zdarzeń innych niż te z urządzeń
+// (TimeProducet), który dodaje wpisy do tego samego kanału.
+
+Wzorzec architektury backendu oparty jest na wzorcu MVC (_Model-View-Controller_). Standardowy MVC opisywał budowę aplikacji integrujących warstwę aplikacji
 
 === Specyfikacja REST API
 
