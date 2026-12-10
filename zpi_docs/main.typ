@@ -403,28 +403,31 @@ okresowym raportowaniu wskazanej wartości (ponownie nie musi to być fizyczny
 odczyt z sensora). Po zdefiniowaniu możliwości urządzenia wystarczy połączyć
 się do sieci LoRaWAN oraz uruchomić główną pętlę biblioteki frameworkowej, za
 pomocą funkcji `lr_start`, przekazując jej obiekt możliwości.
-```c
-  capabilities_init(&capabilities, "food_dispenser", DEVICE_CLASS_A);
-  capabilities_add_sensor(
-      &capabilities,
-      "Weight",
-      SENSOR_VALUE_TYPE_INT,
-      SENSOR_SEMANTICS_WEIGHT,
-      "g",
-      &report_weight, // Callback do funkcji pobierającej dane z sensora wagi
-      30 // Częstotliwość raportowania (sekundy)
-  );
+#figure(
+  ```c
+    capabilities_init(&capabilities, "food_dispenser", DEVICE_CLASS_A);
+    capabilities_add_sensor(
+        &capabilities,
+        "Weight",
+        SENSOR_VALUE_TYPE_INT,
+        SENSOR_SEMANTICS_WEIGHT,
+        "g",
+        &report_weight, // Callback do funkcji pobierającej dane z sensora wagi
+        30 // Częstotliwość raportowania (sekundy)
+    );
 
-  capabilities_add_function(
-      &capabilities,
-      "Dispense food",
-      FUNC_ARG_TYPE_VOID,
-      &turn_on // Callback do funkcji aktuatora
-  );
+    capabilities_add_function(
+        &capabilities,
+        "Dispense food",
+        FUNC_ARG_TYPE_VOID,
+        &turn_on // Callback do funkcji aktuatora
+    );
 
-  lr_lw_join_otaa(&cfg, LORAWAN_REGION_EU868);
-  lr_start(&capabilities);
-```
+    lr_lw_join_otaa(&cfg, LORAWAN_REGION_EU868);
+    lr_start(&capabilities);
+  ```,
+  caption: [Przykład integracji smart paszownika do systemu],
+)
 
 W ten sposób wytworzony system nie wymaga od użytkownika wchodzenia w szczegóły
 implementacyjne, a jedynie dołączenia własnego urządzenia do systemu za pomocą
