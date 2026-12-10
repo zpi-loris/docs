@@ -573,7 +573,7 @@ wszystkich podmodułów i stanowi środowisko wykonawcze całego frameworku.
 Zarządza wykonywaniem instrukcji z przychodzących poleceń downlink oraz
 okresowym raportowaniem uplink, odbierając i nadając pakiety dzięki podmodułowi
 LoRaWAN. Do serializacji i deserializacji przychodzących oraz wychodzących
-danych używany jest podmoduł Protobuf.
+danych używany jest podmoduł kodeku Protobuf.
 
 loris odpowiada także za nawiązanie połączenia z oprogramowaniem serwerowym
 oraz zarządza aktualnym stanem urządzenia, zapisując go w nieulotnej pamięci
@@ -582,12 +582,12 @@ mikrokontrolera za pomocą podmodułu NVS.
 Przepływ danych w trakcie działania programu zorganizowany jest wedle wzorca
 asynchronicznego. Dzięki temu program może współbieżnie przetwarzać kolejki z
 wiadomościami oraz priorytetyzować przychodzące wiadomości, jako te ważniejsze
-do wykonania w momencie ich wystąpienia.
+do wykonania w momencie ich otrzymania.
 
 
 _*Capabilities*_\
 Podmoduł możliwości opiera się na zdefiniowaniu zachowania urządzenia, które
-opiera się na raportowaniu - uplinkach oraz funkcjach wykonawczych -
+opiera się na raportowaniu -- uplinkach oraz funkcjach wykonawczych --
 downlinkach. Tym samym powstaje obiekt możliwości który jest częścią
 systemowego protokołu komunikacji, obiekt ten jest następnie serializowany i
 przesyłany do oprogramowania serwerowego.
