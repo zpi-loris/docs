@@ -178,14 +178,14 @@ wielu narzędzi i modułów. Framework dostarcza m.in.:
 - natywny interfejs zadań w tle, umożliwiający budowę niezależnych "procesów" w
   ramach pojedynczego procesu aplikacji.
 
-Aby efektywnie przetwarzać dane szeregów czasowych wykorzystano rozszerzenie
+Aby efektywnie przetwarzać dane szeregów czasowych, wykorzystano rozszerzenie
 relacyjnej bazy danych PostgreSQL -- TimescaleDB. Zapewnia ono automatyczne
-partycjonowanie danych w oparciu o czas, oraz automatyczną konwersję starszych
-danych do formatu kolumnowego zapewniając balans pomiędzy szybkością zapisu
-oraz analityką dużych zbiorów danych. Dodatkowym atutem jest zachowanie
-wszystkich zalet relacyjnych baz danych oraz nałożenie abstrakcji na
-zaimplementowane usprawnienia, dzięki czemu z punktu widzenia programisty, nie
-znajduje on różnicy pomiędzy rozszerzeniem a standardową bazą PostgreSQL.
+partycjonowanie danych w oparciu o czas oraz automatyczną konwersję starszych
+danych do formatu kolumnowego utrzymując balans pomiędzy szybkością zapisu oraz
+analityką dużych zbiorów danych. Dodatkowym atutem jest zachowanie wszystkich
+zalet relacyjnych baz danych oraz nałożenie abstrakcji na zaimplementowane
+usprawnienia, dzięki czemu -- z punktu widzenia programisty -- nie ma widocznej
+różnicy pomiędzy rozszerzeniem a standardową bazą PostgreSQL.
 
 Implementacja serwera webowego dostarczana przez framework zapewnia również
 wbudowany tryb nasłuchiwania na socketach Unixowych. Dopuszczalne jest
@@ -212,10 +212,11 @@ uruchamianie skonteneryzowanych zależności w trakcie testów. Dzięki takiemu
 podejściu możliwe jest utworzenie na czas testów dokładnie takiego samego
 środowiska jakie znajduje się w produkcji i wczesne wykrycie błędów
 produkcyjnych. Zamiast powszechnie stosowanego Dockera, jako narzędzie do
-konteneryzacji wybrano Podmana, w celu uruchamiania testów w trybie _rootles_
-(bez dostępu do uprawnień użytkownika root).
+konteneryzacji wybrano Podmana, w celu uruchamiania testów w trybie _rootless_
+(bez dostępu do uprawnień użytkownika root), co zapewnia większe
+bezpieczeństwo.
 
-//#TODO: Frontend i backend. Dlaczego tak a nie inaczej
+//#TODO: Frontend. Dlaczego tak a nie inaczej
 
 #pagebreak()
 = Projekt produktu programowego
@@ -236,7 +237,7 @@ z:
 + wygenerowania skryptu SQL i utworzenia roboczej bazy danych
 + przeniesienia schematu bezpośrednio do kodu za pomocą narzędzi inżynierii wstecznej
   frameworku EF core
-+ ukonkretyzowania encji i dołączenia tabel dostarczanych przez framework (np.
++ skonkretyzowania encji i dołączenia tabel dostarczanych przez framework (np.
   tabel dotyczących użytkowników z biblioteki ASP.NET Core Identity)
 + wygenerowania migracji i przeniesienia ciężaru projektowego bezpośrednio na
   modele domenowe w kodzie
