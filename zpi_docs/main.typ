@@ -28,6 +28,17 @@
 
 #let distance_km = 10;
 
+#let todo(body) = align(center)[
+  #rect(fill: none, stroke: red, inset: 5pt, width: 100%)[
+    #text(weight: "bold", fill: red)[TODO: #body]
+  ]
+]
+
+#let pad(x, width: 2) = {
+  let s = str(x)
+  "0" * calc.max(0, width - s.len()) + s
+}
+
 #pdf.attach(
   "assets/api-spec.html",
   mime-type: "text/html",
@@ -45,13 +56,20 @@
     jej strukturę oraz reguły działania],
 
   [*CLI*], [z ang. _Command Line Interface_ -- interfejs wiersza poleceń],
-  [*RTOS*], [z ang. _Real Time Operating System_ -- system operacyjny czasu rzeczywistego],
+
+  [*RTOS*],
+  [z ang. _Real Time Operating System_ -- system operacyjny czasu
+    rzeczywistego],
+
+  [*SoC*], [z ang. _System on a Chip_ -- system na chipie],
+  [*ROM*], [z ang. _Read-Only Memory_ -- pamięć tylko do odczytu],
+
   [*API*],
   [Interfejs programistyczny udostępniany przez aplikację do
     integracji z innymi aplikacjami poprzez ustandaryzowany zestaw funkcji],
 
   [*REST*],
-  [Architektura API (_RESTful_ API) wykorzystująca jednorodną,
+  [Architektura API (_RESTful API_) wykorzystująca jednorodną,
     bezstanową komunikację przy zachowaniu niezależności klienta od serwera.],
 
   [*Endpoint*],
@@ -116,30 +134,41 @@ składają się:
 
   [*Serwer aplikacji*],
   [],
-  [Element w stosie LoRaWAN odpowiedzialny za szyfrowanie i odszyfrowywanie wychodzączych i
-    przychodzących pakietów. Komunikuje się z serwerem sieciowym],
+  [Element w stosie LoRaWAN odpowiedzialny za szyfrowanie i odszyfrowywanie
+    wychodzączych i przychodzących pakietów. Komunikuje się z serwerem
+    sieciowym],
 
   [*Serwer sieciowy i aplikacyjny*],
   [Serwer ChirpStack],
-  [Urządzenie łączące funkcjonalność serwera sieciowego i serwera aplikacji. Oparty na otwartoźródłowym oprogramowaniu ChirpStack.],
+  [Urządzenie łączące funkcjonalność serwera sieciowego i serwera aplikacji.
+    Oparty na otwartoźródłowym oprogramowaniu ChirpStack.],
 
   [*czujnik*],
   [sensor],
-  [element elektroniczny zdolny do mierzenia warunków
+  [Element elektroniczny zdolny do mierzenia warunków
     otoczenia],
 
   [*element wykonawczy*],
   [aktuator],
-  [element elektroniczny zdolny do
+  [Element elektroniczny zdolny do
     oddziaływania na otoczenie],
 
   [*urządzenie końcowe*],
   [urządzenie brzegowe],
-  [urządzenie komunikujące się z bramką za pomocą
+  [Urządzenie komunikujące się z bramką za pomocą
     LoRaWAN],
 
   [*Aplikacja Zephyr*], [], [Program wytworzony w środowisku RTOS Zephyr],
   [*OTAA*], [], [z ang. _Over The Air Activation_  -- sposób zdalnej aktywacji urządzeń w sieci LoRaWAN],
+  [*downlink*],
+  [wiadomość downlink],
+  [Wiadomość przesyłana od serwera aplikacji
+    do urządzenia końcowego],
+
+  [*uplink*],
+  [wiadomość uplink],
+  [Wiadomość przesyłana od urządzenia końcowego
+    do serwera aplikacji],
 )
 
 #pagebreak()
@@ -159,9 +188,9 @@ zróżnicowanych warunkach.
 
 LoRa (od ang. Long Range) swój daleki zasięg zawdzięcza modulacji z widmem
 rozproszonym typu CSS, zwanym po polsku świergotowym. Ponieważ LoRa definiuje
-jedynie warstwę fizyczną jako protokół komunikacyjny wykorzystano LoRaWAN.
-Zapewnia on m.in. integralność dostarczonych pakietów, potwierdzenie
-dostarczenia oraz szyfrowanie.
+jedynie warstwę fizyczną jako protokół komunikacyjny wykorzystano
+LoRaWAN@lorawan_spec. Zapewnia on m.in. integralność dostarczonych pakietów,
+potwierdzenie dostarczenia oraz szyfrowanie.
 
 Do obsługi bramki oraz serwera sieciowego i aplikacyjnego wykorzystano
 otwartoźródłowe oprogramowanie ChirpStack @chirpstack_web. Pozwala to na
@@ -230,6 +259,96 @@ konteneryzacji wybrano Podmana, w celu uruchamiania testów w trybie _rootless_
 bezpieczeństwo.
 
 //#TODO: Frontend. Dlaczego tak a nie inaczej
+
+#pagebreak()
+= Specyfikacja wymagań na produkt programowy
+== Wymagania funkcjonalne
+#[
+  #let wf-cnt = counter("wf")
+
+  #set enum(
+    full: true,
+    numbering: (..nums) => {
+      let n = nums.pos()
+      if n.len() == 1 {
+        [*E#pad(n.first())*]
+      } else {
+        wf-cnt.step()
+        [*E#pad(n.first())/WF#context pad(wf-cnt.get().first())* ]
+      }
+    },
+  )
+  + projektowanie i wytwarzanie urządzeń końcowych
+    + Jako programista urządzeń końcowych chcę mieć możliwość wytworzenia
+      urządzenia końcowego dostosowanego do potrzeb konkretnego wdrożenia.
+    + Jako programista urządzeń końcowych chcę mieć możliwość dostosowania systemu
+      do mojego SoC.
+    + Jako programista urządzeń końcowych chcę, aby system wspierał dodanie
+      dowolnych czujników do oprogramowania mojego urządzenia końcowego.
+    + Jako programista urządzeń końcowych chcę odczytywać wartości z czujników z
+      dowolną określoną przeze mnie częstotliwością z rozdzielczością do jednej
+      sekundy.
+    + Jako programista urządzeń końcowych chcę, aby system wspierał dodanie
+      dowolnych elementów wykonawczych do oprogramowania mojego urządzenia
+      końcowego.
+    + Jako programista urządzeń końcowych chcę mieć możliwość dodania opisu do
+      określonych przeze mnie sensorów oraz aktuatorów, aby ich wykorzystanie
+      było prostsze dla pozostałych użytkowników systemu.
+    + Jako programista urządzeń końcowych chcę mieć możliwość określenia
+      jednostki zbieranych przeze mnie danych z czujników, aby uniknąć
+      nieporozumień z pozostałymi użytkownikami.
+    + Jako programista urządzeń końcowych chcę mieć możliwość określenia typu
+      wielkości fizycznej mierzonej przez czujnik (np. temperatura, wilgotność,
+      pH), aby system mógł poprawnie kategoryzować i wizualizować odczyty.
+    + Jako programista urządzeń końcowych chcę określić tryby uśpienia wspierane
+      przez moje urządzenie, aby mieć kontrolę nad sposobem jego pracy.
+    + Jako programista urządzeń końcowych chcę mieć dostęp do przykładowego
+      oprogramowania urządzeń końcowych.
+  + komunikacja
+    + Jako administrator systemu chcę mieć możliwość rozszerzania zasięgu
+      komunikacji poprzez rozmieszczenie dodatkowych bramek.
+    + Jako administrator systemu chcę, aby nowe urządzenie końcowe po dołączeniu
+      do sieci automatycznie przekazywało swoją konfigurację (dostępne sensory i
+      aktuatory), aby uniknąć ręcznego wpisywania jego parametrów po stronie
+      serwera.
+]
+
+== Wymagania niefunkcjonalne
+#set enum(numbering: "a.")
+#[
+  #let wnf-cnt = counter("wnf")
+
+  #set enum(
+    full: true,
+    numbering: (..nums) => {
+      wnf-cnt.step()
+      [*WNF#context pad(wnf-cnt.get().first())*]
+    },
+  )
+  === Urządzenie końcowe
+  + Framework do wytwarzania oprogramowania na urządzenia końcowe powinien
+    wprowadzać narzut pamięci operacyjnej nie większy niż 30~KB, a pamięci
+    nieulotnej nie większy niż 40~KB.
+  + Oprogramowanie urządzenia końcowego wytworzone za pomocą frameworka
+    uruchomione na przykładowym urządzeniu powinno zapewniać średni pobór prądu
+    nie większy niż 1~mA podczas standardowej pracy urządzenia przy odczycie z
+    czujników i raportowaniu co 10~minut (nie wliczając w to natężenia prądu
+    podczas pracy aktuatorów).
+
+  === Komunikacja
+  + System powinien zapewniać zasięg do #distance_km km w linii prostej pomiędzy
+    bramką a urządzeniem końcowym na terenie otwartym przy zachowaniu linii
+    wzroku (ang. _line of sight_).
+  // NOTE: Potem z tego moglibyśmy to jakoś udowodnić, że spełnione:
+  // https://protobuf.com/efficiency/
+  + Zastosowany binarny format serializacji danych powinien redukować średni
+    rozmiar przesyłanych wiadomości telemetrycznych i sterujących o co najmniej
+    50% względem równoważnej reprezentacji tekstowej w formacie JSON.
+  + System powinien zapewniać mechanizm automatycznego ponawiania nieudanych
+    transmisji typu _downlink_ maksymalnie $N$ razy w przypadku braku
+    potwierdzenia odbioru ze strony urządzenia końcowego, gdzie liczba
+    prób $N$ określana jest w konfiguracji wdrożeniowej systemu.
+]
 
 #pagebreak()
 = Projekt produktu programowego
