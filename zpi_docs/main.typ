@@ -423,7 +423,7 @@ erDiagram
     sensor_readings {
         uuid sensor_id PK, FK
         timestamptz time PK
-        int? int_value 
+        int? int_value
         real? float_value
         text? string_value
         boolean? bool_value
@@ -546,7 +546,7 @@ pomocą funkcji `lr_start`, przekazując jej obiekt możliwości.
     lr_lw_join_otaa(&cfg, LORAWAN_REGION_EU868); // dołączenie do sieci LoRaWAN za pomocą OTAA
     lr_start(&capabilities);
   ```,
-  caption: [Przykład integracji smart paszownika do systemu],
+  caption: [Przykład integracji inteligentnego paszownika do systemu],
 )
 
 W ten sposób wytworzony system nie wymaga od użytkownika wchodzenia w szczegóły
@@ -561,10 +561,68 @@ podzielony framework. Każdy podmoduł odpowiada za daną funkcjonalność silni
 udostępniając interfejsy gotowe do wykorzystania w ramach ich integracji.
 Wspomniana architektura pozwoliła na niezależny od siebie rozwój oraz testy
 jednostkowe w obrębie pojedynczego podmodułu. Rezultatem były przetestowane,
-gotowe do integracji podmoduły, z których wyszczególniono:
+gotowe do integracji podmoduły, z których wyszczególniono:\
 // #TODO: opisać co robią moduły
-- _loris_
-- _capabilities_
+
+_*loris*_\
+
+
+_*Capabilities*_\
+Podmoduł możliwości opiera się na zdefiniowaniu działania urządzenia.
+Możliwości udostępniane są użytkownikowi w postaci interfejsów:
+#figure(
+  ```c
+  result_t capabilities_init(
+      capabilities_t* out,
+      const char* device_name,
+      device_class_t device_class
+  );
+
+  result_t capabilities_add_sensor(
+      capabilities_t* capabilities,
+      const char* name,
+      const char* description,
+      sensor_value_type_t value_type,
+      sensor_semantics_t semantics,
+      const char* unit,
+      result_t (*report_func)(report_t*, struct sensor*),
+      int32_t interval_sec
+  );
+
+  result_t capabilities_add_function(
+      capabilities_t* capabilities,
+      char* name,
+      char* description,
+      func_arg_type_t func_arg_type,
+      result_t (*call_function)(void*)
+  );
+  ```,
+  caption: [Nagłówek podmodułu capabilities.h],
+)
+Należy przede wszystkim zdefiniować funkcję wywołania zwrotnego (_ang. callback
+function_) w taki sposób, aby jej sygnatura była zgodna z oczekiwaną przez
+udostępniany interfejs.
+#figure(
+  ```c
+  result_t turn_on(void* unused) {
+    if (!turn_on_servo()) {
+      turn_off_servo();
+      return ERROR;
+    }
+    return OK;
+  };
+  ```,
+  caption: [Przykładowa funkcja włączająca inteligentny paszownik],
+)
+Dodatkowo do każdego urządzenia należy podać także jego nazwę, opis i detale
+dotyczące sensorów i aktuatorów, takie jak typ argumentu funkcji czy
+częstotliwość pomiarów sensora.
+
+Następnie po zdefiniowaniu docelowego urządzenia mamy gotowy zestaw możliwości,
+które są częścią systemowego protokołu komunikacji. Gotowy obiekt przekazywany
+jest do głównej pętli programu, w której poddawany jest on serializacji
+Protobuf a następnie przesyłany po LoRaWAN.
+
 - _NVS_
 - _LoRaWAN_
 - _Protobuf codec_
