@@ -376,9 +376,118 @@ bezpieczeństwo.
 #pagebreak()
 = Projekt produktu programowego
 
-// #TODO: Protobuf
 == Protokół komunikacyjny
-Protobuf protobuf hejże ha
+Na potrzeby projektu opracowany został protokół komunikacyjny oparty na binarnym
+mechanizmie serializacji danych strukturalnych Protobuf @protobuf_docs.
+
+=== Dane przesyłane w ramach protokołu
+Specyfikacja protokołu obejmuje:
+- 2 struktury pomocnicze:
+  1. *Function* -- struktura opisująca funkcję urządzenia; składa się z:
+    - unikalnego identyfikatora funkcji nadawanego w celu późniejszej
+      identyfikacji funkcji podczas jej wywoływania, np. 123,
+    - czytelnej dla człowieka nazwy funkcji, np. "Turn on the pump",
+    - czytelnego dla człowieka opisu funkcji, np. "Turns on the
+      peristaltic pump in the garden",
+    - typu argumentu przyjmowanego przez funkcję; pole to może przyjmować
+      jedną z pięciu wartości: `void`, `int`, `float`, `string` oraz `bool`.
+  2. *Sensor* -- struktura opisująca sensor zintegrowany z urządzeniem końcowym;
+    składa się z:
+    - unikalnego identyfikatora sensora, wykorzystywanego przy raportowaniu
+      wartości, np. 123,
+    - czytelnej dla człowieka nazwy sensora, np. "Temperature sensor",
+    - czytelnego dla człowieka opisu sensora, np. "Measures the temperature
+      inside the greenhouse",
+    - typu danych zbieranych przez sensor; pole to może przyjmować jedną
+      z czterech wartości: `int`, `float`, `string` i `bool`,
+    - znaczenia wartości mierzonej przez sensor, np. `wilgotność` lub
+      `temperatura`,
+    - opcjonalnej jednostki mierzonych wartości.
+- 2 typy wiadomości downlink:
+  1. *Call* -- wywołanie funkcji na urządzeniu końcowym; składa się z:
+    - identyfikatora funkcji,
+    - argumentu funkcji,
+    - opcjonalnego oczekiwanego czasu do ponownego wybudzenia od otrzymania tego
+      wywołania.
+  2. *DownPing* -- wiadomość typu wyliczeniowego; może przyjmować dwie
+    wartości:
+    - *Hello* -- wiadomość potwierdzająca zatwierdzenie urządzenia w systemie,
+    - *Disconnect* -- wiadomość informująca urządzenie o odłączeniu go od
+      systemu; urządzenie następnie przechodzi ponownie w tryb łączenia.
+- 3 typy wiadomości uplink:
+  1. *Capabilities* -- deklaracja urządzenia końcowego dotycząca jego możliwości
+    oraz nazwy; składa się z:
+    - czytelnej dla człowieka nazwy urządzenia
+    - listy struktur *Function*,
+    - listy struktur *Sensor*.
+  2. *Report* -- wiadomość raportowa zawierająca identyfikator czujnika oraz
+    dokonany przez niego pomiar,
+  3. *UpPing* -- wiadomość typu wyliczeniowego; może przyjąć tylko jedną
+    wartość: *Hello*, która służy do powiadomienia serwera o wybudzeniu się
+    urządzenia; wykorzystano typ wyliczeniowy, aby umożliwić rozbudowę systemu
+    o dodatkowe komunikaty.
+
+Wiadomości downlink oraz uplink przesyłane są w typach opakowujących o nazwach
+odpowiednio *Downlink* oraz *Uplink*, aby umożliwić odbiorcy rozróżnienie
+otrzymanego typu za pomocą mechanizmu `oneof`.
+
+=== Wybór Protobuf
+W projekcie wykorzystano mechanizm Protobuf ze względu na jego niezależność od
+języka programowania, szerokie wsparcie w postaci bibliotek w różnych językach
+oraz oszczędność transferu w porównaniu do popularnego formatu JSON.
+
+W celu weryfikacji założeń przeprowadzono testy różnicy rozmiaru serializacji
+Protobuf względem JSON (bez zbędnych białych znaków). Badanie obejmowało
+serializację po $N = 100$ losowo wygenerowanych wiadomości ze wszystkich typów.
+Pola tekstowe wypełniano losowymi ciągami znaków ASCII o długości w przedziale
+$[1; 150]$, a dla wiadomości *Capabilities* generowano od 1 do 5 czujników oraz
+od 1 do 5 funkcji. Pola opcjonalne oraz `oneof` wybierano z równomiernym
+prawdopodobieństwem.
+
+Różnicę rozmiaru obliczano następująco:
+$ Delta_S = (S_"Proto" - S_"JSON")/(S_"JSON") dot 100% $
+gdzie:
+- $S_"Proto"$ -- rozmiar w bajtach zserializowanej wiadomości za pomocą Protobuf
+- $S_"JSON"$ -- rozmair w bajtach wiadomości zapisanej jako JSON.
+
+#figure(
+  caption: [Testy różnicy rozmiaru serializacji Protobuf względem JSON ($N = 100$
+    próbek każdego typu)],
+)[
+  #set par(justify: false)
+  #table(
+    columns: (2fr, 1fr, 1fr),
+    align: (left + horizon, center, center),
+    fill: (_, y) => if y == 0 { luma(215) } else if calc.odd(y) { luma(235) } else { white },
+
+    [*Typ wiadomości*], [*Średnia różnica rozmiaru \[%\]*], [*Odchylenie standardowe \[%\]*],
+
+    [Uplink Report], [$-66.1$], [$19.6$],
+    [Uplink Capabilities], [$-32.4$], [$3.9$],
+    [Uplink UpPing], [$-89.5$], [$0.0$],
+    [Downlink Call], [$-68.2$], [$18.9$],
+    [Downlink DownPing], [$-90.6$], [$0.6$],
+    [*Podsumowanie*], [*$-69.3$*], [*$24.4$*],
+  )
+]
+
+Średnia redukcja rozmiaru dla wszystkich typów wiadomości wyniosła $69.3%$, co
+spełnia wymaganie niefunkcjonalne dotyczące redukcji narzutu przez wybrany
+format serializacji danych.
+
+#pdf.attach(
+  "assets/protobuf_benchmark_audit.json",
+  mime-type: "application/json",
+  description: "Plik opisujący środowisko oraz dokumentujący testy serializacji
+  Protobuf",
+)
+
+Do niniejszego dokumentu załączony został plik `protobuf_benchmark_audit.json`,
+który zawiera dokładny opis środowiska wykonywanych testów oraz listę wszystkich
+wygenerowanych wiadomości.
+
+=== Przebieg komunikacji
+#todo[Ten diagram sekwencji, który Karol robił na początku]
 
 == Oprogramowanie serwerowe
 
