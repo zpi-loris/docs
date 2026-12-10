@@ -1,4 +1,5 @@
 #import "@local/zpi_docs:0.1.1": zpi_docs
+#import "@preview/merman:0.7.0": mermaid, mermaid-figure, mermaid-profile
 #show: zpi_docs.with(
   title: "Bezprzewodowy system IoT do monitoringu parametrów środowiskowych i nadzoru upraw rolniczych bazujących na technologii LoRa ",
   authors: (
@@ -18,6 +19,12 @@
 )
 #set cite(style: "gb-7714-2015-numeric")
 #show link: underline
+
+#let diagrams = mermaid-profile(
+  typography: (size: 18pt),
+  figure: (supplement: [Diagram]),
+  site-config: (layout: "shoal")
+)
 
 #let distance_km = 10;
 
@@ -40,10 +47,15 @@
   [*RTOS*], [z ang. _Real Time Operating System_ -- system czasu rzeczywistego],
   [*API*], [Interfejs programistyczny udostępniany przez aplikację do
   integracji z innymi aplikacjami poprzez ustandaryzowany zestaw funkcji],
-  [*REST*], [Architektura API (_RESTful API_) wykorzystująca jednorodną,
+  [*REST*], [Architektura API (_RESTful_ API) wykorzystująca jednorodną,
   bezstanową komunikację przy zachowaniu niezależności klienta od serwera.],
   [*Endpoint*], [Adres URL na którym API otrzymuje zapytania. Najczęściej
   przedstawiany bez prefixu składającego się z protokołu, domeny i portu],
+  [*ORM*], [Mapowanie obiektowo relacyjne (od ang. Object-Relational Mapping),
+  najczęściej rozumiany w kontekście narzędzia ORM wykorzystywanego w
+  implementacjach integrujących bazę danych],
+  [*IPC*], [Komunikacja między procesami (od ang. Inter-process communication).
+  Modele wymiany informacji pomiędzy pomiędzy procesami w systemie operacyjnym]
 )
 
 = Cel i zakres przedsięwzięcia
@@ -66,7 +78,7 @@ składają się:
   logikę automatyzacji,
 - aplikacja CLI służąca do zarządzania urządzeniami końcowymi oraz
   regułami automatyzacji,
-- graficzny interfejs użytkownika służący do monitorowania pomiarów z czujników
+- webowy interfejs użytkownika służący do monitorowania pomiarów z czujników
   i konfigurowania reguł automatyzacji.
 
 = Słownik pojęć
@@ -154,18 +166,176 @@ oprogramowaniu urządzeń. Istotną zaletą Zephyra jest także jego ugruntowana
 pozycja na rynku embedded jako jednego z najbardziej niezawodnych systemów
 czasu rzeczywistego @zephyr_turns_10.
 
-//#TODO: Frontend i backend. Dlaczego tak a nie inaczej
+Do wytworzenia oprogramowania serwerowego platformy IoT wybrano framework
+ASP.NET Core @asp_net_web oparty na .NET 10 oraz języku C\#. Za tym wyborem
+przemawiała dojrzałość środowiska, wydajność serwera webowego oraz wsparcie
+wielu narzędzi i modułów. Framework dostarcza m.in.:
 
+- Entity Framework Core (EF Core) -- natywny ORM kompatybilny z wieloma bazami
+  danych,
+- wbudowany kontener serwisów zapewniający wstrzykiwanie zależności z podziałem
+  na singletony lub obiekty tymczasowe/powiązane z requestem,
+- natywny interfejs zadań w tle, umożliwiający budowę niezależnych "procesów" w
+  ramach pojedynczego procesu aplikacji.
+
+Aby efektywnie przetwarzać dane szeregów czasowych, wykorzystano rozszerzenie
+relacyjnej bazy danych PostgreSQL -- TimescaleDB. Zapewnia ono automatyczne
+partycjonowanie danych w oparciu o czas oraz automatyczną konwersję starszych
+danych do formatu kolumnowego utrzymując balans pomiędzy szybkością zapisu oraz
+analityką dużych zbiorów danych. Dodatkowym atutem jest zachowanie wszystkich
+zalet relacyjnych baz danych oraz nałożenie abstrakcji na zaimplementowane
+usprawnienia, dzięki czemu -- z punktu widzenia programisty -- nie ma widocznej
+różnicy pomiędzy rozszerzeniem a standardową bazą PostgreSQL.
+
+Implementacja serwera webowego dostarczana przez framework zapewnia również
+wbudowany tryb nasłuchiwania na socketach Unixowych. Dopuszczalne jest
+wyspecyfikowanie wielu ścieżek nasłuchiwania (poprzez porty TCP/IP lub sockety)
+z różną konfiguracją. Jest to o tyle istotna funkcjonalność, ponieważ umożliwia
+zintegrowanie dwóch typów aplikacji klienckich: CLI oraz interfejsu webowego
+bez konieczności budowania odrębnych interfejsów API. Dzieki tej
+funkcjonalności możliwe jest zapewnienia bezpiecznej lokalnej komunikacji IPC
+oraz zabezpieczonej poprzez TCP/IP w oparciu o pojedynczą implementację API.
+
+Niezaprzeczalnie największym atutem całego środowiska .NET jest bardzo dobra
+implementacja modelu asynchronicznego programowania. Środowisko dostarcza wielu
+narzędzi i wzorców programowania opartych na asynchroniczności, w tym: kanały
+_producent_/_konsument_, wydajne tokeny przerwań, wbudowaną pulę wątków, oraz
+nacisk na nieblokujące metody praktycznie w każdej popularnej bibliotece, w tym
+MQTTnet do integracji MQTT czy np. wbudowanej integracji z serwisami gRPC.
+
+Przy testowaniu aplikacji szczególny nacisk położono na testy integracyjne z
+prawdziwymi zależnościami. Wysokie pokrycie testami jednostkowymi i/lub
+mockowanie zależności w większości sytuacji może ukrywać wiele błędów
+wytwarzanego oprogramowania. Aby zapobiec takim sytuacjom postawiono na
+bibliotekę Testcontainers, która poprzez interfejs programistyczny pozwala na
+uruchamianie skonteneryzowanych zależności w trakcie testów. Dzięki takiemu
+podejściu możliwe jest utworzenie na czas testów dokładnie takiego samego
+środowiska jakie znajduje się w produkcji i wczesne wykrycie błędów
+produkcyjnych. Zamiast powszechnie stosowanego Dockera, jako narzędzie do
+konteneryzacji wybrano Podmana, w celu uruchamiania testów w trybie _rootless_
+(bez dostępu do uprawnień użytkownika root), co zapewnia większe
+bezpieczeństwo.
+
+//#TODO: Frontend. Dlaczego tak a nie inaczej
+
+#pagebreak()
 = Projekt produktu programowego
 
 == Oprogramowanie serwerowe
 
 Oprogramowanie serwerowe to monolityczna platforma IoT do agregacji danych
 integrująca w sobie interfejs REST API, silnik reguł, oraz potok przetwarzania
-zdarzeń zasilających automatyzacje. Aplikacja została napisana w języku C\#
-wykorzystując do tego środowisko Dotnet 10, oraz framework aplikacji webowych
-ASP.NET core.
+zdarzeń zasilających automatyzacje. 
 
+=== Projekt bazy danych
+
+Przy projektowaniu bazy danych wykorzystano hybrydowe podejście składające się
+z:
+
++ przygotowania uproszczonego diagramu relacyjnej bazy danych zawierającego
+  najważniejsze encje domenowe
++ wygenerowania skryptu SQL i utworzenia roboczej bazy danych
++ przeniesienia schematu bezpośrednio do kodu za pomocą narzędzi inżynierii wstecznej
+  frameworku EF core
++ skonkretyzowania encji i dołączenia tabel dostarczanych przez framework (np.
+  tabel dotyczących użytkowników z biblioteki ASP.NET Core Identity)
++ wygenerowania migracji i przeniesienia ciężaru projektowego bezpośrednio na
+  modele domenowe w kodzie
+
+Model ten pozwolił na szybkie wdrożenie projektu bazy do procesu
+deweloperskiego oraz na elastyczne podejście przy projektowaniu systemu który
+ewoluował w trakcie trwania projektu.
+
+#let schema-source = "
+erDiagram
+    Users {
+        uuid id PK
+        text password_hash
+        role application_role
+        varchar user_name
+    }
+
+    devices {
+        uuid device_id PK
+        bytea dev_eui
+        text device_name
+        text friendly_name
+        timestamptz last_seen
+        device_status device_status
+    }
+
+    functions {
+        uuid function_id PK
+        int device_function_id
+        text name
+        text description
+        func_arg_type arg_type
+        uuid device_id FK
+    }
+
+    sensors {
+        uuid sensor_id PK
+        int device_sensor_id
+        text name
+        text description
+        text? unit
+        sensor_value_type value_type
+        sensor_semantics semantics
+        uuid device_id FK
+    }
+
+    sensor_readings {
+        uuid sensor_id PK, FK
+        timestamptz time PK
+        int? int_value 
+        real? float_value
+        text? string_value
+        boolean? bool_value
+    }
+
+    automations {
+        uuid automation_id PK
+        text name
+        jsonb triggers
+        jsonb conditions
+        jsonb actions
+    }
+
+    automation_function {
+        uuid automations_automation_id PK, FK
+        uuid functions_function_id PK, FK
+    }
+
+    automation_sensor {
+        uuid automations_automation_id PK, FK
+        uuid sensors_sensor_id PK, FK
+    }
+
+    automation_logs {
+        uuid id PK
+        timestamptz time PK
+        jsonb trigger
+        jsonb action
+        boolean succeed
+        text? error
+        jsonb met_conditions
+    }
+
+    devices ||--o{ functions : has
+    devices ||--o{ sensors : has
+    sensors ||--o{ sensor_readings : produces
+    automations ||--o{ automation_function : uses
+    functions ||--o{ automation_function : \"used in\"
+    automations ||--o{ automation_sensor : uses
+    sensors ||--o{ automation_sensor : \"used in\"
+"
+
+#mermaid-figure(
+  schema-source,
+  profile: diagrams,
+  caption: [Uproszczony diagram bazy danych z pominiętymi encjami ASP.NET core
+  Identity]
+)
 
 === Specyfikacja REST API
 
