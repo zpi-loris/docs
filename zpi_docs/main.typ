@@ -45,7 +45,7 @@
     jej strukturę oraz reguły działania],
 
   [*CLI*], [z ang. _Command Line Interface_ -- interfejs wiersza poleceń],
-  [*RTOS*], [z ang. _Real Time Operating System_ -- system czasu rzeczywistego],
+  [*RTOS*], [z ang. _Real Time Operating System_ -- system operacyjny czasu rzeczywistego],
   [*API*],
   [Interfejs programistyczny udostępniany przez aplikację do
     integracji z innymi aplikacjami poprzez ustandaryzowany zestaw funkcji],
