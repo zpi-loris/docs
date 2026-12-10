@@ -207,8 +207,8 @@ Przy testowaniu aplikacji szczególny nacisk położono na testy integracyjne z
 prawdziwymi zależnościami. Wysokie pokrycie testami jednostkowymi i/lub
 mockowanie zależności w większości sytuacji może ukrywać wiele błędów
 wytwarzanego oprogramowania. Aby zapobiec takim sytuacjom postawiono na
-bibliotekę Testcontainers, która poprzez interfejs programistyczny umożliwia na
-uruchamianie w trakcie testów skonteneryzowanych zależności. Dzięki takiemu
+bibliotekę Testcontainers, która poprzez interfejs programistyczny pozwala na
+uruchamianie skonteneryzowanych zależności w trakcie testów. Dzięki takiemu
 podejściu możliwe jest utworzenie na czas testów dokładnie takiego samego
 środowiska jakie znajduje się w produkcji i wczesne wykrycie błędów
 produkcyjnych. Zamiast powszechnie stosowanego Dockera, jako narzędzie do
