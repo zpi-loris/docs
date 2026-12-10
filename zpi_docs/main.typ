@@ -167,9 +167,9 @@ pozycja na rynku embedded jako jednego z najbardziej niezawodnych systemów
 czasu rzeczywistego @zephyr_turns_10.
 
 Do wytworzenia oprogramowania serwerowego platformy IoT wybrano framework
-ASP.NET Core @asp_net_web oparty na platformie .NET oraz języku C\#. Za tym wyborem
-przemawiała dojrzałość środowiska oraz wsparcie wielu narzędzi i modułów.
-Framework dostarcza m.in.:
+ASP.NET Core @asp_net_web oparty na .NET 10 oraz języku C\#. Za tym wyborem
+przemawiała dojrzałość środowiska, wydajność serwera webowego oraz wsparcie
+wielu narzędzi i modułów. Framework dostarcza m.in.:
 
 - Entity Framework Core (EF Core) -- natywny ORM kompatybilny z wieloma bazami
   danych,
@@ -196,6 +196,12 @@ bez konieczności budowania odrębnych interfejsów API. Dzieki tej
 funkcjonalności możliwe jest zapewnienia bezpiecznej lokalnej komunikacji IPC
 oraz zabezpieczonej poprzez TCP/IP w oparciu o pojedynczą implementację API.
 
+Niezaprzeczalnie największym atutem całego środowiska .NET jest bardzo dobra
+implementacja modelu asynchronicznego programowania. Środowisko dostarcza wielu
+narzędzi i wzorców programowania opartych na asynchroniczności, w tym: kanały
+_producent_/_konsument_, wydajne tokeny przerwań, wbudowaną pulę wątków, oraz
+nacisk na nieblokujące metody praktycznie w każdej popularnej bibliotece, w tym
+MQTTnet do integracji MQTT czy np. wbudowanej integracji z serwisami gRPC.
 //#TODO: Frontend i backend. Dlaczego tak a nie inaczej
 
 #pagebreak()
