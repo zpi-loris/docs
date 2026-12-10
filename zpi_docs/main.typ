@@ -565,63 +565,32 @@ gotowe do integracji podmoduły, z których wyszczególniono:\
 // #TODO: opisać co robią moduły
 
 _*loris*_\
+//TODO: Diagram podmodułu loris
+//#figure()
+Podmoduł loris jest podstawą działania całego silnika. Łączy funkcjonalność
+wszystkich podmodułów i stanowi środowisko wykonawcze całego frameworku.
+
+Zarządza wykonywaniem instrukcji z przychodzących poleceń downlink oraz
+okresowym raportowaniem uplink, odbierając i nadając pakiety dzięki podmodułowi
+LoRaWAN. Do serializacji i deserializacji przychodzących oraz wychodzących
+pakietów używany jest podmoduł Protobuf.
+
+loris odpowiada także za nawiązanie połączenia z oprogramowaniem serwerowym
+oraz zarządza aktualnym stanem urządzenia, zapisując go w nieulotnej pamięci
+mikrokontrolera za pomocą podmodułu NVS.
+
+Przepływ danych w trakcie działania programu zorganizowany jest wedle wzorca
+asynchronicznego. Dzięki temu program może współbieżnie przetwarzać kolejki z
+wiadomościami oraz priorytetyzować przychodzące wiadomości, jako te ważniejsze
+do wykonania w momencie ich wystąpienia.
 
 
 _*Capabilities*_\
-Podmoduł możliwości opiera się na zdefiniowaniu działania urządzenia.
-Możliwości udostępniane są użytkownikowi w postaci interfejsów:
-#figure(
-  ```c
-  result_t capabilities_init(
-      capabilities_t* out,
-      const char* device_name,
-      device_class_t device_class
-  );
-
-  result_t capabilities_add_sensor(
-      capabilities_t* capabilities,
-      const char* name,
-      const char* description,
-      sensor_value_type_t value_type,
-      sensor_semantics_t semantics,
-      const char* unit,
-      result_t (*report_func)(report_t*, struct sensor*),
-      int32_t interval_sec
-  );
-
-  result_t capabilities_add_function(
-      capabilities_t* capabilities,
-      char* name,
-      char* description,
-      func_arg_type_t func_arg_type,
-      result_t (*call_function)(void*)
-  );
-  ```,
-  caption: [Nagłówek podmodułu capabilities.h],
-)
-Należy przede wszystkim zdefiniować funkcję wywołania zwrotnego (_ang. callback
-function_) w taki sposób, aby jej sygnatura była zgodna z oczekiwaną przez
-udostępniany interfejs.
-#figure(
-  ```c
-  result_t turn_on(void* unused) {
-    if (!turn_on_servo()) {
-      turn_off_servo();
-      return ERROR;
-    }
-    return OK;
-  };
-  ```,
-  caption: [Przykładowa funkcja włączająca inteligentny paszownik],
-)
-Dodatkowo do każdego urządzenia należy podać także jego nazwę, opis i detale
-dotyczące sensorów i aktuatorów, takie jak typ argumentu funkcji czy
-częstotliwość pomiarów sensora.
-
-Następnie po zdefiniowaniu docelowego urządzenia mamy gotowy zestaw możliwości,
-które są częścią systemowego protokołu komunikacji. Gotowy obiekt przekazywany
-jest do głównej pętli programu, w której poddawany jest on serializacji
-Protobuf a następnie przesyłany po LoRaWAN.
+Podmoduł możliwości opiera się na zdefiniowaniu zachowania urządzenia, które
+opiera się na raportowaniu - uplinkach oraz funkcjach wykonawczych -
+downlinkach. Tym samym powstaje obiekt możliwości który jest częścią
+systemowego protokołu komunikacji, obiekt ten jest następnie serializowany i
+przesyłany do oprogramowania serwerowego.
 
 - _NVS_
 - _LoRaWAN_
