@@ -196,6 +196,10 @@ składają się:
     [wiadomość uplink],
     [Wiadomość przesyłana od urządzenia końcowego
       do serwera aplikacji],
+
+    [*Automatyzacja*],
+    [],
+    [Autonomiczna i konfigurowalna logika biznesowa wyzwalana zdarzeniem w systemie. Pozwala na automatyzowanie procesów w sposób deterministyczny i w pełni audytowalny],
   )
 ]
 
@@ -486,20 +490,85 @@ artefaktu będącego oprogramowaniem serwerowym Platformy IoT.
 
 === Model bazy danych
 
+Rozpatrywany wycinek rzeczywistości obejmuje *urządzenia*, *sensory*,
+*funkcje*, *użytkowników* oraz *automatyzacje*. Wycinek opiera na definicji
+protokołu _loris_. Wyszczególnione klasy obiektów to w dużej części
+przeniesienie protokołu _loris_ do warstwy bazy danych, dlatego przy analizie
+uwaga zostanie skupiona na klasy które nie są zawarte w protokole.
+
+- *Automatyzacje* -- Reguły logiki biznesowej. Automatyzacja może ale nie musi
+  odwoływać się do urządzeń oraz ich sensorów i funkcji. Składa się z nazwy,
+  identyfikatora (unikalnego w zbiorze reguł), oraz 3 list bloków logiki
+  biznesowej: wyzwalaczy, warunków oraz akcji. Automatyzacja przy wywołaniu
+  zostawia ślad w postaci podjętej lub przerwanej akcji.
+- *Użytkownicy* -- Osoby wykorzystujące system poprzez interfejs webowy.
+  Użytkownicy mają różne zakresy uprawnień korzystania z platformy. Każdy
+  użytownik ma przydzieloną rolę oraz unikalną nazwę użytkownika. Użytkownicy
+  mogą logować się na platformie.
+
+==== Model konceptualny
+
+#let conceptual-source = "
+erDiagram
+    Uzytkownik[\"Użytkownik\"]
+    Urzadzenie[\"Urządzenie\"]
+    Funkcja[\"Funkcja\"]
+    Czujnik[\"Czujnik\"]
+    Odczyt[\"Odczyt\"]
+    Automatyzacja[\"Automatyzacja\"]
+    WpisDziennika[\"Wpis dziennika automatyzacji\"]
+
+    Urzadzenie ||--o{ Funkcja : \"udostępnia\"
+    Urzadzenie ||--o{ Czujnik : \"posiada\"
+    Czujnik ||--o{ Odczyt : \"rejestruje\"
+    Automatyzacja }o--o{ Funkcja : \"wywołuje\"
+    Automatyzacja }o--o{ Czujnik : \"monitoruje\"
+    Automatyzacja ||--o{ WpisDziennika : \"jest rejestrowana w\"
+"
+
+#mermaid-figure(
+  conceptual-source,
+  profile: diagrams,
+  caption: [Model konceptualny bazy danych],
+  width: 75%,
+)
+
+#figure(
+  table(
+    columns: (1fr, 3fr),
+    align: (left, left),
+    table.header([*Encja*], [*Atrybuty*]),
+    [Użytkownik], [nazwa użytkownika, hasło, rola w aplikacji],
+    [Urządzenie], [identyfikator sprzętowy (DevEUI), nazwa, nazwa przyjazna, czas ostatniej aktywności, status],
+    [Funkcja], [numer funkcji w urządzeniu, nazwa, opis, typ argumentu],
+    [Czujnik], [numer czujnika w urządzeniu, nazwa, opis, jednostka (opcjonalna), typ wartości, semantyka],
+    [Odczyt], [czas pomiaru, wartość (liczbowa, tekstowa lub logiczna)],
+    [Automatyzacja], [nazwa, wyzwalacze, warunki, akcje],
+    [Wpis dziennika automatyzacji],
+    [czas, wyzwalacz, wykonana akcja, spełnione warunki, powodzenie, opis błędu (opcjonalny)],
+  ),
+  caption: [Atrybuty encji modelu konceptualnego],
+)
+
 // TODO opisać bardziej model konceptualny bazy danych oraz najważniejszych klas. Połączenie sensorów i funkcji do automatyzacji bez tabeli łączącej na etapie konceptualnym. To jest już kwestia implementacyjna. Wskazanie związków relacyjnych.
+
+==== Model fizyczyny i implementacja
 
 Przy projektowaniu bazy danych wykorzystano hybrydowe podejście składające się
 z:
 
-+ przygotowania uproszczonego diagramu relacyjnej bazy danych zawierającego
-  najważniejsze encje domenowe
-+ wygenerowania skryptu SQL i utworzenia roboczej bazy danych
-+ przeniesienia schematu bezpośrednio do kodu za pomocą narzędzi inżynierii wstecznej
-  frameworku EF core
-+ skonkretyzowania encji i dołączenia tabel dostarczanych przez framework (np.
-  tabel dotyczących użytkowników z biblioteki ASP.NET Core Identity)
-+ wygenerowania migracji i przeniesienia ciężaru projektowego bezpośrednio na
-  modele domenowe w kodzie
+#[
+  #set enum(numbering: "1.")
+
+  + przygotowania diagramu fizycznego
+  + wygenerowania skryptu SQL i utworzenia roboczej bazy danych
+  + przeniesienia schematu bezpośrednio do kodu za pomocą narzędzi inżynierii wstecznej
+    frameworku EF core
+  + skonkretyzowania encji i dołączenia tabel dostarczanych przez framework (np.
+    tabel dotyczących użytkowników z biblioteki ASP.NET Core Identity)
+  + wygenerowania migracji i przeniesienia ciężaru projektowego bezpośrednio na
+    modele domenowe w kodzie
+]
 
 Model ten pozwolił na szybkie wdrożenie projektu bazy do procesu
 deweloperskiego oraz na elastyczne podejście przy projektowaniu systemu który
