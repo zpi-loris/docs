@@ -388,16 +388,17 @@ Protobuf protobuf hejże ha
 == Platforma IoT
 
 We wdrożonym systemie użytkownik końcowy ma możliwość interakcji z urządzeniami
-oraz odczytem ich danych środowiskowych dzięki platformie IoT. Jej rola
-sprowadza się realizacji logiki biznesowej, agregacji danych, przetwarzania
-automatyzacji oraz prezentacji. Na całość składa się kilka komponentów
-realizujących wyodrębnione zadania. Za warstwę prezentacji odpowiedzialne są
-dwa rodzaje aplikacji klienckich: aplikacja wiersza poleceń oraz aplikacja
-webowa. Za warstwe logiki biznesowej odpowiada oprogramowanie serwerowe (zwane
-dalej _backendem_) które jest ściśle zintegrowane z serwisem bazodanowym.
+oraz dostęp do odczytów ich danych środowiskowych dzięki platformie IoT. Jej
+rola sprowadza się do realizacji logiki biznesowej, agregacji danych,
+przetwarzania automatyzacji oraz prezentacji. Na całość składa się kilka
+elementów realizujących wyodrębnione zadania. Za warstwę prezentacji
+odpowiedzialne są dwa rodzaje aplikacji klienckich: aplikacja wiersza poleceń
+oraz aplikacja webowa. Za warstwe logiki biznesowej odpowiada oprogramowanie
+serwerowe (zwane dalej _backendem_) które jest ściśle zintegrowane z serwisem
+bazodanowym.
 
 Niezbędne dla zrozumienia zakresu odpowiedzialności platformy IoT, jest
-uświadomienie sobie zakresu interakcji platformy z innymi komponentami.
+uświadomienie sobie zakresu interakcji platformy z innymi komponentami
 
 #let platform-context-source = ```mermaid
 C4Context
@@ -437,7 +438,7 @@ z urządzeniami oraz utworzenia reguł automatyzacj.
 
 Oprogramowanie serwerowe to monolityczna platforma IoT do agregacji danych
 integrująca w sobie interfejs REST API, silnik reguł, oraz potok przetwarzania
-zdarzeń zasilających automatyzacje. Backend
+zdarzeń zasilających automatyzacje.
 
 #let platform-container-source = ```mermaid
 C4Container
