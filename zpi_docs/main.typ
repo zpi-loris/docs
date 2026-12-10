@@ -64,6 +64,15 @@
   [*SoC*], [z ang. _System on a Chip_ -- system na chipie],
   [*ROM*], [z ang. _Read-Only Memory_ -- pamięć tylko do odczytu],
 
+  [*RRAM*],
+  [z ang. _Resistive Random-Access Memory_ -- typ pamięci nieulotnej o
+    dostępie swobodnym oparta na zmianach rezystancji zawartego w niej
+    dielektryka],
+
+  [*MRAM*],
+  [z ang. _Magnetoresistive Random-Access Memory_ -- typ pamięci nieulotnej o
+    dostępie swobodnym wykorzystujący tunelowy efekt magnetorezystancyjny],
+
   [*API*],
   [Interfejs programistyczny udostępniany przez aplikację do
     integracji z innymi aplikacjami poprzez ustandaryzowany zestaw funkcji],
@@ -578,7 +587,7 @@ jednostkowe w obrębie pojedynczego podmodułu. Rezultatem były przetestowane,
 gotowe do integracji podmoduły, z których wyszczególniono:\
 // #TODO: opisać co robią moduły
 
-_*loris*_\
+==== `loris`
 //TODO: Diagram podmodułu loris
 //#figure()
 Podmoduł loris jest podstawą działania całego silnika. Łączy funkcjonalność
@@ -599,16 +608,42 @@ wiadomościami oraz priorytetyzować przychodzące wiadomości, jako te ważniej
 do wykonania w momencie ich wystąpienia.
 
 
-_*Capabilities*_\
+==== `capabilities`
 Podmoduł możliwości opiera się na zdefiniowaniu zachowania urządzenia, które
 opiera się na raportowaniu - uplinkach oraz funkcjach wykonawczych -
 downlinkach. Tym samym powstaje obiekt możliwości który jest częścią
 systemowego protokołu komunikacji, obiekt ten jest następnie serializowany i
 przesyłany do oprogramowania serwerowego.
 
-- _NVS_
-- _LoRaWAN_
-- _Protobuf codec_
+==== `nvs`
+Podmoduł `nvs` (z ang. _Non-Volatile Storage_ -- pamięć nieulotna) odpowiada za
+zapis danych w pamięci nieulotnej urządzenia końcowego. Wykorzystywany jest
+m.in. do zapisu licznika `DevNonce` @lorawan_spec używanego podczas OTAA oraz do
+trwałego przechowywania stanu systemu.
+
+Wybór ZMS (Zephyr Memory Storage) @zephyr_zms_docs jako modułu bazowego
+umożliwia szerokie wsparcie różnych typów pamięci nieulotnej -- na przykład NOR
+flash, RRAM i MRAM -- i zapewnia ich optymalne zużycie dzięki funkcji
+wyrównywania zużycia (ang. _wear leveling_) na obsługujących ją rodzajach
+pamięci.
+
+==== `lorawan`
+Podmoduł `lorawan` pełni rolę warstwy pośredniczącej nad wbudowanym stosem
+LoRaWAN systemu Zephyr. Enkapsuluje konfigurację parametrów regionalnych oraz
+klasy pracy urządzenia, obsługę procedury dołączania do sieci metodami OTAA i
+ABP, a także interfejs nadawania _uplinków_ oraz asynchronicznego odbioru
+wiadomości _downlink_ przekazywanych do silnika `loris` za pomocą funkcji
+zwrotnych (ang. _callback_).
+
+
+==== `codec`
+Podmoduł `codec` odpowiada za serializację (kodowanie) i deserializację
+(dekodowanie) danych do i z formatu binarnego Protobuf. Oparty jest na
+bibliotece Nanopb, która jest specjalnie zaprojektowana z myślą o systemach z
+ograniczonymi zasobami @nanopb_docs. Wybrana biblioteka charakteryzuje się
+narzutem rzędu 7~KB pamięci nieulotnej i 1~KB pamięci operacyjnej oraz domyślnie
+nie wykorzystuje dynamicznej alokacji pamięci, co eliminuje ryzyko fragmentacji
+sterty.
 
 // #TODO: opisać rozmaite wzorce projektowe tu wykorzystane np. komunikacja
 // między wątkami, semafory, protobuf jako protokół komunikacji projektowy (to
