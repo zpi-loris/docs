@@ -423,7 +423,7 @@ pomocą funkcji `lr_start`, przekazując jej obiekt możliwości.
         &turn_on // Callback do funkcji aktuatora
     );
 
-    lr_lw_join_otaa(&cfg, LORAWAN_REGION_EU868);
+    lr_lw_join_otaa(&cfg, LORAWAN_REGION_EU868); // dołączenie do sieci LoRaWAN za pomocą OTAA
     lr_start(&capabilities);
   ```,
   caption: [Przykład integracji smart paszownika do systemu],
