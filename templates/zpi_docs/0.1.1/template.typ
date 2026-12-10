@@ -38,6 +38,14 @@
     )
   }
 
+  show heading: it => {
+    if it.level >= 4 {
+      text(12pt, fill: black, weight: "bold", it.body)
+    } else {
+      it
+    }
+  }
+
   align(center)[
     #block(text(weight: 1000, 1.75em, "Politechnika Wrocławska"))
     #block(text(weight: 1000, 1.25em, "Wydział Informatyki i Telekomunikacji"))
