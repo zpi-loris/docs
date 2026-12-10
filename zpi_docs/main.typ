@@ -427,8 +427,8 @@ pomocą funkcji `lr_start`, przekazując jej obiekt możliwości.
 ```
 
 W ten sposób wytworzony system nie wymaga od użytkownika wchodzenia w szczegóły
-implementacyjne, a jedynie dołączenia własnego urządzenia za pomocą kilku
-intuicyjnych funkcji udostępnionych przez framework.
+implementacyjne, a jedynie dołączenia własnego urządzenia do systemu za pomocą
+kilku intuicyjnych funkcji udostępnionych przez framework.
 
 === Opis architektoniczny
 // #TODO: Diagram z architekturą działania silnika frameworka
