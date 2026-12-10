@@ -93,6 +93,11 @@
   [*IPC*],
   [Komunikacja między procesami (od ang. Inter-process communication).
     Modele wymiany informacji pomiędzy pomiędzy procesami w systemie operacyjnym],
+
+  [*Backend*],
+  [Oprogramowanie serwerowe, znajdujące się po niewidocznej dla
+    użytkownika stronie stosu technologicznego, odpowiedzialne za wykonywanie
+    logiki biznesowej aplikacji.],
 )
 
 = Cel i zakres przedsięwzięcia
@@ -380,18 +385,19 @@ bezpieczeństwo.
 == Protokół komunikacyjny
 Protobuf protobuf hejże ha
 
-== Oprogramowanie serwerowe
+== Platforma IoT
 
-Oprogramowanie serwerowe to monolityczna platforma IoT do agregacji danych
-integrująca w sobie interfejs REST API, silnik reguł, oraz potok przetwarzania
-zdarzeń zasilających automatyzacje.
+We wdrożonym systemie użytkownik końcowy ma możliwość interakcji z urządzeniami
+oraz odczytem ich danych środowiskowych dzięki platformie IoT. Jej rola
+sprowadza się realizacji logiki biznesowej, agregacji danych, przetwarzania
+automatyzacji oraz prezentacji. Na całość składa się kilka komponentów
+realizujących wyodrębnione zadania. Za warstwę prezentacji odpowiedzialne są
+dwa rodzaje aplikacji klienckich: aplikacja wiersza poleceń oraz aplikacja
+webowa. Za warstwe logiki biznesowej odpowiada oprogramowanie serwerowe (zwane
+dalej _backendem_) które jest ściśle zintegrowane z serwisem bazodanowym.
 
-=== Architektura
-
-Niezbędne dla zrozumienia zakresu odpowiedzialności platformy IoT, a w
-szczególności oprogramowania serwerowego (dalej zwanym _backendem_), jest
-uświadomienie sobie zakresu interakcji aplikacji z innymi komponentami.
-
+Niezbędne dla zrozumienia zakresu odpowiedzialności platformy IoT, jest
+uświadomienie sobie zakresu interakcji platformy z innymi komponentami.
 
 #let platform-context-source = ```mermaid
 C4Context
@@ -421,12 +427,17 @@ C4Context
   width: 75%,
 )
 
-We wdrożonym systemie użytkownik końcowy ma możliwość interakcji z urządzeniami
-oraz odczytem ich danych środowiskowych dzięki platformie IoT. Jej rola nie
-sprowadza się jedynie do pośrednika, a do komponentu realizującego logikę
-biznesową, agregację danych oraz przetwarzanie automatyzacji. Schodząc głebiej
-możemy wyodrębnić komponenty składające się na ową platformę.
+Platforma integruje się z serwerem aplikacji LoRaWAN nasłuchując danych z
+sensorów, oraz kolejkując wywołanie funkcji na urządzeniach końcowych.
+Użytkownik poprzez aplikacje klienckie ma możliwość podglądu danych, interakcji
+z urządzeniami oraz utworzenia reguł automatyzacj.
 
+
+=== Backend
+
+Oprogramowanie serwerowe to monolityczna platforma IoT do agregacji danych
+integrująca w sobie interfejs REST API, silnik reguł, oraz potok przetwarzania
+zdarzeń zasilających automatyzacje. Backend
 
 #let platform-container-source = ```mermaid
 C4Container
@@ -581,6 +592,10 @@ erDiagram
   caption: [Diagram warstwy 1 modelu C4],
   width: 75%,
 )
+
+=== Architektura aplikacji
+
+#lorem(100)
 
 === Specyfikacja REST API
 
