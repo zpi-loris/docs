@@ -426,6 +426,52 @@ oraz odczytem ich danych środowiskowych dzięki platformie IoT. Jej rola nie
 sprowadza się jedynie do pośrednika, a do komponentu realizującego logikę
 biznesową, agregację danych oraz przetwarzanie automatyzacji. Schodząc głebiej
 możemy wyodrębnić komponenty składające się na ową platformę.
+
+
+#let platform-container-source = ```mermaid
+C4Container
+    Person(user, "Użytkownik", "Operator / administrator korzystający z danych i zarządzający urządzeniami")
+
+    System_Boundary(b1, "Platforma IoT") {
+        Container_Ext(cli, "Klient CLI", "Python", "Zapewnia funkcjonalności zarządzania systemem za pomocą wiersza poleceń.")
+        Container_Ext(gui, "Klient webowy", "Typescript, React", "Zapewnia funkcjonalności zarządzania systemem oraz odczytu danych z sensorów przeglądarki webowej.")
+        Container(backend, "Backend", "C#, ASP.NET Core", "Wykonuje logikę biznesową platformy oraz udostępnia interfejs API")
+        ContainerDb(db, "Baza danych", "PostgreSQL, TimescaleDB", "Zapisuje dane z urządzeń i użytkowników oraz reguły automatyzacji")
+    }
+
+    System_Boundary(b2, "Warstwa LoRaWAN") {
+        System_Ext(chirpstack, "ChirpStack", "Serwer sieciowy i aplikacyjny LoRaWAN (Network Server + Application Server)")
+    }
+ 
+    Rel(user, cli, "Przegląda i konfiguruje system, wysyła polecenia")
+    UpdateRelStyle(user, cli, $offsetY="100", $offsetX="90")
+
+    Rel(user, gui, "Przegląda odczyty z sensorów, konfiguruje system i wysyła polecenia")
+    UpdateRelStyle(user, gui, $offsetX="100", $offsetY="20")
+
+    Rel(gui, backend, "Wykorzystuje API", "TCP/IP" )
+    Rel(cli, backend, "Wykorzystuje API", "Unix socket IPC")
+
+    Rel(backend, chirpstack, "Nasłuchuje danych (uplink), kolejkuje polecenia (downlink)", "MQTT / gRPC API")
+    UpdateRelStyle(backend, chirpstack, $offsetX="100", $offsetY="-20")
+
+    Rel(backend, db, "Zapisuje dane, wysyła zapytania", "TCP/IP")
+
+ 
+    UpdateLayoutConfig($c4ShapeInRow="2", $c4BoundaryInRow="1")
+```
+
+#mermaid-figure(
+  platform-container-source,
+  profile: diagrams,
+  caption: [Warstwa druga w modelu C4 architektury aplikacji -- Diagram kontenerów platformy IoT],
+  width: 75%,
+)
+
+Dalsza część tej sekcji skupi się na na opisie architektury backendu, oraz
+projekcie bazy danych. Te dwa komponenty składają sie na całość pojedynczego
+artefaktu będącego oprogramowaniem serwerowym Platformy IoT.
+
 === Projekt bazy danych
 
 Przy projektowaniu bazy danych wykorzystano hybrydowe podejście składające się
@@ -532,8 +578,8 @@ erDiagram
 #mermaid-figure(
   schema-source,
   profile: diagrams,
-  caption: [Uproszczony diagram bazy danych z pominiętymi encjami ASP.NET core
-    Identity],
+  caption: [Diagram warstwy 1 modelu C4],
+  width: 75%,
 )
 
 === Specyfikacja REST API
