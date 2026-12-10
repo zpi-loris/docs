@@ -64,6 +64,15 @@
   [*SoC*], [z ang. _System on a Chip_ -- system na chipie],
   [*ROM*], [z ang. _Read-Only Memory_ -- pamięć tylko do odczytu],
 
+  [*RRAM*],
+  [z ang. _Resistive Random-Access Memory_ -- typ pamięci nieulotnej o
+    dostępie swobodnym oparta na zmianach rezystancji zawartego w niej
+    dielektryka],
+
+  [*MRAM*],
+  [z ang. _Magnetoresistive Random-Access Memory_ -- typ pamięci nieulotnej o
+    dostępie swobodnym wykorzystujący tunelowy efekt magnetorezystancyjny],
+
   [*API*],
   [Interfejs programistyczny udostępniany przez aplikację do
     integracji z innymi aplikacjami poprzez ustandaryzowany zestaw funkcji],
@@ -110,66 +119,80 @@ składają się:
   i konfigurowania reguł automatyzacji.
 
 = Słownik pojęć
-#table(
-  columns: (auto, auto, auto),
-  inset: 5pt,
-  align: (left, left, left),
-  [*Pojęcie*], [*Synonimy*], [*Definicja*],
-  [*LoRa*],
-  [],
-  [Technika modulacji radiowej, operująca na otwartym paśmie
-    868MHz. Warstwa fizyczna protokołu komunikacji LoRaWAN.],
+#[
+  #set par(justify: false)
+  #table(
+    columns: (1fr, 1fr, 2fr),
+    inset: 5pt,
+    align: (left, left, left),
+    [*Pojęcie*], [*Synonimy*], [*Definicja*],
+    [*LoRa*],
+    [],
+    [Technika modulacji radiowej, operująca na otwartym paśmie
+      868MHz. Warstwa fizyczna protokołu komunikacji LoRaWAN.],
 
-  [*LoRaWAN*], [], [Protokół komunikacji z wykorzystaniem technologii LoRa],
-  [*bramka LoRaWAN*],
-  [bramka, GW (od ang. _Gateway_)],
-  [Urządzenie odpowiedzialne za
-    propagację pakietów LoRaWAN oraz obustronną komunikację z urządzeniami
-    brzegowymi i serwerem sieciowym.],
+    [*LoRaWAN*], [], [Protokół komunikacji z wykorzystaniem technologii LoRa],
+    [*bramka LoRaWAN*],
+    [bramka, GW (od ang. _Gateway_)],
+    [Urządzenie odpowiedzialne za
+      propagację pakietów LoRaWAN oraz obustronną komunikację z urządzeniami
+      brzegowymi i serwerem sieciowym.],
 
-  [*Serwer sieciowy*],
-  [],
-  [Element stosu LoRaWAN odpowiedzialny ze deduplikację i
-    odbieranie przychodzących ramek LoRaWAN],
+    [*Serwer sieciowy*],
+    [],
+    [Element stosu LoRaWAN odpowiedzialny ze deduplikację i
+      odbieranie przychodzących ramek LoRaWAN],
 
-  [*Serwer aplikacji*],
-  [],
-  [Element w stosie LoRaWAN odpowiedzialny za szyfrowanie i odszyfrowywanie
-    wychodzączych i przychodzących pakietów. Komunikuje się z serwerem
-    sieciowym],
+    [*Serwer aplikacji*],
+    [],
+    [Element w stosie LoRaWAN odpowiedzialny za szyfrowanie i odszyfrowywanie
+      wychodzączych i przychodzących pakietów. Komunikuje się z serwerem
+      sieciowym],
 
-  [*Serwer sieciowy i aplikacyjny*],
-  [Serwer ChirpStack],
-  [Urządzenie łączące funkcjonalność serwera sieciowego i serwera aplikacji.
-    Oparty na otwartoźródłowym oprogramowaniu ChirpStack.],
+    [*Serwer sieciowy i aplikacyjny*],
+    [Serwer ChirpStack],
+    [Urządzenie łączące funkcjonalność serwera sieciowego i serwera aplikacji.
+      Oparty na otwartoźródłowym oprogramowaniu ChirpStack.],
 
-  [*czujnik*],
-  [sensor],
-  [Element elektroniczny zdolny do mierzenia warunków
-    otoczenia],
+    [*czujnik*],
+    [sensor],
+    [Element elektroniczny zdolny do mierzenia warunków
+      otoczenia],
 
-  [*element wykonawczy*],
-  [aktuator],
-  [Element elektroniczny zdolny do
-    oddziaływania na otoczenie],
+    [*element wykonawczy*],
+    [aktuator],
+    [Element elektroniczny zdolny do
+      oddziaływania na otoczenie],
 
-  [*urządzenie końcowe*],
-  [urządzenie brzegowe],
-  [Urządzenie komunikujące się z bramką za pomocą
-    LoRaWAN],
+    [*urządzenie końcowe*],
+    [urządzenie brzegowe],
+    [Urządzenie komunikujące się z bramką za pomocą
+      LoRaWAN],
 
-  [*Aplikacja Zephyr*], [], [Program wytworzony w środowisku RTOS Zephyr],
-  [*OTAA*], [], [z ang. _Over The Air Activation_  -- sposób zdalnej aktywacji urządzeń w sieci LoRaWAN],
-  [*downlink*],
-  [wiadomość downlink],
-  [Wiadomość przesyłana od serwera aplikacji
-    do urządzenia końcowego],
+    [*Aplikacja Zephyr*], [], [Program wytworzony w środowisku RTOS Zephyr],
 
-  [*uplink*],
-  [wiadomość uplink],
-  [Wiadomość przesyłana od urządzenia końcowego
-    do serwera aplikacji],
-)
+    [*OTAA*],
+    [],
+    [z ang. _Over The Air Activation_  -- sposób zdalnej aktywacji
+      urządzeń w sieci LoRaWAN],
+
+    [*ABP*],
+    [],
+    [z ang. _Activation By Personalization_ -- sposób aktywacji urządzeń w sieci
+      LoRaWAN polegający na stałym zapisaniu kluczy sesyjnych oraz adresu urządzenia
+      w jego pamięci],
+
+    [*downlink*],
+    [wiadomość downlink],
+    [Wiadomość przesyłana od serwera aplikacji
+      do urządzenia końcowego],
+
+    [*uplink*],
+    [wiadomość uplink],
+    [Wiadomość przesyłana od urządzenia końcowego
+      do serwera aplikacji],
+  )
+]
 
 #pagebreak()
 = Założenia wstępne
@@ -564,7 +587,7 @@ jednostkowe w obrębie pojedynczego podmodułu. Rezultatem były przetestowane,
 gotowe do integracji podmoduły, z których wyszczególniono:\
 // #TODO: opisać co robią moduły
 
-_*loris*_\
+==== `loris`
 //TODO: Diagram podmodułu loris
 //#figure()
 Podmoduł loris jest podstawą działania całego silnika. Łączy funkcjonalność
@@ -585,16 +608,42 @@ wiadomościami oraz priorytetyzować przychodzące wiadomości, jako te ważniej
 do wykonania w momencie ich otrzymania.
 
 
-_*Capabilities*_\
+==== `capabilities`
 Podmoduł możliwości opiera się na zdefiniowaniu zachowania urządzenia, które
 opiera się na raportowaniu -- uplinkach oraz funkcjach wykonawczych --
 downlinkach. Tym samym powstaje obiekt możliwości który jest częścią
 systemowego protokołu komunikacji, obiekt ten jest następnie serializowany i
 przesyłany do oprogramowania serwerowego.
 
-- _NVS_
-- _LoRaWAN_
-- _Protobuf codec_
+==== `nvs`
+Podmoduł `nvs` (z ang. _Non-Volatile Storage_ -- pamięć nieulotna) odpowiada za
+zapis danych w pamięci nieulotnej urządzenia końcowego. Wykorzystywany jest
+m.in. do zapisu licznika `DevNonce` @lorawan_spec używanego podczas OTAA oraz do
+trwałego przechowywania stanu systemu.
+
+Wybór ZMS (Zephyr Memory Storage) @zephyr_zms_docs jako modułu bazowego
+umożliwia szerokie wsparcie różnych typów pamięci nieulotnej -- na przykład NOR
+flash, RRAM i MRAM -- i zapewnia ich optymalne zużycie dzięki funkcji
+wyrównywania zużycia (ang. _wear leveling_) na obsługujących ją rodzajach
+pamięci.
+
+==== `lorawan`
+Podmoduł `lorawan` pełni rolę warstwy pośredniczącej nad wbudowanym stosem
+LoRaWAN systemu Zephyr. Enkapsuluje konfigurację parametrów regionalnych oraz
+klasy pracy urządzenia, obsługę procedury dołączania do sieci metodami OTAA i
+ABP, a także interfejs nadawania _uplinków_ oraz asynchronicznego odbioru
+wiadomości _downlink_ przekazywanych do silnika `loris` za pomocą funkcji
+zwrotnych (ang. _callback_).
+
+
+==== `codec`
+Podmoduł `codec` odpowiada za serializację (kodowanie) i deserializację
+(dekodowanie) danych do i z formatu binarnego Protobuf. Oparty jest na
+bibliotece Nanopb, która jest specjalnie zaprojektowana z myślą o systemach z
+ograniczonymi zasobami @nanopb_docs. Wybrana biblioteka charakteryzuje się
+narzutem rzędu 7~KB pamięci nieulotnej i 1~KB pamięci operacyjnej oraz domyślnie
+nie wykorzystuje dynamicznej alokacji pamięci, co eliminuje ryzyko fragmentacji
+sterty.
 
 // #TODO: opisać rozmaite wzorce projektowe tu wykorzystane np. komunikacja
 // między wątkami, semafory, protobuf jako protokół komunikacji projektowy (to
