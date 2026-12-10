@@ -433,17 +433,21 @@ W ten sposób wytworzony system nie wymaga od użytkownika wchodzenia w szczegó
 implementacyjne, a jedynie dołączenia własnego urządzenia do systemu za pomocą
 kilku intuicyjnych funkcji udostępnionych przez framework.
 
-=== Opis architektoniczny
+=== Opis architektoniczny silnika frameworku
 // #TODO: Diagram z architekturą działania silnika frameworka
 
-Funkcjonalność frameworka została podzielona na moduły, które łączone są w
-ramach działania całego programu. Wyszczególnione zostały moduły:
+Silnik opiera się na przepływie danych między podmodułami, na które został
+podzielony framework. Każdy podmoduł odpowiada za daną funkcjonalność silnika,
+udostępniając interfejsy gotowe do wykorzystania w ramach ich integracji.
+Wspomniana architektura pozwoliła na niezależny od siebie rozwój oraz testy
+jednostkowe w obrębie pojedynczego podmodułu. Rezultatem były przetestowane,
+gotowe do integracji podmoduły, z których wyszczególniono kolejno:
 // #TODO: opisać co robią moduły
+- _loris_
 - _capabilities_
 - _NVS_
 - _LoRaWAN_
 - _Protobuf codec_
-- _loris_
 
 // #TODO: opisać rozmaite wzorce projektowe tu wykorzystane np. komunikacja
 // między wątkami, semafory, protobuf jako protokół komunikacji projektowy (to
