@@ -110,66 +110,80 @@ składają się:
   i konfigurowania reguł automatyzacji.
 
 = Słownik pojęć
-#table(
-  columns: (auto, auto, auto),
-  inset: 5pt,
-  align: (left, left, left),
-  [*Pojęcie*], [*Synonimy*], [*Definicja*],
-  [*LoRa*],
-  [],
-  [Technika modulacji radiowej, operująca na otwartym paśmie
-    868MHz. Warstwa fizyczna protokołu komunikacji LoRaWAN.],
+#[
+  #set par(justify: false)
+  #table(
+    columns: (1fr, 1fr, 2fr),
+    inset: 5pt,
+    align: (left, left, left),
+    [*Pojęcie*], [*Synonimy*], [*Definicja*],
+    [*LoRa*],
+    [],
+    [Technika modulacji radiowej, operująca na otwartym paśmie
+      868MHz. Warstwa fizyczna protokołu komunikacji LoRaWAN.],
 
-  [*LoRaWAN*], [], [Protokół komunikacji z wykorzystaniem technologii LoRa],
-  [*bramka LoRaWAN*],
-  [bramka, GW (od ang. _Gateway_)],
-  [Urządzenie odpowiedzialne za
-    propagację pakietów LoRaWAN oraz obustronną komunikację z urządzeniami
-    brzegowymi i serwerem sieciowym.],
+    [*LoRaWAN*], [], [Protokół komunikacji z wykorzystaniem technologii LoRa],
+    [*bramka LoRaWAN*],
+    [bramka, GW (od ang. _Gateway_)],
+    [Urządzenie odpowiedzialne za
+      propagację pakietów LoRaWAN oraz obustronną komunikację z urządzeniami
+      brzegowymi i serwerem sieciowym.],
 
-  [*Serwer sieciowy*],
-  [],
-  [Element stosu LoRaWAN odpowiedzialny ze deduplikację i
-    odbieranie przychodzących ramek LoRaWAN],
+    [*Serwer sieciowy*],
+    [],
+    [Element stosu LoRaWAN odpowiedzialny ze deduplikację i
+      odbieranie przychodzących ramek LoRaWAN],
 
-  [*Serwer aplikacji*],
-  [],
-  [Element w stosie LoRaWAN odpowiedzialny za szyfrowanie i odszyfrowywanie
-    wychodzączych i przychodzących pakietów. Komunikuje się z serwerem
-    sieciowym],
+    [*Serwer aplikacji*],
+    [],
+    [Element w stosie LoRaWAN odpowiedzialny za szyfrowanie i odszyfrowywanie
+      wychodzączych i przychodzących pakietów. Komunikuje się z serwerem
+      sieciowym],
 
-  [*Serwer sieciowy i aplikacyjny*],
-  [Serwer ChirpStack],
-  [Urządzenie łączące funkcjonalność serwera sieciowego i serwera aplikacji.
-    Oparty na otwartoźródłowym oprogramowaniu ChirpStack.],
+    [*Serwer sieciowy i aplikacyjny*],
+    [Serwer ChirpStack],
+    [Urządzenie łączące funkcjonalność serwera sieciowego i serwera aplikacji.
+      Oparty na otwartoźródłowym oprogramowaniu ChirpStack.],
 
-  [*czujnik*],
-  [sensor],
-  [Element elektroniczny zdolny do mierzenia warunków
-    otoczenia],
+    [*czujnik*],
+    [sensor],
+    [Element elektroniczny zdolny do mierzenia warunków
+      otoczenia],
 
-  [*element wykonawczy*],
-  [aktuator],
-  [Element elektroniczny zdolny do
-    oddziaływania na otoczenie],
+    [*element wykonawczy*],
+    [aktuator],
+    [Element elektroniczny zdolny do
+      oddziaływania na otoczenie],
 
-  [*urządzenie końcowe*],
-  [urządzenie brzegowe],
-  [Urządzenie komunikujące się z bramką za pomocą
-    LoRaWAN],
+    [*urządzenie końcowe*],
+    [urządzenie brzegowe],
+    [Urządzenie komunikujące się z bramką za pomocą
+      LoRaWAN],
 
-  [*Aplikacja Zephyr*], [], [Program wytworzony w środowisku RTOS Zephyr],
-  [*OTAA*], [], [z ang. _Over The Air Activation_  -- sposób zdalnej aktywacji urządzeń w sieci LoRaWAN],
-  [*downlink*],
-  [wiadomość downlink],
-  [Wiadomość przesyłana od serwera aplikacji
-    do urządzenia końcowego],
+    [*Aplikacja Zephyr*], [], [Program wytworzony w środowisku RTOS Zephyr],
 
-  [*uplink*],
-  [wiadomość uplink],
-  [Wiadomość przesyłana od urządzenia końcowego
-    do serwera aplikacji],
-)
+    [*OTAA*],
+    [],
+    [z ang. _Over The Air Activation_  -- sposób zdalnej aktywacji
+      urządzeń w sieci LoRaWAN],
+
+    [*ABP*],
+    [],
+    [z ang. _Activation By Personalization_ -- sposób aktywacji urządzeń w sieci
+      LoRaWAN polegający na stałym zapisaniu kluczy sesyjnych oraz adresu urządzenia
+      w jego pamięci],
+
+    [*downlink*],
+    [wiadomość downlink],
+    [Wiadomość przesyłana od serwera aplikacji
+      do urządzenia końcowego],
+
+    [*uplink*],
+    [wiadomość uplink],
+    [Wiadomość przesyłana od urządzenia końcowego
+      do serwera aplikacji],
+  )
+]
 
 #pagebreak()
 = Założenia wstępne
