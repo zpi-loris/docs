@@ -139,6 +139,7 @@ składają się:
     LoRaWAN],
 
   [*Aplikacja Zephyr*], [], [Program wytworzony w środowisku RTOS Zephyr],
+  [*OTAA*], [], [z ang. _Over The Air Activation_  -- sposób zdalnej aktywacji urządzeń w sieci LoRaWAN],
 )
 
 #pagebreak()
