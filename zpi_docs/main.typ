@@ -399,7 +399,7 @@ które należy zdefiniować w aplikacji Zephyr. Możliwości urządzenia został
 podzielone na funkcje oraz sensory. Funkcje mogą być jakimkolwiek zdefiniowanym
 przez użytkownika działaniem programu, może być to zarówno fizyczne działanie
 aktuatora lub abstrakcyjne działanie w kodzie. Sensory z kolei opierają się na
-okresowym raportowaniu wskazanej wartości (ponownie nie musi to być fizyczny
+okresowym raportowaniu wskazanej wartości (nie musi to być fizyczny
 odczyt z sensora). Po zdefiniowaniu możliwości urządzenia wystarczy połączyć
 się do sieci LoRaWAN oraz uruchomić główną pętlę biblioteki frameworkowej, za
 pomocą funkcji `lr_start`, przekazując jej obiekt możliwości.
