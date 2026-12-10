@@ -259,11 +259,11 @@ wszystkich endpointów.
       dowolnych elementów wykonawczych do oprogramowania mojego urządzenia
       końcowego.
     + Jako programista urządzeń końcowych chcę mieć możliwość dodania opisu do
-      określonych przeze mnie sensorów oraz aktuatorów, aby ich wykorzystanie było
-      prostsze dla reszty zespołu.
-    + Jako programista urządzeń końcowych chcę mieć możliwość określenia jednostki
-      zbieranych przeze mnie danych z czujników, aby uniknąć nieporozumień z
-      resztą zespołu.
+      określonych przeze mnie sensorów oraz aktuatorów, aby ich wykorzystanie
+      było prostsze dla pozostałych użytkowników systemu.
+    + Jako programista urządzeń końcowych chcę mieć możliwość określenia
+      jednostki zbieranych przeze mnie danych z czujników, aby uniknąć
+      nieporozumień z pozostałymi użytkownikami.
     + Jako programista urządzeń końcowych chcę mieć możliwość określenia typu
       wielkości fizycznej mierzonej przez czujnik (np. temperatura, wilgotność,
       pH), aby system mógł poprawnie kategoryzować i wizualizować odczyty.
@@ -276,8 +276,8 @@ wszystkich endpointów.
       komunikacji poprzez rozmieszczenie dodatkowych bramek.
     + Jako administrator systemu chcę, aby nowe urządzenie końcowe po dołączeniu
       do sieci automatycznie przekazywało swoją konfigurację (dostępne sensory i
-      aktuatory), aby uniknąć ręcznego wpisywania jego parametrów po
-      stronie serwera.
+      aktuatory), aby uniknąć ręcznego wpisywania jego parametrów po stronie
+      serwera.
 ]
 
 == Wymagania niefunkcjonalne
