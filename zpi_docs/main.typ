@@ -386,6 +386,46 @@ Oprogramowanie serwerowe to monolityczna platforma IoT do agregacji danych
 integrująca w sobie interfejs REST API, silnik reguł, oraz potok przetwarzania
 zdarzeń zasilających automatyzacje.
 
+=== Architektura
+
+Niezbędne dla zrozumienia zakresu odpowiedzialności platformy IoT, a w
+szczególności oprogramowania serwerowego (dalej zwanym _backendem_), jest
+uświadomienie sobie zakresu interakcji aplikacji z innymi komponentami.
+
+
+#let platform-context-source = ```mermaid
+C4Context
+ 
+    Person(user, "Użytkownik", "Operator / administrator korzystający z danych i zarządzający urządzeniami")
+ 
+    System(iot, "Platforma IoT", "Agregacja, przetwarzanie i udostępnianie danych z urządzeń. Dostępna przez klienta CLI oraz interfejs webowy")
+ 
+    Boundary(b1, "Warstwa LoRaWAN") {
+        System_Ext(chirpstack, "ChirpStack", "Serwer sieciowy i aplikacyjny LoRaWAN (Network Server + Application Server)")
+        System_Ext(gateways, "Bramki LoRaWAN", "Odbierają ramki radiowe od urządzeń i przekazują je do serwera sieciowego")
+        System_Ext(devices, "Urządzenia brzegowe", "Czujniki i aktuatory LoRaWAN wysyłające pomiary i odbierające polecenia")
+    }
+ 
+    Rel(user, iot, "Przegląda dane, konfiguruje i wysyła polecenia", "CLI / interfejs webowy (HTTPS)")
+    BiRel(iot, chirpstack, "Nasłuchuje danych (uplink), kolejkuje downlinki", "MQTT / gRPC API")
+    BiRel(chirpstack, gateways, "Uplinki i downlinki LoRaWAN", "Chirpstack MQTT gateway")
+    BiRel(gateways, devices, "Transmisja radiowa", "LoRa RF")
+ 
+    UpdateLayoutConfig($c4ShapeInRow="2", $c4BoundaryInRow="1")
+```
+
+#mermaid-figure(
+  platform-context-source,
+  profile: diagrams,
+  caption: [Warstwa pierwsza w modelu C4 architektury aplikacji -- Kontekst systemu.],
+  width: 75%,
+)
+
+We wdrożonym systemie użytkownik końcowy ma możliwość interakcji z urządzeniami
+oraz odczytem ich danych środowiskowych dzięki platformie IoT. Jej rola nie
+sprowadza się jedynie do pośrednika, a do komponentu realizującego logikę
+biznesową, agregację danych oraz przetwarzanie automatyzacji. Schodząc głebiej
+możemy wyodrębnić komponenty składające się na ową platformę.
 === Projekt bazy danych
 
 Przy projektowaniu bazy danych wykorzystano hybrydowe podejście składające się
