@@ -47,10 +47,15 @@
   [*RTOS*], [z ang. _Real Time Operating System_ -- system czasu rzeczywistego],
   [*API*], [Interfejs programistyczny udostępniany przez aplikację do
   integracji z innymi aplikacjami poprzez ustandaryzowany zestaw funkcji],
-  [*REST*], [Architektura API (_RESTful API_) wykorzystująca jednorodną,
+  [*REST*], [Architektura API (_RESTful_ API) wykorzystująca jednorodną,
   bezstanową komunikację przy zachowaniu niezależności klienta od serwera.],
   [*Endpoint*], [Adres URL na którym API otrzymuje zapytania. Najczęściej
   przedstawiany bez prefixu składającego się z protokołu, domeny i portu],
+  [*ORM*], [Mapowanie obiektowo relacyjne (od ang. Object-Relational Mapping),
+  najczęściej rozumiany w kontekście narzędzia ORM wykorzystywanego w
+  implementacjach integrujących bazę danych],
+  [*IPC*], [Komunikacja między procesami (od ang. Inter-process communication).
+  Modele wymiany informacji pomiędzy pomiędzy procesami w systemie operacyjnym]
 )
 
 = Cel i zakres przedsięwzięcia
@@ -73,7 +78,7 @@ składają się:
   logikę automatyzacji,
 - aplikacja CLI służąca do zarządzania urządzeniami końcowymi oraz
   regułami automatyzacji,
-- graficzny interfejs użytkownika służący do monitorowania pomiarów z czujników
+- webowy interfejs użytkownika służący do monitorowania pomiarów z czujników
   i konfigurowania reguł automatyzacji.
 
 = Słownik pojęć
@@ -161,6 +166,36 @@ oprogramowaniu urządzeń. Istotną zaletą Zephyra jest także jego ugruntowana
 pozycja na rynku embedded jako jednego z najbardziej niezawodnych systemów
 czasu rzeczywistego @zephyr_turns_10.
 
+Do wytworzenia oprogramowania serwerowego platformy IoT wybrano framework
+ASP.NET Core @asp_net_web oparty na platformie .NET oraz języku C\#. Za tym wyborem
+przemawiała dojrzałość środowiska oraz wsparcie wielu narzędzi i modułów.
+Framework dostarcza m.in.:
+
+- Entity Framework Core (EF Core) -- natywny ORM kompatybilny z wieloma bazami
+  danych,
+- wbudowany kontener serwisów zapewniający wstrzykiwanie zależności z podziałem
+  na singletony lub obiekty tymczasowe/powiązane z requestem,
+- natywny interfejs zadań w tle, umożliwiający budowę niezależnych "procesów" w
+  ramach pojedynczego procesu aplikacji.
+
+Aby efektywnie przetwarzać dane szeregów czasowych wykorzystano rozszerzenie
+relacyjnej bazy danych PostgreSQL -- TimescaleDB. Zapewnia ono automatyczne
+partycjonowanie danych w oparciu o czas, oraz automatyczną konwersję starszych
+danych do formatu kolumnowego zapewniając balans pomiędzy szybkością zapisu
+oraz analityką dużych zbiorów danych. Dodatkowym atutem jest zachowanie
+wszystkich zalet relacyjnych baz danych oraz nałożenie abstrakcji na
+zaimplementowane usprawnienia, dzięki czemu z punktu widzenia programisty, nie
+znajduje on różnicy pomiędzy rozszerzeniem a standardową bazą PostgreSQL.
+
+Implementacja serwera webowego dostarczana przez framework zapewnia również
+wbudowany tryb nasłuchiwania na socketach Unixowych. Dopuszczalne jest
+wyspecyfikowanie wielu ścieżek nasłuchiwania (poprzez porty TCP/IP lub sockety)
+z różną konfiguracją. Jest to o tyle istotna funkcjonalność, ponieważ umożliwia
+zintegrowanie dwóch typów aplikacji klienckich: CLI oraz interfejsu webowego
+bez konieczności budowania odrębnych interfejsów API. Dzieki tej
+funkcjonalności możliwe jest zapewnienia bezpiecznej lokalnej komunikacji IPC
+oraz zabezpieczonej poprzez TCP/IP w oparciu o pojedynczą implementację API.
+
 //#TODO: Frontend i backend. Dlaczego tak a nie inaczej
 
 #pagebreak()
@@ -170,9 +205,7 @@ czasu rzeczywistego @zephyr_turns_10.
 
 Oprogramowanie serwerowe to monolityczna platforma IoT do agregacji danych
 integrująca w sobie interfejs REST API, silnik reguł, oraz potok przetwarzania
-zdarzeń zasilających automatyzacje. Aplikacja została napisana w języku C\#
-wykorzystując do tego środowisko Dotnet 10, oraz framework aplikacji webowych
-ASP.NET core.
+zdarzeń zasilających automatyzacje. 
 
 === Projekt bazy danych
 
