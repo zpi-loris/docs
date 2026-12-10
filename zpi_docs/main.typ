@@ -484,7 +484,9 @@ Dalsza część tej sekcji skupi się na na opisie architektury backendu, oraz
 projekcie bazy danych. Te dwa komponenty składają sie na całość pojedynczego
 artefaktu będącego oprogramowaniem serwerowym Platformy IoT.
 
-=== Projekt bazy danych
+=== Model bazy danych
+
+// TODO opisać bardziej model konceptualny bazy danych oraz najważniejszych klas. Połączenie sensorów i funkcji do automatyzacji bez tabeli łączącej na etapie konceptualnym. To jest już kwestia implementacyjna. Wskazanie związków relacyjnych.
 
 Przy projektowaniu bazy danych wykorzystano hybrydowe podejście składające się
 z:
@@ -590,7 +592,7 @@ erDiagram
 #mermaid-figure(
   schema-source,
   profile: diagrams,
-  caption: [Diagram warstwy 1 modelu C4],
+  caption: [Model fizyczny bazy danych z pominięciem tabel Identity Framework Core],
   width: 75%,
 )
 
