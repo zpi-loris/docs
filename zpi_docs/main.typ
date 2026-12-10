@@ -442,7 +442,7 @@ podzielony framework. Każdy podmoduł odpowiada za daną funkcjonalność silni
 udostępniając interfejsy gotowe do wykorzystania w ramach ich integracji.
 Wspomniana architektura pozwoliła na niezależny od siebie rozwój oraz testy
 jednostkowe w obrębie pojedynczego podmodułu. Rezultatem były przetestowane,
-gotowe do integracji podmoduły, z których wyszczególniono kolejno:
+gotowe do integracji podmoduły, z których wyszczególniono:
 // #TODO: opisać co robią moduły
 - _loris_
 - _capabilities_
