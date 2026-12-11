@@ -91,8 +91,8 @@
     implementacjach integrujących bazę danych],
 
   [*IPC*],
-  [Komunikacja między procesami (od ang. Inter-process communication).
-    Modele wymiany informacji pomiędzy pomiędzy procesami w systemie operacyjnym],
+  [Komunikacja między procesami (od ang. Inter-process communication). Modele
+    wymiany informacji pomiędzy procesami w systemie operacyjnym],
 )
 
 = Cel i zakres przedsięwzięcia
@@ -191,6 +191,11 @@ składają się:
     [wiadomość uplink],
     [Wiadomość przesyłana od urządzenia końcowego
       do serwera aplikacji],
+    [*Oprogramowanie serwerowe*],
+    [Backend],
+    [Oprogramowanie serwerowe, znajdujące się po niewidocznej dla użytkownika
+      stronie stosu technologicznego, odpowiedzialne za wykonywanie logiki
+      biznesowej aplikacji.],
   )
 ]
 
@@ -541,19 +546,49 @@ Oprogramowanie serwerowe to monolityczna platforma IoT do agregacji danych
 integrująca w sobie interfejs REST API, silnik reguł, oraz potok przetwarzania
 zdarzeń zasilających automatyzacje.
 
-=== Projekt bazy danych
+#let platform-container-source = ```mermaid
+C4Container
+    Person(user, "Użytkownik", "Operator / administrator korzystający z danych i zarządzający urządzeniami")
 
-Przy projektowaniu bazy danych wykorzystano hybrydowe podejście składające się
-z:
+    System_Boundary(b1, "Platforma IoT") {
+        Container_Ext(cli, "Klient CLI", "Python", "Zapewnia funkcjonalności zarządzania systemem za pomocą wiersza poleceń.")
+        Container_Ext(gui, "Klient webowy", "Typescript, React", "Zapewnia funkcjonalności zarządzania systemem oraz odczytu danych z sensorów przeglądarki webowej.")
+        Container(backend, "Backend", "C#, ASP.NET Core", "Wykonuje logikę biznesową platformy oraz udostępnia interfejs API")
+        ContainerDb(db, "Baza danych", "PostgreSQL, TimescaleDB", "Zapisuje dane z urządzeń i użytkowników oraz reguły automatyzacji")
+    }
 
-+ przygotowania uproszczonego diagramu relacyjnej bazy danych zawierającego
-  najważniejsze encje domenowe
-+ wygenerowania skryptu SQL i utworzenia roboczej bazy danych
-+ przeniesienia schematu bezpośrednio do kodu za pomocą narzędzi inżynierii wstecznej
-  frameworku EF core
-+ skonkretyzowania encji i dołączenia tabel dostarczanych przez framework (np.
-  tabel dotyczących użytkowników z biblioteki ASP.NET Core Identity)
-+ wygenerowania migracji i przeniesienia ciężaru projektowego bezpośrednio na
+    System_Boundary(b2, "Warstwa LoRaWAN") {
+        System_Ext(chirpstack, "ChirpStack", "Serwer ChirpStack")
+    }
+ 
+    Rel(user, cli, "Przegląda i konfiguruje system, wysyła polecenia")
+    UpdateRelStyle(user, cli, $offsetY="100", $offsetX="90")
+
+    Rel(user, gui, "Przegląda odczyty z sensorów, konfiguruje system i wysyła polecenia")
+    UpdateRelStyle(user, gui, $offsetX="100", $offsetY="20")
+
+    Rel(gui, backend, "Wykorzystuje API", "TCP/IP" )
+    Rel(cli, backend, "Wykorzystuje API", "Unix socket IPC")
+
+    Rel(backend, chirpstack, "Nasłuchuje danych (uplink), kolejkuje polecenia (downlink)", "MQTT / gRPC API")
+    UpdateRelStyle(backend, chirpstack, $offsetX="100", $offsetY="-20")
+
+    Rel(backend, db, "Zapisuje dane, wysyła zapytania", "TCP/IP")
+
+ 
+    UpdateLayoutConfig($c4ShapeInRow="2", $c4BoundaryInRow="1")
+```
+
+#mermaid-figure(
+  platform-container-source,
+  profile: diagrams,
+  caption: [Warstwa druga w modelu C4 architektury aplikacji -- Diagram kontenerów platformy IoT],
+  width: 75%,
+)
+
+W dalszej części tej sekcji opisano architekturę backendu oraz
+projekt bazy danych. Te dwa komponenty składają sie na całość pojedynczego
+artefaktu będącego oprogramowaniem serwerowym platformy IoT.
   modele domenowe w kodzie
 
 Model ten pozwolił na szybkie wdrożenie projektu bazy do procesu
