@@ -261,10 +261,10 @@ Aby efektywnie przetwarzać dane szeregów czasowych, wykorzystano rozszerzenie
 relacyjnej bazy danych PostgreSQL -- TimescaleDB. Zapewnia ono automatyczne
 partycjonowanie danych w oparciu o czas oraz automatyczną konwersję starszych
 danych do formatu kolumnowego utrzymując balans pomiędzy szybkością zapisu oraz
-analityką dużych zbiorów danych. Dodatkowym atutem jest zachowanie wszystkich
-zalet relacyjnych baz danych oraz nałożenie abstrakcji na zaimplementowane
-usprawnienia, dzięki czemu -- z punktu widzenia programisty -- nie ma widocznej
-różnicy pomiędzy rozszerzeniem a standardową bazą PostgreSQL.
+analityką dużych zbiorów danych @timescaledb_paper. Dodatkowym atutem jest
+zachowanie wszystkich zalet relacyjnych baz danych oraz nałożenie abstrakcji na
+zaimplementowane usprawnienia, dzięki czemu -- z punktu widzenia programisty --
+nie ma widocznej różnicy pomiędzy rozszerzeniem a standardową bazą PostgreSQL.
 
 Implementacja serwera webowego dostarczana przez framework zapewnia również
 wbudowany tryb nasłuchiwania na socketach Unixowych. Dopuszczalne jest
