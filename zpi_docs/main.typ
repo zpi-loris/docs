@@ -384,8 +384,8 @@ mechanizmie serializacji danych strukturalnych Protobuf @protobuf_docs.
 Specyfikacja protokołu obejmuje:
 - 2 struktury pomocnicze:
   1. *Function* -- struktura opisująca funkcję urządzenia; składa się z:
-    - unikalnego identyfikatora funkcji nadawanego w celu późniejszej
-      identyfikacji funkcji podczas jej wywoływania, np. 123,
+    - unikalnego dla danego urządzenia identyfikatora funkcji nadawanego w celu
+      jej późniejszej identyfikacji podczas wywoływania, np. 123,
     - czytelnej dla człowieka nazwy funkcji, np. "Turn on the pump",
     - czytelnego dla człowieka opisu funkcji, np. "Turns on the
       peristaltic pump in the garden",
@@ -393,8 +393,8 @@ Specyfikacja protokołu obejmuje:
       jedną z pięciu wartości: `void`, `int`, `float`, `string` oraz `bool`.
   2. *Sensor* -- struktura opisująca sensor zintegrowany z urządzeniem końcowym;
     składa się z:
-    - unikalnego identyfikatora sensora, wykorzystywanego przy raportowaniu
-      wartości, np. 123,
+    - unikalnego dla danego urządzenia identyfikatora sensora, wykorzystywanego
+      przy raportowaniu wartości, np. 123,
     - czytelnej dla człowieka nazwy sensora, np. "Temperature sensor",
     - czytelnego dla człowieka opisu sensora, np. "Measures the temperature
       inside the greenhouse",
@@ -407,8 +407,8 @@ Specyfikacja protokołu obejmuje:
   1. *Call* -- wywołanie funkcji na urządzeniu końcowym; składa się z:
     - identyfikatora funkcji,
     - argumentu funkcji,
-    - opcjonalnego oczekiwanego czasu do ponownego wybudzenia od otrzymania tego
-      wywołania.
+    - opcjonalnego czasu (w sekundach), po którym ma nastąpić wymuszone
+      wybudzenie urządzenia.
   2. *DownPing* -- wiadomość typu wyliczeniowego; może przyjmować dwie
     wartości:
     - *Hello* -- wiadomość potwierdzająca zatwierdzenie urządzenia w systemie,
@@ -421,7 +421,7 @@ Specyfikacja protokołu obejmuje:
     - listy struktur *Function*,
     - listy struktur *Sensor*.
   2. *Report* -- wiadomość raportowa zawierająca identyfikator czujnika oraz
-    dokonany przez niego pomiar,
+    dokonany przez niego pomiar.
   3. *UpPing* -- wiadomość typu wyliczeniowego; może przyjąć tylko jedną
     wartość: *Hello*, która służy do powiadomienia serwera o wybudzeniu się
     urządzenia; wykorzystano typ wyliczeniowy, aby umożliwić rozbudowę systemu
