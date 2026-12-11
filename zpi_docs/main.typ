@@ -194,7 +194,9 @@ składają się:
 
     [*Automatyzacja*],
     [],
-    [Autonomiczna i konfigurowalna logika biznesowa wyzwalana zdarzeniem w systemie. Pozwala na automatyzowanie procesów w sposób deterministyczny i w pełni audytowalny],
+    [Autonomiczna i konfigurowalna logika biznesowa wyzwalana zdarzeniem w
+      systemie. Pozwala na automatyzowanie procesów w sposób deterministyczny i w
+      pełni audytowalny],
 
     [*Hipertabela*],
     [],
@@ -611,8 +613,7 @@ uwagę skupiono na klasach niewystępujących w protokole.
 - *Automatyzacje* -- Reguły logiki biznesowej. Automatyzacja może ale nie musi
   odwoływać się do urządzeń oraz ich sensorów i funkcji. Składa się z nazwy,
   identyfikatora (unikalnego w zbiorze reguł), oraz 3 list bloków logiki
-  biznesowej: *wyzwalaczy*, *warunków* oraz *akcji*. Automatyzacja przy wywołaniu
-  zostawia ślad w postaci podjętej lub przerwanej akcji.
+  biznesowej: *wyzwalaczy*, *warunków* oraz *akcji*.
 - *Użytkownicy* -- Osoby wykorzystujące system poprzez interfejs webowy.
   Użytkownicy mają różne zakresy uprawnień korzystania z platformy. Każdy
   użytownik ma przydzieloną rolę oraz unikalną nazwę użytkownika. Użytkownicy
