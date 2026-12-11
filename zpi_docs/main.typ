@@ -91,13 +91,13 @@
     implementacjach integrujących bazę danych],
 
   [*IPC*],
-  [Komunikacja między procesami (od ang. Inter-process communication).
-    Modele wymiany informacji pomiędzy pomiędzy procesami w systemie operacyjnym],
+  [Komunikacja między procesami (od ang. Inter-process communication). Modele
+    wymiany informacji pomiędzy procesami w systemie operacyjnym],
 
   [*Backend*],
-  [Oprogramowanie serwerowe, znajdujące się po niewidocznej dla
-    użytkownika stronie stosu technologicznego, odpowiedzialne za wykonywanie
-    logiki biznesowej aplikacji.],
+  [Oprogramowanie serwerowe, znajdujące się po niewidocznej dla użytkownika
+    stronie stosu technologicznego, odpowiedzialne za wykonywanie logiki
+    biznesowej aplikacji.],
 )
 
 = Cel i zakres przedsięwzięcia
@@ -708,7 +708,11 @@ erDiagram
 
 === Architektura aplikacji
 
-Jak już wcześniej wspomniano, aplikacja backendowa to monolit. Integruje w sobie kilka współbieżnie działających podsystemów. Wyróżnić można przede wszystkim następujące podsystemy:
+// TODO to jest do przerobienia
+
+Jak już wcześniej wspomniano, aplikacja backendowa to monolit. Integruje w
+sobie kilka współbieżnie działających podsystemów. Wyróżnić można przede
+wszystkim następujące podsystemy:
 
 + pobieranie danych z urządzeń,
 + silnik automatyzacji zasilany zdarzeniami,
