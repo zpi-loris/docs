@@ -411,12 +411,12 @@ C4Context
  
     Person(user, "Użytkownik", "Operator / administrator korzystający z danych i zarządzający urządzeniami")
  
-    System(iot, "Platforma IoT", "Agregacja, przetwarzanie i udostępnianie danych z urządzeń. Dostępna przez klienta CLI oraz interfejs webowy")
+    System(iot, "Platforma IoT", "Agreguje, przetwarza i udostępnia dane z urządzeń. Dostępna przez klienta CLI oraz interfejs webowy")
  
     Boundary(b1, "Warstwa LoRaWAN") {
-        System_Ext(chirpstack, "ChirpStack", "Serwer sieciowy i aplikacyjny LoRaWAN (Network Server + Application Server)")
+        System_Ext(chirpstack, "Serwer ChirpStack")
         System_Ext(gateways, "Bramki LoRaWAN", "Odbierają ramki radiowe od urządzeń i przekazują je do serwera sieciowego")
-        System_Ext(devices, "Urządzenia brzegowe", "Czujniki i aktuatory LoRaWAN wysyłające pomiary i odbierające polecenia")
+        System_Ext(devices, "Urządzenia brzegowe", "Wysyłają pomiary i odbierają polecenia")
     }
  
     Rel(user, iot, "Przegląda dane, konfiguruje i wysyła polecenia", "CLI / interfejs webowy (HTTPS)")
@@ -435,7 +435,7 @@ C4Context
 )
 
 Platforma integruje się z serwerem aplikacji LoRaWAN nasłuchując danych z
-sensorów, oraz kolejkując wywołanie funkcji na urządzeniach końcowych.
+sensorów oraz kolejkując wywołanie funkcji na urządzeniach końcowych.
 Użytkownik poprzez aplikacje klienckie ma możliwość podglądu danych, interakcji
 z urządzeniami oraz utworzenia reguł automatyzacj.
 
@@ -486,17 +486,17 @@ C4Container
   width: 75%,
 )
 
-Dalsza część tej sekcji skupi się na na opisie architektury backendu, oraz
-projekcie bazy danych. Te dwa komponenty składają sie na całość pojedynczego
-artefaktu będącego oprogramowaniem serwerowym Platformy IoT.
+W dalszej części tej sekcji opisano architekturę backendu oraz
+projekt bazy danych. Te dwa komponenty składają sie na całość pojedynczego
+artefaktu będącego oprogramowaniem serwerowym platformy IoT.
 
 === Model bazy danych
 
 Rozpatrywany wycinek rzeczywistości obejmuje *urządzenia*, *sensory*,
-*funkcje*, *użytkowników* oraz *automatyzacje*. Wycinek opiera na definicji
+*funkcje*, *użytkowników* oraz *automatyzacje*. Wycinek opiera się na definicji
 protokołu _loris_. Wyszczególnione klasy obiektów to w dużej części
 przeniesienie protokołu _loris_ do warstwy bazy danych, dlatego przy analizie
-uwaga zostanie skupiona na klasy które nie są zawarte w protokole.
+uwagę skupiono na klasach niewystępujących w protokole.
 
 - *Automatyzacje* -- Reguły logiki biznesowej. Automatyzacja może ale nie musi
   odwoływać się do urządzeń oraz ich sensorów i funkcji. Składa się z nazwy,
@@ -512,7 +512,7 @@ uwaga zostanie skupiona na klasy które nie są zawarte w protokole.
 
 Model konceptualny został uzupełniony o wpisy dziennika automatyzacji aby
 zapewnić audytowalność systemu. Dziennik automatyzacji ma za zadanie śledzenie
-akcji podejmowanych bez udziału użytkownika, aby umożliwić wnikliwą analizę
+akcji podejmowanych bez udziału użytkownika, aby umożliwić analizę
 przyczyn decyzji podejmowanych przez system.
 
 #let conceptual-source = "
@@ -599,18 +599,14 @@ roboczej bazy danych oraz tzw. podejścia "code-first" które umożliwia
 generowanie migracji kontrolujących strukturę bazę danych.
 Wyszczególniono następujące etapy implementacji:
 
-#[
-  #set enum(numbering: "1.")
-
-  + przygotowania diagramu fizycznego i wygenerowania skryptu SQL do utworzenia
-    roboczej bazy danych
-  + przeniesienia schematu bezpośrednio do kodu za pomocą narzędzi inżynierii
-    wstecznej frameworku EF core
-  + skonkretyzowania encji i dołączenia tabel dostarczanych przez framework
-    (np. tabel dotyczących użytkowników z biblioteki ASP.NET Core Identity)
-  + wygenerowania migracji i przeniesienia ciężaru projektowego bezpośrednio na
-    modele domenowe w kodzie
-]
+1. przygotowania diagramu fizycznego i wygenerowania skryptu SQL do utworzenia
+  roboczej bazy danych
+2. przeniesienia schematu bezpośrednio do kodu za pomocą narzędzi inżynierii
+  wstecznej frameworku EF core
+3. skonkretyzowania encji i dołączenia tabel dostarczanych przez framework
+  (np. tabel dotyczących użytkowników z biblioteki ASP.NET Core Identity)
+4. wygenerowania migracji i przeniesienia ciężaru projektowego bezpośrednio na
+  modele domenowe w kodzie
 
 Rozwiązanie pozwoliło na szybkie wdrożenie projektu bazy do procesu
 deweloperskiego oraz na elastyczne podejście przy projektowaniu systemu który
