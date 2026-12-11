@@ -38,6 +38,15 @@
     )
   }
 
+  // Replaces '.' with ',' in math equations
+  show math.equation: it => {
+    show regex("\d+\.\d+"): it => {
+      show ".": { "," + h(0pt) }
+      it
+    }
+    it
+  }
+
   show heading: it => {
     if it.level >= 4 {
       text(12pt, fill: black, weight: "bold", it.body)
