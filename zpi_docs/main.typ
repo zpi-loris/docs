@@ -191,6 +191,16 @@ składają się:
     [wiadomość uplink],
     [Wiadomość przesyłana od urządzenia końcowego
       do serwera aplikacji],
+
+    [*Automatyzacja*],
+    [],
+    [Autonomiczna i konfigurowalna logika biznesowa wyzwalana zdarzeniem w systemie. Pozwala na automatyzowanie procesów w sposób deterministyczny i w pełni audytowalny],
+
+    [*Hipertabela*],
+    [],
+    [Abstrakcja TimescaleDB zoptymalizowana pod dane szeregów czasowych,
+      nałożona na standardowe tabele w relacyjnej bazie danych],
+
     [*Oprogramowanie serwerowe*],
     [Backend],
     [Oprogramowanie serwerowe, znajdujące się po niewidocznej dla użytkownika
@@ -252,10 +262,10 @@ Aby efektywnie przetwarzać dane szeregów czasowych, wykorzystano rozszerzenie
 relacyjnej bazy danych PostgreSQL -- TimescaleDB. Zapewnia ono automatyczne
 partycjonowanie danych w oparciu o czas oraz automatyczną konwersję starszych
 danych do formatu kolumnowego utrzymując balans pomiędzy szybkością zapisu oraz
-analityką dużych zbiorów danych. Dodatkowym atutem jest zachowanie wszystkich
-zalet relacyjnych baz danych oraz nałożenie abstrakcji na zaimplementowane
-usprawnienia, dzięki czemu -- z punktu widzenia programisty -- nie ma widocznej
-różnicy pomiędzy rozszerzeniem a standardową bazą PostgreSQL.
+analityką dużych zbiorów danych @timescaledb_paper. Dodatkowym atutem jest
+zachowanie wszystkich zalet relacyjnych baz danych oraz nałożenie abstrakcji na
+zaimplementowane usprawnienia, dzięki czemu -- z punktu widzenia programisty --
+nie ma widocznej różnicy pomiędzy rozszerzeniem a standardową bazą PostgreSQL.
 
 Implementacja serwera webowego dostarczana przez framework zapewnia również
 wbudowany tryb nasłuchiwania na socketach Unixowych. Dopuszczalne jest
@@ -589,9 +599,126 @@ C4Container
 W dalszej części tej sekcji opisano architekturę backendu oraz
 projekt bazy danych. Te dwa komponenty składają sie na całość pojedynczego
 artefaktu będącego oprogramowaniem serwerowym platformy IoT.
+
+=== Model bazy danych
+
+Rozpatrywany wycinek rzeczywistości obejmuje *urządzenia*, *sensory*,
+*funkcje*, *użytkowników* oraz *automatyzacje*. Wycinek opiera się na definicji
+protokołu _loris_. Wyszczególnione klasy obiektów to w dużej części
+przeniesienie protokołu _loris_ do warstwy bazy danych, dlatego przy analizie
+uwagę skupiono na klasach niewystępujących w protokole.
+
+- *Automatyzacje* -- Reguły logiki biznesowej. Automatyzacja może ale nie musi
+  odwoływać się do urządzeń oraz ich sensorów i funkcji. Składa się z nazwy,
+  identyfikatora (unikalnego w zbiorze reguł), oraz 3 list bloków logiki
+  biznesowej: *wyzwalaczy*, *warunków* oraz *akcji*. Automatyzacja przy wywołaniu
+  zostawia ślad w postaci podjętej lub przerwanej akcji.
+- *Użytkownicy* -- Osoby wykorzystujące system poprzez interfejs webowy.
+  Użytkownicy mają różne zakresy uprawnień korzystania z platformy. Każdy
+  użytownik ma przydzieloną rolę oraz unikalną nazwę użytkownika. Użytkownicy
+  mogą logować się na platformie.
+
+==== Model konceptualny
+
+Model konceptualny został uzupełniony o wpisy dziennika automatyzacji aby
+zapewnić audytowalność systemu. Dziennik automatyzacji ma za zadanie śledzenie
+akcji podejmowanych bez udziału użytkownika, aby umożliwić analizę
+przyczyn decyzji podejmowanych przez system.
+
+#let conceptual-source = "
+erDiagram
+    Uzytkownik[\"Użytkownik\"]
+    Urzadzenie[\"Urządzenie\"]
+    Funkcja[\"Funkcja\"]
+    Czujnik[\"Czujnik\"]
+    Odczyt[\"Odczyt\"]
+    Automatyzacja[\"Automatyzacja\"]
+    WpisDziennika[\"Wpis dziennika automatyzacji\"]
+
+    Urzadzenie ||--o{ Funkcja : \"udostępnia\"
+    Urzadzenie ||--o{ Czujnik : \"posiada\"
+    Czujnik ||--o{ Odczyt : \"rejestruje\"
+    Automatyzacja }o--o{ Funkcja : \"wywołuje\"
+    Automatyzacja }o--o{ Czujnik : \"monitoruje\"
+    Automatyzacja ||--o{ WpisDziennika : \"jest rejestrowana w\"
+"
+
+#mermaid-figure(
+  conceptual-source,
+  profile: diagrams,
+  caption: [Model konceptualny bazy danych],
+  width: 75%,
+)
+
+#figure(
+  table(
+    columns: (1fr, 3fr),
+    align: (left, left),
+    table.header([*Encja*], [*Atrybuty*]),
+    [Użytkownik], [nazwa użytkownika, hasło, rola w aplikacji],
+    [Urządzenie], [identyfikator sprzętowy (DevEUI), nazwa, nazwa przyjazna, czas ostatniej aktywności, status],
+    [Funkcja], [numer funkcji w urządzeniu, nazwa, opis, typ argumentu],
+    [Czujnik], [numer czujnika w urządzeniu, nazwa, opis, jednostka (opcjonalna), typ wartości, semantyka],
+    [Odczyt], [czas pomiaru, wartość (liczbowa, tekstowa lub logiczna)],
+    [Automatyzacja], [nazwa, wyzwalacze, warunki, akcje],
+    [Wpis dziennika automatyzacji],
+    [czas, wyzwalacz, wykonana akcja, spełnione warunki, powodzenie, opis błędu (opcjonalny)],
+  ),
+  caption: [Atrybuty encji modelu konceptualnego],
+)
+
+// TODO opisać bardziej model konceptualny bazy danych oraz najważniejszych klas. Połączenie sensorów i funkcji do automatyzacji bez tabeli łączącej na etapie konceptualnym. To jest już kwestia implementacyjna. Wskazanie związków relacyjnych.
+
+==== Model fizyczyny i implementacja
+
+Model fizyczny powstał przez przekształcenie modelu konceptualnego zgodnie z
+regułami odwzorowania na model relacyjny. Każda encja została zamieniona na
+tabelę o nazwie w języku angielskim, zgodnej z konwencją `snake_case` przyjętą
+w PostgreSQL. Encje otrzymały sztuczne klucze główne typu `uuid`
+
+Związki jeden-do-wielu odwzorowano kluczami obcymi po stronie "wiele". Związki
+wiele-do-wielu łączące automatyzację z funkcjami i czujnikami zamieniono na
+tabele asocjacyjne `automation_function` i `automation_sensor`, których klucze
+główne składają się z kluczy obcych obu powiązanych tabel. Związek
+automatyzacji z wpisami dziennika celowo nie został zabezpieczony kluczem
+obcym. Tabela `automation_logs` pełni rolę dziennika zdarzeń, a historia
+wykonań ma być zachowana także po usunięciu lub modyfikacji automatyzacji.
+
+`sensor_readings` oraz `automation_logs` zostały potraktowane jako *hipertabele*.
+Specyfikacja TimescaleDB narzuca w tym przypadku wykorzystanie klucza złożonego
+z czasem, aby umożliwić poprawne partycjonowanie. W przypadku odczytów
+zastosowano złożenie czasu oraz klucza obcego sensoru, natomiast dziennik logów
+ma złożenie Id oraz czasu. Z powodu zastosowanych optymalizacji i
+automatycznej kompresji, fizyczna implementacja modelu nie rozdziela odczytów
+na różne tabele w zależności od typu danych. Pojęciowy atrybut "wartość"
+rozbito na cztery opcjonalne kolumny o różnych typach (`int_value`,
+`float_value`, `string_value`, `bool_value`), z których wypełniana jest jedna,
+zgodna z typem wartości czujnika.
+
+
+Na tym etapie prac nie była znana dokładna struktura bloków automatyzacji. W
+szczególności zdefiniowano, że system ma umożliwiać stopniowe rozszerzanie
+możliwości budowania reguł dodając nowe rodzaje bloków w miarę rozwoju
+oprogramowania. Aby zapewnić taką elastyczność zaproponowane zostało
+rozwiązanie polegające na serializacji każdej z list bloków (`triggers`,
+`conditions`, `actions`) do formatu JSON, a następnie zapisywanie struktur w
+kolumnie o specjalnym typie `jsonb` udostępnianym przez RDBMS.
+
+Przy implementacji wykorzystano hybrydowe rozwiązanie łączące przygotowanie
+roboczej bazy danych oraz tzw. podejścia "code-first" które umożliwia
+generowanie migracji kontrolujących strukturę bazę danych.
+Wyszczególniono następujące etapy implementacji:
+
+1. przygotowania diagramu fizycznego i wygenerowania skryptu SQL do utworzenia
+  roboczej bazy danych
+2. przeniesienia schematu bezpośrednio do kodu za pomocą narzędzi inżynierii
+  wstecznej frameworku EF core
+3. skonkretyzowania encji i dołączenia tabel dostarczanych przez framework
+  (np. tabel dotyczących użytkowników z biblioteki ASP.NET Core Identity)
+4. wygenerowania migracji i przeniesienia ciężaru projektowego bezpośrednio na
   modele domenowe w kodzie
 
-Model ten pozwolił na szybkie wdrożenie projektu bazy do procesu
+Rozwiązanie pozwoliło na szybkie wdrożenie projektu bazy do procesu
 deweloperskiego oraz na elastyczne podejście przy projektowaniu systemu który
 ewoluował w trakcie trwania projektu.
 
