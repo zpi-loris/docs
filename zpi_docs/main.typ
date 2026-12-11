@@ -510,9 +510,10 @@ uwaga zostanie skupiona na klasy które nie są zawarte w protokole.
 
 ==== Model konceptualny
 
-Model konceptualny został uzupełniony o wpisy dziennika automatyzacji. Aby
-zapewnić audytowalność systemu, należy zapewnić mechanizm śledzenia akcji
-podejmowanych przez system bez udziału użytkownika.
+Model konceptualny został uzupełniony o wpisy dziennika automatyzacji aby
+zapewnić audytowalność systemu. Dziennik automatyzacji ma za zadanie śledzenie
+akcji podejmowanych bez udziału użytkownika, aby umożliwić wnikliwą analizę
+przyczyn decyzji podejmowanych przez system.
 
 #let conceptual-source = "
 erDiagram
