@@ -568,7 +568,7 @@ C4Container
     }
 
     System_Boundary(b2, "Warstwa LoRaWAN") {
-        System_Ext(chirpstack, "ChirpStack", "Serwer sieciowy i aplikacyjny LoRaWAN (Network Server + Application Server)")
+        System_Ext(chirpstack, "ChirpStack", "Serwer ChirpStack")
     }
  
     Rel(user, cli, "Przegląda i konfiguruje system, wysyła polecenia")
@@ -815,20 +815,7 @@ erDiagram
 
 === Architektura aplikacji
 
-// TODO to jest do przerobienia
-
-Jak już wcześniej wspomniano, aplikacja backendowa to monolit. Integruje w
-sobie kilka współbieżnie działających podsystemów. Wyróżnić można przede
-wszystkim następujące podsystemy:
-
-+ pobieranie danych z urządzeń,
-+ silnik automatyzacji zasilany zdarzeniami,
-+ serwis API do zarządzania i analityki
-
-Każdy z podsystemów jest odpowiedzialny za wydzieloną przestrzeń
-funkcjonalności. Systemy integrują się ze sobą poprzez łączniki danych, m.in.:
-współdzielony dostęp do bazy danych oraz systemowy cache a także model wymiany
-informacji oparty na wzorcu _producent_/_konsument_.
+#todo[Wstęp do opisu architektury aplikacji ]
 
 #let platform-component-source = ```mermaid
 C4Component
@@ -844,7 +831,7 @@ C4Component
         ContainerDb(db, "Baza danych", "PostgreSQL, TimescaleDB", "Zapisuje dane z urządzeń i użytkowników oraz reguły automatyzacji")
 
     System_Boundary(b1, "Warstwa LoRaWAN") {
-        System_Ext(chirpstack, "ChirpStack", "Serwer sieciowy i aplikacyjny LoRaWAN (Network Server + Application Server)")
+        System_Ext(chirpstack, "ChirpStack", "Serwer ChirpStack")
     }
 
     Rel(api, db, "Odczytuje i zapisuje dane", "SQL/ORM")
@@ -882,22 +869,7 @@ C4Component
   width: 75%,
 )
 
-// TODO: opisać API jako podróba MVC, oparta na kontrolerach, serwisach, oraz modelach bazy danych. Wspomnieć że celowo została pominięta warstwa repozytorium, ponieważ w ef core DbContext niejako implementuje już Unit Of Work.
-
-// TODO: opisać pipeline pobierania danych. Na całość składa się moduł MQTT, z implementacjami handlerów do konkretnych subskrypcji, Background workery, w tym Device DbWrite oraz Event workery z odpowiednimi handlerami. Wymiana informacji pomiędzy komponentami jest zaimplementowana za pomocą wzorca Producent/Konsument przy wykorzystaniu Kanałów asynchronicznych w .NET
-
-// TODO: Silnik automatyzacji to komponent który jest łącznikiem pomiędzy
-// komponentem pobierania danych a serwisem API. Szczegóły implementacyjne
-// pipeline'u kompilowania i walidacji automatyzacji do punktu "8.
-// Implementacja". W architekturze opisać tylko overview, polegające na
-// przyjmowaniu reguł w API, przetworzeniu reguł do wykonywalnych jednostek, i
-// przygotowanie struktur do przechowywania automatyzacji i mapowania zdarzenia
-// do pojedynczej automatyzacji. Opisać 2 modele przechowywania automatyzacji, w tym odwrócony indeks, oraz zserializowane reguły w bazie danych. Opisać zależność BackgroundWorkera do eventów, który odpytuje indeks i uruchamia automatyzacje.
-//
-// TODO: Opisać przykładowego producenta zdarzeń innych niż te z urządzeń
-// (TimeProducet), który dodaje wpisy do tego samego kanału.
-
-Wzorzec architektury backendu oparty jest na wzorcu MVC (_Model-View-Controller_). Standardowy MVC opisywał budowę aplikacji integrujących warstwę aplikacji
+#todo[Opisać głowne komponenty aplikacji]
 
 === Specyfikacja REST API
 
