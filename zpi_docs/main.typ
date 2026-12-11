@@ -200,6 +200,11 @@ składają się:
     [*Automatyzacja*],
     [],
     [Autonomiczna i konfigurowalna logika biznesowa wyzwalana zdarzeniem w systemie. Pozwala na automatyzowanie procesów w sposób deterministyczny i w pełni audytowalny],
+
+    [*Hipertabela*],
+    [],
+    [Abstrakcja TimescaleDB zoptymalizowana pod dane szeregów czasowych,
+      nałożona na standardowe tabele w relacyjnej bazie danych],
   )
 ]
 
@@ -499,7 +504,7 @@ uwaga zostanie skupiona na klasy które nie są zawarte w protokole.
 - *Automatyzacje* -- Reguły logiki biznesowej. Automatyzacja może ale nie musi
   odwoływać się do urządzeń oraz ich sensorów i funkcji. Składa się z nazwy,
   identyfikatora (unikalnego w zbiorze reguł), oraz 3 list bloków logiki
-  biznesowej: wyzwalaczy, warunków oraz akcji. Automatyzacja przy wywołaniu
+  biznesowej: *wyzwalaczy*, *warunków* oraz *akcji*. Automatyzacja przy wywołaniu
   zostawia ślad w postaci podjętej lub przerwanej akcji.
 - *Użytkownicy* -- Osoby wykorzystujące system poprzez interfejs webowy.
   Użytkownicy mają różne zakresy uprawnień korzystania z platformy. Każdy
@@ -507,6 +512,10 @@ uwaga zostanie skupiona na klasy które nie są zawarte w protokole.
   mogą logować się na platformie.
 
 ==== Model konceptualny
+
+Model konceptualny został uzupełniony o wpisy dziennika automatyzacji. Aby
+zapewnić audytowalność systemu, należy zapewnić mechanizm śledzenia akcji
+podejmowanych przez system bez udziału użytkownika.
 
 #let conceptual-source = "
 erDiagram
@@ -554,23 +563,58 @@ erDiagram
 
 ==== Model fizyczyny i implementacja
 
-Przy projektowaniu bazy danych wykorzystano hybrydowe podejście składające się
-z:
+Model fizyczny powstał przez przekształcenie modelu konceptualnego zgodnie z
+regułami odwzorowania na model relacyjny. Każda encja została zamieniona na
+tabelę o nazwie w języku angielskim, zgodnej z konwencją `snake_case` przyjętą
+w PostgreSQL. Encje otrzymały sztuczne klucze główne typu `uuid`
+
+Związki jeden-do-wielu odwzorowano kluczami obcymi po stronie "wiele". Związki
+wiele-do-wielu łączące automatyzację z funkcjami i czujnikami zamieniono na
+tabele asocjacyjne `automation_function` i `automation_sensor`, których klucze
+główne składają się z kluczy obcych obu powiązanych tabel. Związek
+automatyzacji z wpisami dziennika celowo nie został zabezpieczony kluczem
+obcym. Tabela `automation_logs` pełni rolę dziennika zdarzeń, a historia
+wykonań ma być zachowana także po usunięciu lub modyfikacji automatyzacji.
+
+`sensor_readings` oraz `automation_logs` zostały potraktowane jako *hipertabele*.
+Specyfikacja TimescaleDB narzuca w tym przypadku wykorzystanie klucza złożonego
+z czasem, aby umożliwić poprawne partycjonowanie. W przypadku odczytów
+zastosowano złożenie czasu oraz klucza obcego sensoru, natomiast dziennik logów
+ma złożenie Id oraz czasu. Z powodu zastosowanych optymalizacji i
+automatycznej kompresji, fizyczna implementacja modelu nie rozdziela odczytów
+na różne tabele w zależności od typu danych. Pojęciowy atrybut "wartość"
+rozbito na cztery opcjonalne kolumny o różnych typach (`int_value`,
+`float_value`, `string_value`, `bool_value`), z których wypełniana jest jedna,
+zgodna z typem wartości czujnika.
+
+
+Na tym etapie prac nie była znana dokładna struktura bloków automatyzacji. W
+szczególności zdefiniowano, że system ma umożliwiać stopniowe rozszerzanie
+możliwości budowania reguł dodając nowe rodzaje bloków w miarę rozwoju
+oprogramowania. Aby zapewnić taką elastyczność zaproponowane zostało
+rozwiązanie polegające na serializacji każdej z list bloków (`triggers`,
+`conditions`, `actions`) do formatu JSON, a następnie zapisywanie struktur w
+kolumnie o specjalnym typie `jsonb` udostępnianym przez RDBMS.
+
+Przy implementacji wykorzystano hybrydowe rozwiązanie łączące przygotowanie
+roboczej bazy danych oraz tzw. podejścia "code-first" które umożliwia
+generowanie migracji kontrolujących strukturę bazę danych.
+Wyszczególniono następujące etapy implementacji:
 
 #[
   #set enum(numbering: "1.")
 
-  + przygotowania diagramu fizycznego
-  + wygenerowania skryptu SQL i utworzenia roboczej bazy danych
-  + przeniesienia schematu bezpośrednio do kodu za pomocą narzędzi inżynierii wstecznej
-    frameworku EF core
-  + skonkretyzowania encji i dołączenia tabel dostarczanych przez framework (np.
-    tabel dotyczących użytkowników z biblioteki ASP.NET Core Identity)
+  + przygotowania diagramu fizycznego i wygenerowania skryptu SQL do utworzenia
+    roboczej bazy danych
+  + przeniesienia schematu bezpośrednio do kodu za pomocą narzędzi inżynierii
+    wstecznej frameworku EF core
+  + skonkretyzowania encji i dołączenia tabel dostarczanych przez framework
+    (np. tabel dotyczących użytkowników z biblioteki ASP.NET Core Identity)
   + wygenerowania migracji i przeniesienia ciężaru projektowego bezpośrednio na
     modele domenowe w kodzie
 ]
 
-Model ten pozwolił na szybkie wdrożenie projektu bazy do procesu
+Rozwiązanie pozwoliło na szybkie wdrożenie projektu bazy do procesu
 deweloperskiego oraz na elastyczne podejście przy projektowaniu systemu który
 ewoluował w trakcie trwania projektu.
 
