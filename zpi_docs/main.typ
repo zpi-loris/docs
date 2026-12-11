@@ -668,8 +668,6 @@ erDiagram
   caption: [Atrybuty encji modelu konceptualnego],
 )
 
-// TODO opisać bardziej model konceptualny bazy danych oraz najważniejszych klas. Połączenie sensorów i funkcji do automatyzacji bez tabeli łączącej na etapie konceptualnym. To jest już kwestia implementacyjna. Wskazanie związków relacyjnych.
-
 ==== Model fizyczyny i implementacja
 
 Model fizyczny powstał przez przekształcenie modelu konceptualnego zgodnie z
