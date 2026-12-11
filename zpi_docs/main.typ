@@ -289,6 +289,13 @@ ich doborze w porównaniu do frameworków webowych takich jak Angular. TypeScrip
 jest rozszerzeniem języka JavaScript o typowanie statyczne, co pozwala szybciej
 wykrywać błędy w trakcie pisania kodu.
 
+W trakcie projektowania aplikacji interfejsu webowego za istotne uznano płynność
+działania interfejsu oraz minimalizację ruchu sieciowego. Z tych powodów
+aplikację interfejsu webowego zrealizowano zgodnie z koncepcją SPA, w której
+dzięki bibliotece React Router nawigacja pomiędzy ekranami odbywa się bez
+przeładowania strony, a adresy URL odwzorowane zostają na poszczególne ekrany
+przy zachowaniu historii przeglądarki. 
+
 #pagebreak()
 = Specyfikacja wymagań na produkt programowy
 == Wymagania funkcjonalne
