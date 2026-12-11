@@ -809,9 +809,67 @@ erDiagram
 #mermaid-figure(
   schema-source,
   profile: diagrams,
-  caption: [Uproszczony diagram bazy danych z pominiętymi encjami ASP.NET core
-    Identity],
+  caption: [Model fizyczny bazy danych z pominięciem tabel Identity Framework Core],
+  width: 75%,
 )
+
+=== Architektura aplikacji
+
+#todo[Wstęp do opisu architektury aplikacji ]
+
+#let platform-component-source = ```mermaid
+C4Component
+
+        Container_Boundary(b3, "Backend") {
+            Component(engine, "Silnik automatyzacji", "", "Potok
+            przetwarzania zdarzeń i wyzwalania automatyzacji")
+            Component(ingest, "Komponent Pobierania", "MQTT data ingestion", "Komponent pobierania danych (uplink) od brokera MQTT serwera aplikacji Chirpstack")
+            Component(cache, "Cache", "", "Cache systemu przechowujący stan urządzeń i najnowsze odczyty")
+            Component(api, "API", "MVC REST API", "Interfejs API do zarządzania oraz analityki ")
+            Component(downlink, "Komponent Downlinków", "gRPC service", "Serwis umożliwiający kolejkowanie downlinków oraz politykę ponawiania")
+        }
+        ContainerDb(db, "Baza danych", "PostgreSQL, TimescaleDB", "Zapisuje dane z urządzeń i użytkowników oraz reguły automatyzacji")
+
+    System_Boundary(b1, "Warstwa LoRaWAN") {
+        System_Ext(chirpstack, "ChirpStack", "Serwer ChirpStack")
+    }
+
+    Rel(api, db, "Odczytuje i zapisuje dane", "SQL/ORM")
+    UpdateRelStyle(api, db, $offsetX="100", $offsetY="30")
+
+    Rel(ingest, db, "Zapisuje odczyty", "SQL/ORM")
+    UpdateRelStyle(ingest, db, $offsetX="290", $offsetY="80")
+
+    Rel(ingest, engine, "Przekazuje zdarzenia")
+
+    Rel(engine, downlink, "Zleca wysłanie poleceń")
+    UpdateRelStyle(engine, downlink, $offsetX="60")
+
+
+    Rel(api, downlink, "Zleca wysłanie poleceń")
+
+    Rel(downlink, chirpstack, "Kolejkuje downlinki", "gRPC")
+    UpdateRelStyle(downlink, chirpstack, $offsetX="35", $offsetY="-30")
+
+    Rel(ingest, chirpstack, "Subskrybuje uplinki", "MQTT")
+    UpdateRelStyle(ingest, chirpstack, $offsetX="-50", $offsetY="10")
+
+    Rel(api, cache, "Aktualizuje stan")
+    Rel(ingest, cache, "Odczytuje stan")
+
+ 
+    UpdateLayoutConfig($c4ShapeInRow="4", $c4BoundaryInRow="1")
+```
+
+#mermaid-figure(
+  platform-component-source,
+  profile: diagrams,
+  caption: [Warstwa trzecia w modelu C4 architektury aplikacji -- Komponenty backendu.],
+  // site-config: (layout: "dagre"),
+  width: 75%,
+)
+
+#todo[Opisać głowne komponenty aplikacji]
 
 === Specyfikacja REST API
 
