@@ -306,6 +306,15 @@ biblioteki TanStack Query, która zapewnia m.in.:
 - aktualizacja danych w regularnych odstępach czasowych
 - unieważnianie danych po operacjach zmieniających stan
 
+Aby nakład pracy mógł być skupiony na funkcjonalnościach aplikacji, a nie na
+tworzeniu od podstaw komponentów interfejsu graficznego, skorzystano z gotowych
+rozwiązań. Wykorzystywana obszernie w aplikacji biblioteka Mantine udostępnia
+szereg najbardziej podstawowych komponentów wykorzystywanych w interfejsach
+graficznych, takich jak formularze, przyciski, okna modalne, zakładki, czy
+powiadomienia. Do renderowania wykresów odczytów z sensorów użyto biblioteki
+Recharts, a jako edytor tekstowy automatyzacji w formacie yaml wewnątrz
+przeglądarki wykorzystano edytor CodeMirror.
+
 #pagebreak()
 = Specyfikacja wymagań na produkt programowy
 == Wymagania funkcjonalne
