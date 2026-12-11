@@ -93,6 +93,10 @@
   [*IPC*],
   [Komunikacja między procesami (od ang. Inter-process communication).
     Modele wymiany informacji pomiędzy pomiędzy procesami w systemie operacyjnym],
+
+  [*SPA*],
+  [z ang. _Single Page Application_ -- aplikacja webowa ładująca jeden dokument
+    HTML oraz zmieniająca treść dynamicznie bez przeładowywania całej strony],
 )
 
 = Cel i zakres przedsięwzięcia
@@ -282,7 +286,7 @@ konteneryzacji wybrano Podmana, w celu uruchamiania testów w trybie _rootless_
 bezpieczeństwo.
 
 Do wytworzenia aplikacji webowej stanowiącej interfejs graficzny systemu
-wykorzystano bibliotekę React oraz język TypeScript. React jest biblioteką
+wykorzystano bibliotekę React @react_docs oraz język TypeScript. React jest biblioteką
 umożliwiającą tworzenie przeglądarkowych interfejsów użytkownika za pomocą
 szerokiej gamy komponentów i narządzi, zapewniającą również dużą elastyczność w
 ich doborze w porównaniu do frameworków webowych takich jak Angular. TypeScript
