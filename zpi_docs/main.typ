@@ -294,7 +294,17 @@ działania interfejsu oraz minimalizację ruchu sieciowego. Z tych powodów
 aplikację interfejsu webowego zrealizowano zgodnie z koncepcją SPA, w której
 dzięki bibliotece React Router nawigacja pomiędzy ekranami odbywa się bez
 przeładowania strony, a adresy URL odwzorowane zostają na poszczególne ekrany
-przy zachowaniu historii przeglądarki. 
+przy zachowaniu historii przeglądarki.
+
+Znaczna część działania interfejsu graficznego jest oparta o udostępniany stan
+serwera, którego prezentacja powinna być aktualizowana w regularnych odstępach
+czasu. Aby zapewnić niezawodność tego procesu zarządzania stanem skorzystano z
+biblioteki TanStack Query, która zapewnia m.in.:
+
+- buforowanie odpowiedzi na zapytania
+- obsługę stanów ładowania i błędów, w tym ponawianie nieudanych zapytań
+- aktualizacja danych w regularnych odstępach czasowych
+- unieważnianie danych po operacjach zmieniających stan
 
 #pagebreak()
 = Specyfikacja wymagań na produkt programowy
