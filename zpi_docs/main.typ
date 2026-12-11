@@ -545,11 +545,7 @@ C4Context
 )
 
 Platforma integruje się z serwerem aplikacji LoRaWAN nasłuchując danych z
-<<<<<<< HEAD
 sensorów oraz kolejkując wywołanie funkcji na urządzeniach końcowych.
-=======
-sensorów, oraz kolejkując wywołanie funkcji na urządzeniach końcowych.
->>>>>>> eee7357 (refactor(docs): extract platform from backend overview)
 Użytkownik poprzez aplikacje klienckie ma możliwość podglądu danych, interakcji
 z urządzeniami oraz utworzenia reguł automatyzacj.
 
@@ -558,11 +554,7 @@ z urządzeniami oraz utworzenia reguł automatyzacj.
 
 Oprogramowanie serwerowe to monolityczna platforma IoT do agregacji danych
 integrująca w sobie interfejs REST API, silnik reguł, oraz potok przetwarzania
-<<<<<<< HEAD
 zdarzeń zasilających automatyzacje.
-=======
-zdarzeń zasilających automatyzacje. Backend
->>>>>>> eee7357 (refactor(docs): extract platform from backend overview)
 
 #let platform-container-source = ```mermaid
 C4Container
@@ -823,7 +815,6 @@ erDiagram
 
 === Architektura aplikacji
 
-<<<<<<< HEAD
 // TODO to jest do przerobienia
 
 Jak już wcześniej wspomniano, aplikacja backendowa to monolit. Integruje w
@@ -907,9 +898,6 @@ C4Component
 // (TimeProducet), który dodaje wpisy do tego samego kanału.
 
 Wzorzec architektury backendu oparty jest na wzorcu MVC (_Model-View-Controller_). Standardowy MVC opisywał budowę aplikacji integrujących warstwę aplikacji
-=======
-#lorem(100)
->>>>>>> eee7357 (refactor(docs): extract platform from backend overview)
 
 === Specyfikacja REST API
 
