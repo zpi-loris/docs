@@ -301,10 +301,10 @@ serwera, którego prezentacja powinna być aktualizowana w regularnych odstępac
 czasu. Aby zapewnić niezawodność tego procesu zarządzania stanem skorzystano z
 biblioteki TanStack Query, która zapewnia m.in.:
 
-- buforowanie odpowiedzi na zapytania
-- obsługę stanów ładowania i błędów, w tym ponawianie nieudanych zapytań
-- aktualizacja danych w regularnych odstępach czasowych
-- unieważnianie danych po operacjach zmieniających stan
+- buforowanie odpowiedzi na zapytania,
+- obsługę stanów ładowania i błędów, w tym ponawianie nieudanych zapytań,
+- aktualizacja danych w regularnych odstępach czasowych,
+- unieważnianie danych po operacjach zmieniających stan.
 
 Aby nakład pracy mógł być skupiony na funkcjonalnościach aplikacji, a nie na
 tworzeniu od podstaw komponentów interfejsu graficznego, skorzystano z gotowych
