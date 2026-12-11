@@ -93,11 +93,6 @@
   [*IPC*],
   [Komunikacja między procesami (od ang. Inter-process communication). Modele
     wymiany informacji pomiędzy procesami w systemie operacyjnym],
-
-  [*Backend*],
-  [Oprogramowanie serwerowe, znajdujące się po niewidocznej dla użytkownika
-    stronie stosu technologicznego, odpowiedzialne za wykonywanie logiki
-    biznesowej aplikacji.],
 )
 
 = Cel i zakres przedsięwzięcia
@@ -205,6 +200,12 @@ składają się:
     [],
     [Abstrakcja TimescaleDB zoptymalizowana pod dane szeregów czasowych,
       nałożona na standardowe tabele w relacyjnej bazie danych],
+
+    [*Oprogramowanie serwerowe*],
+    [Backend],
+    [Oprogramowanie serwerowe, znajdujące się po niewidocznej dla użytkownika
+      stronie stosu technologicznego, odpowiedzialne za wykonywanie logiki
+      biznesowej aplikacji.],
   )
 ]
 
@@ -504,7 +505,6 @@ wygenerowanych wiadomości.
 #todo[Ten diagram sekwencji, który Karol robił na początku]
 
 == Platforma IoT
-<<<<<<< HEAD
 
 We wdrożonym systemie użytkownik końcowy ma możliwość interakcji z urządzeniami
 oraz dostęp do odczytów ich danych środowiskowych dzięki platformie IoT. Jej
@@ -512,23 +512,9 @@ rola sprowadza się do realizacji logiki biznesowej, agregacji danych,
 przetwarzania automatyzacji oraz prezentacji. Na całość składa się kilka
 elementów realizujących wyodrębnione zadania. Za warstwę prezentacji
 odpowiedzialne są dwa rodzaje aplikacji klienckich: aplikacja wiersza poleceń
-oraz aplikacja webowa. Za warstwe logiki biznesowej odpowiada oprogramowanie
-serwerowe (zwane dalej _backendem_) które jest ściśle zintegrowane z serwisem
-bazodanowym.
-=======
+oraz aplikacja webowa. Za warstwę logiki biznesowej odpowiada oprogramowanie
+serwerowe, które jest ściśle zintegrowane z serwisem bazodanowym.
 
-We wdrożonym systemie użytkownik końcowy ma możliwość interakcji z urządzeniami
-oraz odczytem ich danych środowiskowych dzięki platformie IoT. Jej rola
-sprowadza się realizacji logiki biznesowej, agregacji danych, przetwarzania
-automatyzacji oraz prezentacji. Na całość składa się kilka komponentów
-realizujących wyodrębnione zadania. Za warstwę prezentacji odpowiedzialne są
-dwa rodzaje aplikacji klienckich: aplikacja wiersza poleceń oraz aplikacja
-webowa. Za warstwe logiki biznesowej odpowiada oprogramowanie serwerowe (zwane
-dalej _backendem_) które jest ściśle zintegrowane z serwisem bazodanowym.
-
-Niezbędne dla zrozumienia zakresu odpowiedzialności platformy IoT, jest
-uświadomienie sobie zakresu interakcji platformy z innymi komponentami.
->>>>>>> eee7357 (refactor(docs): extract platform from backend overview)
 
 #let platform-context-source = ```mermaid
 C4Context
