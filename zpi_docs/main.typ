@@ -489,7 +489,53 @@ wygenerowanych wiadomości.
 === Przebieg komunikacji
 #todo[Ten diagram sekwencji, który Karol robił na początku]
 
-== Oprogramowanie serwerowe
+== Platforma IoT
+
+We wdrożonym systemie użytkownik końcowy ma możliwość interakcji z urządzeniami
+oraz dostęp do odczytów ich danych środowiskowych dzięki platformie IoT. Jej
+rola sprowadza się do realizacji logiki biznesowej, agregacji danych,
+przetwarzania automatyzacji oraz prezentacji. Na całość składa się kilka
+elementów realizujących wyodrębnione zadania. Za warstwę prezentacji
+odpowiedzialne są dwa rodzaje aplikacji klienckich: aplikacja wiersza poleceń
+oraz aplikacja webowa. Za warstwę logiki biznesowej odpowiada oprogramowanie
+serwerowe, które jest ściśle zintegrowane z serwisem bazodanowym.
+
+
+#let platform-context-source = ```mermaid
+C4Context
+ 
+    Person(user, "Użytkownik", "Operator / administrator korzystający z danych i zarządzający urządzeniami")
+ 
+    System(iot, "Platforma IoT", "Agreguje, przetwarza i udostępnia dane z urządzeń. Dostępna przez klienta CLI oraz interfejs webowy")
+ 
+    Boundary(b1, "Warstwa LoRaWAN") {
+        System_Ext(chirpstack, "Serwer ChirpStack")
+        System_Ext(gateways, "Bramki LoRaWAN", "Odbierają ramki radiowe od urządzeń i przekazują je do serwera sieciowego")
+        System_Ext(devices, "Urządzenia brzegowe", "Wysyłają pomiary i odbierają polecenia")
+    }
+ 
+    Rel(user, iot, "Przegląda dane, konfiguruje i wysyła polecenia", "CLI / interfejs webowy (HTTPS)")
+    BiRel(iot, chirpstack, "Nasłuchuje danych (uplink), kolejkuje downlinki", "MQTT / gRPC API")
+    BiRel(chirpstack, gateways, "Uplinki i downlinki LoRaWAN", "Chirpstack MQTT gateway")
+    BiRel(gateways, devices, "Transmisja radiowa", "LoRa RF")
+ 
+    UpdateLayoutConfig($c4ShapeInRow="2", $c4BoundaryInRow="1")
+```
+
+#mermaid-figure(
+  platform-context-source,
+  profile: diagrams,
+  caption: [Warstwa pierwsza w modelu C4 architektury aplikacji -- Kontekst systemu.],
+  width: 75%,
+)
+
+Platforma integruje się z serwerem aplikacji LoRaWAN nasłuchując danych z
+sensorów oraz kolejkując wywołanie funkcji na urządzeniach końcowych.
+Użytkownik poprzez aplikacje klienckie ma możliwość podglądu danych, interakcji
+z urządzeniami oraz utworzenia reguł automatyzacj.
+
+
+=== Backend
 
 Oprogramowanie serwerowe to monolityczna platforma IoT do agregacji danych
 integrująca w sobie interfejs REST API, silnik reguł, oraz potok przetwarzania
