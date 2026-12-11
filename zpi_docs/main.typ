@@ -281,7 +281,13 @@ konteneryzacji wybrano Podmana, w celu uruchamiania testów w trybie _rootless_
 (bez dostępu do uprawnień użytkownika root), co zapewnia większe
 bezpieczeństwo.
 
-//#TODO: Frontend. Dlaczego tak a nie inaczej
+Do wytworzenia aplikacji webowej stanowiącej interfejs graficzny systemu
+wykorzystano bibliotekę React oraz język TypeScript. React jest biblioteką
+umożliwiającą tworzenie przeglądarkowych interfejsów użytkownika za pomocą
+szerokiej gamy komponentów i narządzi, zapewniającą również dużą elastyczność w
+ich doborze w porównaniu do frameworków webowych takich jak Angular. TypeScript
+jest rozszerzeniem języka JavaScript o typowanie statyczne, co pozwala szybciej
+wykrywać błędy w trakcie pisania kodu.
 
 #pagebreak()
 = Specyfikacja wymagań na produkt programowy
