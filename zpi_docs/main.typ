@@ -406,9 +406,6 @@ oraz aplikacja webowa. Za warstwe logiki biznesowej odpowiada oprogramowanie
 serwerowe (zwane dalej _backendem_) które jest ściśle zintegrowane z serwisem
 bazodanowym.
 
-Niezbędne dla zrozumienia zakresu odpowiedzialności platformy IoT, jest
-uświadomienie sobie zakresu interakcji platformy z innymi komponentami
-
 #let platform-context-source = ```mermaid
 C4Context
  
