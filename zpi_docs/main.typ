@@ -1202,9 +1202,6 @@ wszystkich endpointów.
 == Serwer ChirpStack
 #todo("Serwer ChirpStack")
 
-== Bramka LoRaWAN
-#todo("Bramka LoRaWAN")
-
 #pagebreak()
 == Bramka LoRaWAN
 Bramka LoRaWAN pośredniczy w wymianie ramek pomiędzy urządzeniami końcowymi a
