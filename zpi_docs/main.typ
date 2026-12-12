@@ -942,11 +942,9 @@ wszystkich endpointów.
 
 #pagebreak()
 == Urządzenia brzegowe
-Urządzenia brzegowe w systemie loris odpowiedzialne są za nadawanie odczytów z
-sensorów oraz wykonywanie akcji w ramach aktuatorów. Komunikują się z resztą
-systemu za pomocą ramek LoRaWAN, które odbierane są przez bramki. Do głównych
-celów urządzeń brzegowych zaliczamy energooszczędność oraz dalekosiężność
-komunikacji bezprzewodowej.
+Urządzenia brzegowe w systemie loris odpowiedzialne są za raportowanie odczytów
+z sensorów oraz wykonywanie akcji w ramach funkcji aktuatorów. Komunikują się z
+resztą systemu za pomocą ramek LoRaWAN odbieranych przez bramki LoRaWAN.
 
 #let edge-context-source = ```mermaid
 C4Context
