@@ -633,11 +633,11 @@ C4Container
   width: 75%,
 )
 
-Klient CLI odpowiada za komunikację z Backendem uruchomionym na tej samej
-maszynie. Komunikacja z API udostępnianym przez Backend odbywa się za pomocą
-protokołu HTTP i warstwie transportowej UDS. Dostęp do gniazda jest
-kontrolowany przez uprawnienia systemu plików, dlatego przesyłane żądania nie
-wymagają dodatkowej autoryzacji na poziomie aplikacji.
+Klient CLI pośredniczy w komunikacji między użytkownikiem a Backendem.
+Komunikacja z API udostępnianym przez Backend odbywa się za pomocą protokołu
+HTTP i warstwie transportowej UDS. Dostęp do gniazda jest kontrolowany przez
+uprawnienia systemu plików, dlatego przesyłane żądania nie wymagają dodatkowej
+autoryzacji na poziomie aplikacji.
 
 === Backend
 
