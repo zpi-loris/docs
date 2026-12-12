@@ -91,8 +91,8 @@
     implementacjach integrujących bazę danych],
 
   [*IPC*],
-  [Komunikacja między procesami (od ang. Inter-process communication).
-    Modele wymiany informacji pomiędzy pomiędzy procesami w systemie operacyjnym],
+  [Komunikacja między procesami (od ang. Inter-process communication). Modele
+    wymiany informacji pomiędzy procesami w systemie operacyjnym],
 )
 
 = Cel i zakres przedsięwzięcia
@@ -191,6 +191,23 @@ składają się:
     [wiadomość uplink],
     [Wiadomość przesyłana od urządzenia końcowego
       do serwera aplikacji],
+
+    [*Automatyzacja*],
+    [],
+    [Autonomiczna i konfigurowalna logika biznesowa wyzwalana zdarzeniem w
+      systemie. Pozwala na automatyzowanie procesów w sposób deterministyczny i w
+      pełni audytowalny],
+
+    [*Hipertabela*],
+    [],
+    [Abstrakcja TimescaleDB zoptymalizowana pod dane szeregów czasowych,
+      nałożona na standardowe tabele w relacyjnej bazie danych],
+
+    [*Oprogramowanie serwerowe*],
+    [Backend],
+    [Oprogramowanie serwerowe, znajdujące się po niewidocznej dla użytkownika
+      stronie stosu technologicznego, odpowiedzialne za wykonywanie logiki
+      biznesowej aplikacji.],
   )
 ]
 
@@ -247,10 +264,10 @@ Aby efektywnie przetwarzać dane szeregów czasowych, wykorzystano rozszerzenie
 relacyjnej bazy danych PostgreSQL -- TimescaleDB. Zapewnia ono automatyczne
 partycjonowanie danych w oparciu o czas oraz automatyczną konwersję starszych
 danych do formatu kolumnowego utrzymując balans pomiędzy szybkością zapisu oraz
-analityką dużych zbiorów danych. Dodatkowym atutem jest zachowanie wszystkich
-zalet relacyjnych baz danych oraz nałożenie abstrakcji na zaimplementowane
-usprawnienia, dzięki czemu -- z punktu widzenia programisty -- nie ma widocznej
-różnicy pomiędzy rozszerzeniem a standardową bazą PostgreSQL.
+analityką dużych zbiorów danych @timescaledb_paper. Dodatkowym atutem jest
+zachowanie wszystkich zalet relacyjnych baz danych oraz nałożenie abstrakcji na
+zaimplementowane usprawnienia, dzięki czemu -- z punktu widzenia programisty --
+nie ma widocznej różnicy pomiędzy rozszerzeniem a standardową bazą PostgreSQL.
 
 Implementacja serwera webowego dostarczana przez framework zapewnia również
 wbudowany tryb nasłuchiwania na socketach Unixowych. Dopuszczalne jest
@@ -489,28 +506,218 @@ wygenerowanych wiadomości.
 === Przebieg komunikacji
 #todo[Ten diagram sekwencji, który Karol robił na początku]
 
-== Oprogramowanie serwerowe
+== Platforma IoT
+
+We wdrożonym systemie użytkownik końcowy ma możliwość interakcji z urządzeniami
+oraz dostęp do odczytów ich danych środowiskowych dzięki platformie IoT. Jej
+rola sprowadza się do realizacji logiki biznesowej, agregacji danych,
+przetwarzania automatyzacji oraz prezentacji. Na całość składa się kilka
+elementów realizujących wyodrębnione zadania. Za warstwę prezentacji
+odpowiedzialne są dwa rodzaje aplikacji klienckich: aplikacja wiersza poleceń
+oraz aplikacja webowa. Za warstwę logiki biznesowej odpowiada oprogramowanie
+serwerowe, które jest ściśle zintegrowane z serwisem bazodanowym.
+
+
+#let platform-context-source = ```mermaid
+C4Context
+ 
+    Person(user, "Użytkownik", "Operator / administrator korzystający z danych i zarządzający urządzeniami")
+ 
+    System(iot, "Platforma IoT", "Agreguje, przetwarza i udostępnia dane z urządzeń. Dostępna przez klienta CLI oraz interfejs webowy")
+ 
+    Boundary(b1, "Warstwa LoRaWAN") {
+        System_Ext(chirpstack, "Serwer ChirpStack")
+        System_Ext(gateways, "Bramki LoRaWAN", "Odbierają ramki radiowe od urządzeń i przekazują je do serwera sieciowego")
+        System_Ext(devices, "Urządzenia brzegowe", "Wysyłają pomiary i odbierają polecenia")
+    }
+ 
+    Rel(user, iot, "Przegląda dane, konfiguruje i wysyła polecenia", "CLI / interfejs webowy (HTTPS)")
+    BiRel(iot, chirpstack, "Nasłuchuje danych (uplink), kolejkuje downlinki", "MQTT / gRPC API")
+    BiRel(chirpstack, gateways, "Uplinki i downlinki LoRaWAN", "Chirpstack MQTT gateway")
+    BiRel(gateways, devices, "Transmisja radiowa", "LoRa RF")
+ 
+    UpdateLayoutConfig($c4ShapeInRow="2", $c4BoundaryInRow="1")
+```
+
+#mermaid-figure(
+  platform-context-source,
+  profile: diagrams,
+  caption: [Warstwa pierwsza w modelu C4 architektury aplikacji -- Kontekst systemu.],
+  width: 75%,
+)
+
+Platforma integruje się z serwerem aplikacji LoRaWAN nasłuchując danych z
+sensorów oraz kolejkując wywołanie funkcji na urządzeniach końcowych.
+Użytkownik poprzez aplikacje klienckie ma możliwość podglądu danych, interakcji
+z urządzeniami oraz utworzenia reguł automatyzacj.
+
+
+=== Backend
 
 Oprogramowanie serwerowe to monolityczna platforma IoT do agregacji danych
 integrująca w sobie interfejs REST API, silnik reguł, oraz potok przetwarzania
 zdarzeń zasilających automatyzacje.
 
-=== Projekt bazy danych
+#let platform-container-source = ```mermaid
+C4Container
+    Person(user, "Użytkownik", "Operator / administrator korzystający z danych i zarządzający urządzeniami")
 
-Przy projektowaniu bazy danych wykorzystano hybrydowe podejście składające się
-z:
+    System_Boundary(b1, "Platforma IoT") {
+        Container_Ext(cli, "Klient CLI", "Python", "Zapewnia funkcjonalności zarządzania systemem za pomocą wiersza poleceń.")
+        Container_Ext(gui, "Klient webowy", "Typescript, React", "Zapewnia funkcjonalności zarządzania systemem oraz odczytu danych z sensorów przeglądarki webowej.")
+        Container(backend, "Backend", "C#, ASP.NET Core", "Wykonuje logikę biznesową platformy oraz udostępnia interfejs API")
+        ContainerDb(db, "Baza danych", "PostgreSQL, TimescaleDB", "Zapisuje dane z urządzeń i użytkowników oraz reguły automatyzacji")
+    }
 
-+ przygotowania uproszczonego diagramu relacyjnej bazy danych zawierającego
-  najważniejsze encje domenowe
-+ wygenerowania skryptu SQL i utworzenia roboczej bazy danych
-+ przeniesienia schematu bezpośrednio do kodu za pomocą narzędzi inżynierii wstecznej
-  frameworku EF core
-+ skonkretyzowania encji i dołączenia tabel dostarczanych przez framework (np.
-  tabel dotyczących użytkowników z biblioteki ASP.NET Core Identity)
-+ wygenerowania migracji i przeniesienia ciężaru projektowego bezpośrednio na
+    System_Boundary(b2, "Warstwa LoRaWAN") {
+        System_Ext(chirpstack, "ChirpStack", "Serwer ChirpStack")
+    }
+ 
+    Rel(user, cli, "Przegląda i konfiguruje system, wysyła polecenia")
+    UpdateRelStyle(user, cli, $offsetY="100", $offsetX="90")
+
+    Rel(user, gui, "Przegląda odczyty z sensorów, konfiguruje system i wysyła polecenia")
+    UpdateRelStyle(user, gui, $offsetX="100", $offsetY="20")
+
+    Rel(gui, backend, "Wykorzystuje API", "TCP/IP" )
+    Rel(cli, backend, "Wykorzystuje API", "Unix socket IPC")
+
+    Rel(backend, chirpstack, "Nasłuchuje danych (uplink), kolejkuje polecenia (downlink)", "MQTT / gRPC API")
+    UpdateRelStyle(backend, chirpstack, $offsetX="100", $offsetY="-20")
+
+    Rel(backend, db, "Zapisuje dane, wysyła zapytania", "TCP/IP")
+
+ 
+    UpdateLayoutConfig($c4ShapeInRow="2", $c4BoundaryInRow="1")
+```
+
+#mermaid-figure(
+  platform-container-source,
+  profile: diagrams,
+  caption: [Warstwa druga w modelu C4 architektury aplikacji -- Diagram kontenerów platformy IoT],
+  width: 75%,
+)
+
+W dalszej części tej sekcji opisano architekturę backendu oraz
+projekt bazy danych. Te dwa komponenty składają sie na całość pojedynczego
+artefaktu będącego oprogramowaniem serwerowym platformy IoT.
+
+=== Model bazy danych
+
+Rozpatrywany wycinek rzeczywistości obejmuje *urządzenia*, *sensory*,
+*funkcje*, *użytkowników* oraz *automatyzacje*. Wycinek opiera się na definicji
+protokołu _loris_. Wyszczególnione klasy obiektów to w dużej części
+przeniesienie protokołu _loris_ do warstwy bazy danych, dlatego przy analizie
+uwagę skupiono na klasach niewystępujących w protokole.
+
+- *Automatyzacje* -- Reguły logiki biznesowej. Automatyzacja może ale nie musi
+  odwoływać się do urządzeń oraz ich sensorów i funkcji. Składa się z nazwy,
+  identyfikatora (unikalnego w zbiorze reguł), oraz 3 list bloków logiki
+  biznesowej: *wyzwalaczy*, *warunków* oraz *akcji*.
+- *Użytkownicy* -- Osoby wykorzystujące system poprzez interfejs webowy.
+  Użytkownicy mają różne zakresy uprawnień korzystania z platformy. Każdy
+  użytownik ma przydzieloną rolę oraz unikalną nazwę użytkownika. Użytkownicy
+  mogą logować się na platformie.
+
+==== Model konceptualny
+
+Model konceptualny został uzupełniony o wpisy dziennika automatyzacji aby
+zapewnić audytowalność systemu. Dziennik automatyzacji ma za zadanie śledzenie
+akcji podejmowanych bez udziału użytkownika, aby umożliwić analizę
+przyczyn decyzji podejmowanych przez system.
+
+#let conceptual-source = "
+erDiagram
+    Uzytkownik[\"Użytkownik\"]
+    Urzadzenie[\"Urządzenie\"]
+    Funkcja[\"Funkcja\"]
+    Czujnik[\"Czujnik\"]
+    Odczyt[\"Odczyt\"]
+    Automatyzacja[\"Automatyzacja\"]
+    WpisDziennika[\"Wpis dziennika automatyzacji\"]
+
+    Urzadzenie ||--o{ Funkcja : \"udostępnia\"
+    Urzadzenie ||--o{ Czujnik : \"posiada\"
+    Czujnik ||--o{ Odczyt : \"rejestruje\"
+    Automatyzacja }o--o{ Funkcja : \"wywołuje\"
+    Automatyzacja }o--o{ Czujnik : \"monitoruje\"
+    Automatyzacja ||--o{ WpisDziennika : \"jest rejestrowana w\"
+"
+
+#mermaid-figure(
+  conceptual-source,
+  profile: diagrams,
+  caption: [Model konceptualny bazy danych],
+  width: 75%,
+)
+
+#figure(
+  table(
+    columns: (1fr, 3fr),
+    align: (left, left),
+    table.header([*Encja*], [*Atrybuty*]),
+    [Użytkownik], [nazwa użytkownika, hasło, rola w aplikacji],
+    [Urządzenie], [identyfikator sprzętowy (DevEUI), nazwa, nazwa przyjazna, czas ostatniej aktywności, status],
+    [Funkcja], [numer funkcji w urządzeniu, nazwa, opis, typ argumentu],
+    [Czujnik], [numer czujnika w urządzeniu, nazwa, opis, jednostka (opcjonalna), typ wartości, semantyka],
+    [Odczyt], [czas pomiaru, wartość (liczbowa, tekstowa lub logiczna)],
+    [Automatyzacja], [nazwa, wyzwalacze, warunki, akcje],
+    [Wpis dziennika automatyzacji],
+    [czas, wyzwalacz, wykonana akcja, spełnione warunki, powodzenie, opis błędu (opcjonalny)],
+  ),
+  caption: [Atrybuty encji modelu konceptualnego],
+)
+
+==== Model fizyczyny i implementacja
+
+Model fizyczny powstał przez przekształcenie modelu konceptualnego zgodnie z
+regułami odwzorowania na model relacyjny. Każda encja została zamieniona na
+tabelę o nazwie w języku angielskim, zgodnej z konwencją `snake_case` przyjętą
+w PostgreSQL. Encje otrzymały sztuczne klucze główne typu `uuid`
+
+Związki jeden-do-wielu odwzorowano kluczami obcymi po stronie "wiele". Związki
+wiele-do-wielu łączące automatyzację z funkcjami i czujnikami zamieniono na
+tabele asocjacyjne `automation_function` i `automation_sensor`, których klucze
+główne składają się z kluczy obcych obu powiązanych tabel. Związek
+automatyzacji z wpisami dziennika celowo nie został zabezpieczony kluczem
+obcym. Tabela `automation_logs` pełni rolę dziennika zdarzeń, a historia
+wykonań ma być zachowana także po usunięciu lub modyfikacji automatyzacji.
+
+`sensor_readings` oraz `automation_logs` zostały potraktowane jako *hipertabele*.
+Specyfikacja TimescaleDB narzuca w tym przypadku wykorzystanie klucza złożonego
+z czasem, aby umożliwić poprawne partycjonowanie. W przypadku odczytów
+zastosowano złożenie czasu oraz klucza obcego sensoru, natomiast dziennik logów
+ma złożenie Id oraz czasu. Z powodu zastosowanych optymalizacji i
+automatycznej kompresji, fizyczna implementacja modelu nie rozdziela odczytów
+na różne tabele w zależności od typu danych. Pojęciowy atrybut "wartość"
+rozbito na cztery opcjonalne kolumny o różnych typach (`int_value`,
+`float_value`, `string_value`, `bool_value`), z których wypełniana jest jedna,
+zgodna z typem wartości czujnika.
+
+
+Na tym etapie prac nie była znana dokładna struktura bloków automatyzacji. W
+szczególności zdefiniowano, że system ma umożliwiać stopniowe rozszerzanie
+możliwości budowania reguł dodając nowe rodzaje bloków w miarę rozwoju
+oprogramowania. Aby zapewnić taką elastyczność zaproponowane zostało
+rozwiązanie polegające na serializacji każdej z list bloków (`triggers`,
+`conditions`, `actions`) do formatu JSON, a następnie zapisywanie struktur w
+kolumnie o specjalnym typie `jsonb` udostępnianym przez RDBMS.
+
+Przy implementacji wykorzystano hybrydowe rozwiązanie łączące przygotowanie
+roboczej bazy danych oraz tzw. podejścia "code-first" które umożliwia
+generowanie migracji kontrolujących strukturę bazę danych.
+Wyszczególniono następujące etapy implementacji:
+
+1. przygotowania diagramu fizycznego i wygenerowania skryptu SQL do utworzenia
+  roboczej bazy danych
+2. przeniesienia schematu bezpośrednio do kodu za pomocą narzędzi inżynierii
+  wstecznej frameworku EF core
+3. skonkretyzowania encji i dołączenia tabel dostarczanych przez framework
+  (np. tabel dotyczących użytkowników z biblioteki ASP.NET Core Identity)
+4. wygenerowania migracji i przeniesienia ciężaru projektowego bezpośrednio na
   modele domenowe w kodzie
 
-Model ten pozwolił na szybkie wdrożenie projektu bazy do procesu
+Rozwiązanie pozwoliło na szybkie wdrożenie projektu bazy do procesu
 deweloperskiego oraz na elastyczne podejście przy projektowaniu systemu który
 ewoluował w trakcie trwania projektu.
 
@@ -601,9 +808,67 @@ erDiagram
 #mermaid-figure(
   schema-source,
   profile: diagrams,
-  caption: [Uproszczony diagram bazy danych z pominiętymi encjami ASP.NET core
-    Identity],
+  caption: [Model fizyczny bazy danych z pominięciem tabel Identity Framework Core],
+  width: 75%,
 )
+
+=== Architektura aplikacji
+
+#todo[Wstęp do opisu architektury aplikacji ]
+
+#let platform-component-source = ```mermaid
+C4Component
+
+        Container_Boundary(b3, "Backend") {
+            Component(engine, "Silnik automatyzacji", "", "Potok
+            przetwarzania zdarzeń i wyzwalania automatyzacji")
+            Component(ingest, "Komponent Pobierania", "MQTT data ingestion", "Komponent pobierania danych (uplink) od brokera MQTT serwera aplikacji Chirpstack")
+            Component(cache, "Cache", "", "Cache systemu przechowujący stan urządzeń i najnowsze odczyty")
+            Component(api, "API", "MVC REST API", "Interfejs API do zarządzania oraz analityki ")
+            Component(downlink, "Komponent Downlinków", "gRPC service", "Serwis umożliwiający kolejkowanie downlinków oraz politykę ponawiania")
+        }
+        ContainerDb(db, "Baza danych", "PostgreSQL, TimescaleDB", "Zapisuje dane z urządzeń i użytkowników oraz reguły automatyzacji")
+
+    System_Boundary(b1, "Warstwa LoRaWAN") {
+        System_Ext(chirpstack, "ChirpStack", "Serwer ChirpStack")
+    }
+
+    Rel(api, db, "Odczytuje i zapisuje dane", "SQL/ORM")
+    UpdateRelStyle(api, db, $offsetX="100", $offsetY="30")
+
+    Rel(ingest, db, "Zapisuje odczyty", "SQL/ORM")
+    UpdateRelStyle(ingest, db, $offsetX="290", $offsetY="80")
+
+    Rel(ingest, engine, "Przekazuje zdarzenia")
+
+    Rel(engine, downlink, "Zleca wysłanie poleceń")
+    UpdateRelStyle(engine, downlink, $offsetX="60")
+
+
+    Rel(api, downlink, "Zleca wysłanie poleceń")
+
+    Rel(downlink, chirpstack, "Kolejkuje downlinki", "gRPC")
+    UpdateRelStyle(downlink, chirpstack, $offsetX="35", $offsetY="-30")
+
+    Rel(ingest, chirpstack, "Subskrybuje uplinki", "MQTT")
+    UpdateRelStyle(ingest, chirpstack, $offsetX="-50", $offsetY="10")
+
+    Rel(api, cache, "Aktualizuje stan")
+    Rel(ingest, cache, "Odczytuje stan")
+
+ 
+    UpdateLayoutConfig($c4ShapeInRow="4", $c4BoundaryInRow="1")
+```
+
+#mermaid-figure(
+  platform-component-source,
+  profile: diagrams,
+  caption: [Warstwa trzecia w modelu C4 architektury aplikacji -- Komponenty backendu.],
+  // site-config: (layout: "dagre"),
+  width: 75%,
+)
+
+#todo[Opisać głowne komponenty aplikacji]
 
 === Specyfikacja REST API
 
