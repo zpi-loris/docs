@@ -1068,7 +1068,7 @@ C4Component
     Rel(app, cap, "Definiuje możliwości urządzenia", "capabilities API")
     Rel(loris, cap, "Odczytuje możliwości, wywołuje callbacki")
     Rel(loris, codec, "Koduje i dekoduje wiadomości", "codec API")
-    BiRel(loris, lorawan, "Nadaje uplinki, odbiera downlinki", "lorawan API")
+    Rel(loris, lorawan, "Nadaje uplinki, odbiera downlinki", "lorawan API")
     Rel(loris, nvs, "Zapisuje i odczytuje stan", "nvs API")
     Rel(nvs, zms, "Zapisuje dane", "ZMS API")
 
