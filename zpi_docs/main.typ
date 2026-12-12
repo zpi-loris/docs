@@ -1108,9 +1108,9 @@ przechowywany w pamięci aplikacji obiekt _StateCache_.
 
 *API* -- Komponent udostępniający interfejs REST API umożliwiający połączenie
 aplikacji z innymi aplikacjami klienckimi. Architekturę komponentu oparto na
-wzorcu MVC. Wykorzystanie frameworku EF Core narzuca już zaimplementowanie
+wzorcu MVC. Wykorzystanie frameworku EF Core narzuca zaimplementowanie
 modeli do odpowiadających im tabel bazy danych. Ze wzorca zaczerpnięto również
-kontrolery aplikacji. Każdy kontroler definiuje ścieżke zapytania, wg wzoru
+kontrolery aplikacji. Każdy kontroler definiuje ścieżke zapytania, według wzoru
 `api/[controller]/<suffix>`, gdzie `[controller]` to nazwa kontrolera,
 natomiast `<suffix>` to przyrostek definiowany przez każdą z akcji (metod
 kontrolera). Implementacja to klasyczna architektura warstwowa z podziałem na:
@@ -1186,7 +1186,7 @@ kompilację reguł automatyzacji, a także aplikowanie skompilowanych reguł w
 indeksie. Indeks to struktura w pamięci którą w całości zarządza silnik. Jest
 to typ słownikowy mapujący wyzwalacz na skompilowaną automatyzację. Silnik
 nasłuchuje na kanale zdarzeń wszystkie dostarczane wiadomości, a następnie
-odpytuje indeks o automatyzacje które mają być przez dane zdarzenie wyzwolone.
+odpytuje indeks o automatyzacje, które mają być przez dane zdarzenie wyzwolone.
 Dla każdej wyzwolonej automatyzacji silnik sprawdza warunki wykonania: filtry
 wyzwalacza oraz dodatkowe warunki. Dopiero po spełnieniu wszysktich warunków,
 silnik uruchamia skompilowaną delegatę akcji w celu wykonania automatyzacji.
@@ -1219,7 +1219,7 @@ a następnie podjęciu decyzji o zignorowaniu lub ponowieniu. Na
       CS -->> backend: id zakolejkowanej wiadomości
       backend ->> DB: Zapis zserializowanego downlinku, id oraz maksymalnego countera z konfiguracji
 
-      Note over CS: Serwer przesłał downlink w oknie nadawczym.<br/>Urządzenie nadało kolejny uplink z możliwością<br/>bitu potwierdzenia
+      Note over CS: Serwer przesłał downlink w oknie nadawczym.<br/>Urządzenie nadało kolejny uplink z opcjonalnym<br/>bitem potwierdzenia
 
       alt confirmed: true
           CS ->> backend: Wiadomość ack (id)
