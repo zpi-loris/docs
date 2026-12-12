@@ -386,6 +386,55 @@ wewnątrz przeglądarki wykorzystano edytor CodeMirror.
       do sieci automatycznie przekazywało swoją konfigurację (dostępne sensory i
       aktuatory), aby uniknąć ręcznego wpisywania jego parametrów po stronie
       serwera.
+  + zarządzanie urządzeniami końcowymi i automatyzacjami
+    + Jako administrator systemu chcę mieć możliwość zaakceptowania lub
+      zignorowania urządzenia końcowego oczekującego na potwierdzenie.
+    + Jako administrator systemu chcę mieć możliwość przypisania własnej
+      przyjaznej nazwy urządzenia końcowego, aby móc łatwiej identyfikować je
+      spośród innych urządzeń.
+    + Jako administrator systemu chcę mieć możliwość przywrócenia urządzenia
+      końcowego z listy ignorowanych z powrotem do oczekujących.
+    + Jako administrator systemu chcę mieć możliwość rozłączenia aktywnego
+      (zaakceptowanego) urządzenia końcowego.
+    + Jako administrator systemu chcę mieć możliwość uruchomienia aktuatora dla
+      aktywnego urządzenia podając wartość parametru (jeśli jest dla niego
+      zdefiniowany).
+    + Jako administrator systemu chcę mieć możliwość określenia przy uruchamianiu
+      aktuatora liczby sekund, po upływie których urządzenie końcowe powinno się
+      wybudzić.
+    + Jako administrator systemu chcę mieć możliwość edycji aktualnie
+      działających automatyzacji wewnątrz interfejsu webowego.
+    + Jako administrator systemu chcę mieć możliwość zwalidowania wewnątrz
+      interfejsu webowego poprawności napisanych przeze mnie automatyzacji.
+    + Jako administrator systemu chcę mieć możliwość zaaplikowania wewnątrz
+      interfejsu webowego napisanych przeze mnie automatyzacji, aby zaczęły
+      obowiązywać w systemie.
+  + podgląd danych
+    + Jako użytkownik z dostępem do podglądu chcę mieć możliwość wyświetlenia
+      urządzeń aktywnych, oczekujących oraz ignorowanych wraz z informacjami o
+      ich sensorach i aktuatorach zdefiniowanymi przez programistę urządzeń
+      końcowych.
+    + Jako użytkownik z dostępem do podglądu chcę mieć możliwość wyświetlania
+      na interfejsie graficznym wykresów odczytów sensorów aktywnych urządzeń
+      końcowych w czasie.
+    + Jako użytkownik z dostępem do podglądu chcę mieć możliwość wybrania
+      przedziału czasowego, z którego wyświetlane będą odczyty sensorów.
+    + Jako użytkownik z dostępem do podglądu chcę mieć dostęp do dashboardu, na
+      którym wyświetlane są w jednym miejscu wybrane przeze mnie wykresy odczytów
+      sensorów.
+    + Jako użytkownik z dostępem do podglądu chcę mieć możliwość wyświetlenia
+      listy aktualnie działających automatyzacji wraz z ich wyzwalaczami,
+      opcjonalnymi warunkami oraz akcjami.
+    + Jako użytkownik z dostępem do podglądu chcę mieć możliwość wyświetlenia
+      listy ostatnio wykonanych akcji w ramach automatyzacji.
+  + zarządzanie użytkownikami
+    + Jako administrator systemu chcę mieć możliwość utworzenia nowego konta
+      użytkownika z rolą administratora lub z rolą upoważniającą jedynie do
+      odczytu danych.
+    + Jako administrator systemu chcę mieć możliwość edycji nazw użytkowników oraz
+      przypisanym im ról dla kont użytkowników.
+    + Jako administrator systemu chcę mieć możliwość usunięcia kont innych
+      użytkowników.
 ]
 
 == Wymagania niefunkcjonalne
