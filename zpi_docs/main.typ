@@ -1408,47 +1408,53 @@ C4Context
 
 
 === Architektura Serwera ChirpStack
-#let chirpstack-container-source = ```mermaid
-C4Container
-    System_Ext(client, "Platforma IoT", "Aplikacja lub skrypt zarządzający siecią")
 
-    System_Ext(mqttfwd, "Bramka LoRaWAN", "Odbierają ramki radiowe od urządzeń i przekazują je do serwera sieciowego")
-
-    System_Boundary(serwer, "Serwer ChirpStack") {
-        Container(cs, "ChirpStack", "Serwer sieciowy LoRaWAN", "Zarządza urządzeniami, aplikacjami i ramkami")
-        ContainerQueue(broker, "Broker MQTT", "MQTT", "Wymiana wiadomości między komponentami")
-    }
-
-    Boundary(integ, "Integracje") {
-        Container_Ext(http, "HTTP", "Webhook", "Przekazuje zdarzenia przez HTTP")
-        Container_Ext(mqttint, "MQTT", "MQTT", "Publikuje zdarzenia do zewnętrznego brokera")
-        Container_Ext(etc, "Inne", "", "Pozostałe integracje")
-    }
-
-    Rel(client, cs, "Zarządza siecią", "gRPC")
-    BiRel(mqttfwd, broker, "Ramki radiowe", "MQTT")
-    BiRel(cs, broker, "Uplinki i downlinki", "MQTT")
-    Rel(cs, etc, "Zdarzenia urządzeń")
-    Rel(cs, mqttint, "Zdarzenia urządzeń", "MQTT")
-    Rel(cs, http, "Zdarzenia urządzeń", "HTTP")
-
-    UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
-```
-
-#mermaid-figure(
-  chirpstack-container-source,
-  profile: diagrams,
-  caption: [Kontekst systemu -- Serwer ChirpStack],
-)
-
-Ramki LoRaWAN odebrane przez bramki trafiają do brokera MQTT, a z niego do
-serwera ChirpStack. Ponieważ ta sama ramka może zostać odebrana przez kilka
-bramek jednocześnie, serwer dokonuje jej deduplikacji. Następnie weryfikuje
+W typowym wdrożeniu serwera opisywanym na stronie dokumentacji@chirpstack_docs
+wymioniono kilka współpracujących elementów. Niezależnie od instalacji
+najważniejszymi są: broker MQTT oraz sam serwer. Na
+@chirpstack_container[diagramie] przedstawiono zależności. Ramki LoRaWAN
+odebrane przez bramki trafiają do brokera MQTT, a z niego do serwera
+ChirpStack. Ponieważ ta sama ramka może zostać odebrana przez kilka bramek
+jednocześnie, serwer dokonuje jej deduplikacji. Następnie weryfikuje
 integralność ramki oraz poprawność licznika ramek. Poprawnie zweryfikowany
 uplink jest odszyfrowywany, a jego zawartość przekazywana do integracji, w tym
-do platformy IoT, w postaci zdarzeń. Downlinki są umieszczane w kolejce i
-wysyłane do urządzenia przez najlepszą dostępną bramkę, zgodnie z klasą
-urządzenia.
+do platformy IoT, poprzez brokera MQTT pod postacią zdarzeń. Serwer poprzez
+MQTT udostępnia również inne zdarzenia, takie jak: status urządzenia,
+dołączenie do sieci czy potwierdzenie downlinku.
+
+Klienci mają możliwość kolejkowania downlinków poprzez MQTT lub serwis API gRPC
+(zalecane przez ChirpStack).  Downlinki są umieszczane w kolejce i wysyłane do
+urządzenia przez najlepszą dostępną bramkę, zgodnie z klasą urządzenia.
+
+#mermaid-figure(
+  profile: diagrams,
+  caption: [Kontekst systemu -- Serwer ChirpStack],
+  ```
+  C4Container
+      System_Ext(client, "Platforma IoT", "Agreguje, przetwarza i udostępnia dane
+      z urządzeń. Dostępna przez klienta CLI oraz interfejs webowy")
+
+      System_Ext(gateway, "Bramka LoRaWAN", "Odbierają ramki radiowe od urządzeń i przekazują je do serwera sieciowego")
+
+      System_Boundary(serwer, "Serwer ChirpStack") {
+          Container(cs, "ChirpStack", "", "Zarządza
+          urządzeniami, aplikacjami i ramkami")
+          ContainerQueue(broker, "Broker MQTT", "MQTT", "Wymiana wiadomości
+          między komponentami")
+      }
+
+      BiRel(cs, broker, "Uplinki i downlinki", "MQTT")
+      BiRel(gateway, broker, "Ramki radiowe", "MQTT")
+      UpdateRelStyle(gateway, broker, $offsetX="90", $offsetY="-150")
+
+      Rel(client, broker, "Nasłuchuje eventów ChirpStack", "MQTT")
+      Rel(client, cs, "Kolejkuje downlinki", "gRPC")
+
+
+      UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
+  ```,
+)<chirpstack_container>
+
 
 == Bramka LoRaWAN
 #todo("Bramka LoRaWAN")
