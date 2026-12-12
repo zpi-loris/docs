@@ -97,6 +97,11 @@
   [*SPA*],
   [z ang. _Single Page Application_ -- aplikacja webowa ładująca jeden dokument
     HTML oraz zmieniająca treść dynamicznie bez przeładowywania całej strony],
+
+  [*UDS*],
+  [Unix Domain Socket to punkt końcowy komunikacji to punkt końcowy komunikacji
+    służący do wymiany danych między procesami działającymi w tym samym systemie
+    operacyjnym typu Unix lub Unix-podobnym.],
 )
 
 = Cel i zakres przedsięwzięcia
@@ -555,22 +560,22 @@ serwerowe, które jest ściśle zintegrowane z serwisem bazodanowym.
 
 #let platform-context-source = ```mermaid
 C4Context
- 
+
     Person(user, "Użytkownik", "Operator / administrator korzystający z danych i zarządzający urządzeniami")
- 
+
     System(iot, "Platforma IoT", "Agreguje, przetwarza i udostępnia dane z urządzeń. Dostępna przez klienta CLI oraz interfejs webowy")
- 
+
     Boundary(b1, "Warstwa LoRaWAN") {
         System_Ext(chirpstack, "Serwer ChirpStack")
         System_Ext(gateways, "Bramki LoRaWAN", "Odbierają ramki radiowe od urządzeń i przekazują je do serwera sieciowego")
         System_Ext(devices, "Urządzenia brzegowe", "Wysyłają pomiary i odbierają polecenia")
     }
- 
+
     Rel(user, iot, "Przegląda dane, konfiguruje i wysyła polecenia", "CLI / interfejs webowy (HTTPS)")
     BiRel(iot, chirpstack, "Nasłuchuje danych (uplink), kolejkuje downlinki", "MQTT / gRPC API")
     BiRel(chirpstack, gateways, "Uplinki i downlinki LoRaWAN", "Chirpstack MQTT gateway")
     BiRel(gateways, devices, "Transmisja radiowa", "LoRa RF")
- 
+
     UpdateLayoutConfig($c4ShapeInRow="2", $c4BoundaryInRow="1")
 ```
 
@@ -586,6 +591,53 @@ sensorów oraz kolejkując wywołanie funkcji na urządzeniach końcowych.
 Użytkownik poprzez aplikacje klienckie ma możliwość podglądu danych, interakcji
 z urządzeniami oraz utworzenia reguł automatyzacj.
 
+=== Klient CLI
+
+#let platform-container-source = ```mermaid
+C4Container
+    Person(user, "Użytkownik", "Operator / administrator korzystający z danych i zarządzający urządzeniami")
+
+    System_Boundary(b1, "Platforma IoT") {
+        Container(cli, "Klient CLI", "Python", "Zapewnia funkcjonalności zarządzania systemem za pomocą wiersza poleceń.")
+        Container_Ext(gui, "Klient webowy", "Typescript, React", "Zapewnia funkcjonalności zarządzania systemem oraz odczytu danych z sensorów przeglądarki webowej.")
+        Container_Ext(backend, "Backend", "C#, ASP.NET Core", "Wykonuje logikę biznesową platformy oraz udostępnia interfejs API")
+        ContainerDb_Ext(db, "Baza danych", "PostgreSQL, TimescaleDB", "Zapisuje dane z urządzeń i użytkowników oraz reguły automatyzacji")
+    }
+
+    System_Boundary(b2, "Warstwa LoRaWAN") {
+        System_Ext(chirpstack, "ChirpStack", "Serwer ChirpStack")
+    }
+
+    Rel(user, cli, "Przegląda i konfiguruje system, wysyła polecenia")
+    UpdateRelStyle(user, cli, $offsetY="100", $offsetX="90")
+
+    Rel(user, gui, "Przegląda odczyty z sensorów, konfiguruje system i wysyła polecenia")
+    UpdateRelStyle(user, gui, $offsetX="100", $offsetY="20")
+
+    Rel(gui, backend, "Wykorzystuje API", "TCP/IP" )
+    Rel(cli, backend, "Wykorzystuje API", "Unix socket IPC")
+
+    Rel(backend, chirpstack, "Nasłuchuje danych (uplink), kolejkuje polecenia (downlink)", "MQTT / gRPC API")
+    UpdateRelStyle(backend, chirpstack, $offsetX="100", $offsetY="-20")
+
+    Rel(backend, db, "Zapisuje dane, wysyła zapytania", "TCP/IP")
+
+
+    UpdateLayoutConfig($c4ShapeInRow="2", $c4BoundaryInRow="1")
+```
+
+#mermaid-figure(
+  platform-container-source,
+  profile: diagrams,
+  caption: [Diagram kontenerów platformy IoT -- Klient CLI],
+  width: 75%,
+)
+
+Klient CLI odpowiada za komunikację z Backendem uruchomionym na tej samej
+maszynie. Komunikacja z API udostępnianym przez Backend odbywa się za pomocą
+protokołu HTTP i warstwie transportowej UDS. Dostęp do gniazda jest
+kontrolowany przez uprawnienia systemu plików, dlatego przesyłane żądania nie
+wymagają dodatkowej autoryzacji na poziomie aplikacji.
 
 === Backend
 
@@ -607,7 +659,7 @@ C4Container
     System_Boundary(b2, "Warstwa LoRaWAN") {
         System_Ext(chirpstack, "ChirpStack", "Serwer ChirpStack")
     }
- 
+
     Rel(user, cli, "Przegląda i konfiguruje system, wysyła polecenia")
     UpdateRelStyle(user, cli, $offsetY="100", $offsetX="90")
 
@@ -622,7 +674,7 @@ C4Container
 
     Rel(backend, db, "Zapisuje dane, wysyła zapytania", "TCP/IP")
 
- 
+
     UpdateLayoutConfig($c4ShapeInRow="2", $c4BoundaryInRow="1")
 ```
 
@@ -891,7 +943,7 @@ C4Component
     Rel(api, cache, "Aktualizuje stan")
     Rel(ingest, cache, "Odczytuje stan")
 
- 
+
     UpdateLayoutConfig($c4ShapeInRow="4", $c4BoundaryInRow="1")
 ```
 
