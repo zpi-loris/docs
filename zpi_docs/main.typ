@@ -288,7 +288,7 @@ bezpieczeństwo.
 Do wytworzenia aplikacji webowej stanowiącej interfejs graficzny systemu
 wykorzystano bibliotekę React @react_docs oraz język TypeScript. React jest biblioteką
 umożliwiającą tworzenie przeglądarkowych interfejsów użytkownika za pomocą
-szerokiej gamy komponentów i narządzi, zapewniającą również dużą elastyczność w
+szerokiej gamy komponentów i narzędzi, zapewniającą również dużą elastyczność w
 ich doborze w porównaniu do frameworków webowych takich jak Angular. TypeScript
 jest rozszerzeniem języka JavaScript o typowanie statyczne, co pozwala szybciej
 wykrywać błędy w trakcie pisania kodu.
