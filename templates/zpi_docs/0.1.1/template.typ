@@ -49,7 +49,8 @@
 
   show heading: it => {
     if it.level >= 4 {
-      text(12pt, fill: black, weight: "bold", [#it.body #linebreak()])
+      set par(justify: true, first-line-indent: 0pt)
+      text(12pt, fill: black, weight: "bold", [#block([#it.body #linebreak()])])
     } else {
       it
     }
