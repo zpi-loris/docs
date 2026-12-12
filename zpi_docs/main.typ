@@ -99,7 +99,7 @@
     HTML oraz zmieniająca treść dynamicznie bez przeładowywania całej strony],
 
   [*UDS*],
-  [Unix Domain Socket to punkt końcowy komunikacji to punkt końcowy komunikacji
+  [Unix Domain Socket to punkt końcowy komunikacji
     służący do wymiany danych między procesami działającymi w tym samym systemie
     operacyjnym typu Unix lub Unix-podobnym.],
 )
