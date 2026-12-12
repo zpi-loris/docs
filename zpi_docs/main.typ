@@ -1006,7 +1006,6 @@ erDiagram
   schema-source,
   profile: diagrams,
   caption: [Model fizyczny bazy danych z pominięciem tabel Identity Framework Core],
-  width: 75%,
 )
 
 === Architektura aplikacji
@@ -1016,53 +1015,65 @@ erDiagram
 #let platform-component-source = ```mermaid
 C4Component
 
-        Container_Boundary(b3, "Backend") {
-            Component(engine, "Silnik automatyzacji", "", "Potok
-            przetwarzania zdarzeń i wyzwalania automatyzacji")
-            Component(ingest, "Komponent Pobierania", "MQTT data ingestion", "Komponent pobierania danych (uplink) od brokera MQTT serwera aplikacji Chirpstack")
-            Component(cache, "Cache", "", "Cache systemu przechowujący stan urządzeń i najnowsze odczyty")
-            Component(api, "API", "MVC REST API", "Interfejs API do zarządzania oraz analityki ")
-            Component(downlink, "Komponent Downlinków", "gRPC service", "Serwis umożliwiający kolejkowanie downlinków oraz politykę ponawiania")
-        }
-        ContainerDb(db, "Baza danych", "PostgreSQL, TimescaleDB", "Zapisuje dane z urządzeń i użytkowników oraz reguły automatyzacji")
+System_Ext(chirpstack, "ChirpStack", "Serwer ChirpStack")
 
-    System_Boundary(b1, "Warstwa LoRaWAN") {
-        System_Ext(chirpstack, "ChirpStack", "Serwer ChirpStack")
-    }
+Container_Boundary(loris, "Loris [ASP.NET Core]") {
+    Component(integration, "Integration", "MQTT client", "Integracja danych z
+    serwerem ChirpStack, deserializacja payloadu.")
+    Component(ingestion, "Ingestion", "Channels, IHostedService", "Weryfikacja
+    stanu urządzeń, tworzenie zdarzeń sensorów, zapis danych z uplinków.")
+    Component(automation, "Engine", "Compiled delegates, index", "Walidacja,
+    kompilacja, indeksowanie reguł oraz wykonywanie automatyzacji.")
+    Component(api, "API", "ASP.NET Core MVC, JWT", "Zarządzanie urządzeniami i
+    użytkownikami, wywoływanie funkcji, obsługa reguł automatyzacji,
+    udostępniane danych analitycznych")
+    Component(downlink, "Downlink", "gRPC, ACK Channel", "Kolejkowanie
+    downlinków i obsługa ponawiania.")
+}
 
-    Rel(api, db, "Odczytuje i zapisuje dane", "SQL/ORM")
-    UpdateRelStyle(api, db, $offsetX="100", $offsetY="30")
+ContainerDb(db, "Baza danych", "EF Core", "Urządzenia, użytkownicy, telemetria,
+reguły automatyzacji i dziennik, stan downlinków")
 
-    Rel(ingest, db, "Zapisuje odczyty", "SQL/ORM")
-    UpdateRelStyle(ingest, db, $offsetX="290", $offsetY="80")
+Rel(integration, ingestion, "Uplinks")
+UpdateRelStyle(integration, ingestion, $offsetX="-30", $offsetY="15")
 
-    Rel(ingest, engine, "Przekazuje zdarzenia")
+Rel(integration, downlink, "ACKs")
+UpdateRelStyle(integration, downlink, $offsetX="25", $offsetY="-30")
 
-    Rel(engine, downlink, "Zleca wysłanie poleceń")
-    UpdateRelStyle(engine, downlink, $offsetX="60")
+Rel(ingestion, automation, "Przekazuje zdarzenia sensorów do", "EventChannel")
+Rel(automation, ingestion, "Oddelegowuje zapis dziennika automatyzacji do", "DbWriteChannel")
+Rel(api, automation, "Walidauje/Aplikuje reguły poprzez")
 
+Rel(api, downlink, "Uruchamia funkcje urządzeń poprzez")
+UpdateRelStyle(api, downlink, $offsetX="600", $offsetY="-100")
 
-    Rel(api, downlink, "Zleca wysłanie poleceń")
+Rel(automation, downlink, "Uruchamia akcje funkcji urządzeń poprzez")
+UpdateRelStyle(automation, downlink, $offsetX="370", $offsetY="-40")
 
-    Rel(downlink, chirpstack, "Kolejkuje downlinki", "gRPC")
-    UpdateRelStyle(downlink, chirpstack, $offsetX="35", $offsetY="-30")
+Rel(integration, chirpstack, "Subskrybuje eventy (uplink, ack)", "MQTT")
 
-    Rel(ingest, chirpstack, "Subskrybuje uplinki", "MQTT")
-    UpdateRelStyle(ingest, chirpstack, $offsetX="-50", $offsetY="10")
+Rel(downlink, chirpstack, "Kolejkuje polecenia (downlink)", "gRPC")
+UpdateRelStyle(downlink, chirpstack, $offsetY="-68")
 
-    Rel(api, cache, "Aktualizuje stan")
-    Rel(ingest, cache, "Odczytuje stan")
+Rel(api, db, "Odczyt/zapis w", "EF Core")
+UpdateRelStyle(api, db, $offsetX="650")
 
+Rel(ingestion, db, "Zapisuje telemetrię w", "EF Core / DbWriteChannel")
+UpdateRelStyle(ingestion, db, $offsetX="170", $offsetY="10" )
 
-    UpdateLayoutConfig($c4ShapeInRow="4", $c4BoundaryInRow="1")
+Rel(automation, db, "Odczytuje możliwości urządzeń w", "EF Core")
+UpdateRelStyle(automation, db, $offsetX="520", $offsetY="10" )
+
+Rel(downlink, db, "Odczyt/zapis zakolejkowanych downlinków w", "EF Core")
+UpdateRelStyle(downlink, db, $offsetX="80" )
+
+UpdateLayoutConfig($c4ShapeInRow="4", $c4BoundaryInRow="1")
 ```
 
 #mermaid-figure(
   platform-component-source,
   profile: diagrams,
   caption: [Warstwa trzecia w modelu C4 architektury aplikacji -- Komponenty backendu.],
-  // site-config: (layout: "dagre"),
-  width: 75%,
 )
 
 #todo[Opisać głowne komponenty aplikacji]
