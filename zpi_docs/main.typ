@@ -390,8 +390,8 @@ wewnątrz przeglądarki wykorzystano edytor CodeMirror.
     + Jako administrator systemu chcę mieć możliwość zaakceptowania lub
       zignorowania urządzenia końcowego oczekującego na potwierdzenie.
     + Jako administrator systemu chcę mieć możliwość przypisania własnej
-      przyjaznej nazwy urządzenia końcowego, aby móc łatwiej identyfikować je
-      spośród innych urządzeń.
+      przyjaznej nazwy urządzenia końcowego przy jego akceptacji, aby móc łatwiej
+      identyfikować je spośród innych urządzeń.
     + Jako administrator systemu chcę mieć możliwość przywrócenia urządzenia
       końcowego z listy ignorowanych z powrotem do oczekujących.
     + Jako administrator systemu chcę mieć możliwość rozłączenia aktywnego
@@ -427,14 +427,18 @@ wewnątrz przeglądarki wykorzystano edytor CodeMirror.
       opcjonalnymi warunkami oraz akcjami.
     + Jako użytkownik z dostępem do podglądu chcę mieć możliwość wyświetlenia
       listy ostatnio wykonanych akcji w ramach automatyzacji.
+    + Jako administrator systemu chcę mieć możliwość wyświetlenia wszystkich tych
+      danych, do których dostęp ma użytkownik z dostępem do podglądu.
   + zarządzanie użytkownikami
     + Jako administrator systemu chcę mieć możliwość utworzenia nowego konta
-      użytkownika z rolą administratora lub z rolą upoważniającą jedynie do
-      odczytu danych.
+      użytkownika określając nazwę użytkownika, hasło oraz przypisując rolę
+      administratora lub użytkownika z dostępem do podglądu danych.
     + Jako administrator systemu chcę mieć możliwość edycji nazw użytkowników oraz
-      przypisanym im ról dla kont użytkowników.
+      przypisanych im ról dla kont użytkowników.
     + Jako administrator systemu chcę mieć możliwość usunięcia kont innych
       użytkowników.
+    + Jako użytkownik systemu chcę mieć możliwość zmiany nazwy użytkownika i hasła
+      dla swojego konta.
 ]
 
 == Wymagania niefunkcjonalne
