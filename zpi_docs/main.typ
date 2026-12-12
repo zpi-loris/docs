@@ -1200,15 +1200,51 @@ _Ingestion_, poprzez wpis na odpowiedni kanał.
 *Downlink* -- Komponent jest odpowiedzialny za kolejkowanie downlinków w
 serwerze ChirpStack, a takżę obsługę ponawiania. Komunikacja z serwerem
 ChirpStack odbywa się poprzez serwis gRPC. Komponent pozwala na skonfigurowanie
-polityki ponawiania. W aplikacji zaimplementowanie ponawianie opartę o liczbę
-prób. Domyślna liczb prób ponowienia downlinku wynosi 3. Ponowienie opiera
-swoje działanie na nasłuchiwaniu na odpowiednim kanale wiadomości _ack_, a
-następnie podjęciu decyzji o zignorowaniu lub ponowieniu. Na
-@sequence_retry[diagramie] przedstawiono cykl życia wiadomości downlink
+polityki ponawiania określając liczbę prób (domyślnie wynosi ona 3). Ponowienie
+opiera swoje działanie na nasłuchiwaniu na odpowiednim kanale wiadomości _ack_,
+a następnie podjęciu decyzji o zignorowaniu lub ponowieniu. Na
+@sequence_retry[diagramie] przedstawiono cykl życia wiadomości downlink.
 
-#figure[
-  #todo[Diagram downlink]
-]<sequence_retry>
+#mermaid-figure(
+  profile: diagrams,
+  caption: [Diagram sekwencji obsługi oraz ponawiania downlinków],
+  // height: 100%,
+  ```
+  sequenceDiagram
+      participant CS as Serwer ChirpStack
+      participant backend as Backend
+      participant DB as Baza danych
+
+      backend ->> CS: Zakolejkowanie downlink (gRPC)
+      CS -->> backend: id zakolejkowanej wiadomości
+      backend ->> DB: Zapis zserializowanego downlinku, id oraz maksymalnego countera z konfiguracji
+
+      Note over CS: Serwer przesłał downlink w oknie nadawczym.<br/>Urządzenie nadało kolejny uplink z możliwością<br/>bitu potwierdzenia
+
+      alt confirmed: true
+          CS ->> backend: Wiadomość ack (id)
+          backend ->> DB: Usunięcie zakolejkowanej wiadomości po id
+
+      else confirmed: false
+          CS ->> backend: Wiadomość ack (id)
+          backend ->> DB: Odczyt zakolejkowanej wiadomości po id
+
+          alt wiadomość nie istnieje
+              Note over backend: Liczba prób wyczerpana, brak dalszych działań
+          else wiadomość istnieje
+              backend ->> DB: Zmniejszenie countera o 1
+              alt counter == 0
+                  backend ->> DB: Usunięcie zakolejkowanej wiadomości
+              end
+              backend ->> CS: Zakolejkowanie downlink (ponowna próba)
+              CS -->> backend: Nowe id zakolejkowanej wiadomości
+              opt counter > 0
+                  backend ->> DB: Podmiana id na nowe
+              end
+          end
+      end
+  ```,
+)<sequence_retry>
 
 === Specyfikacja REST API
 
