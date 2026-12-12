@@ -1412,7 +1412,7 @@ C4Context
 === Architektura Serwera ChirpStack
 
 W typowym wdrożeniu serwera opisywanym w dokumentacji ChirpStacka @chirpstack_docs
-wymioniono kilka współpracujących elementów. Niezależnie od instalacji
+wymieniono kilka współpracujących elementów. Niezależnie od instalacji
 najważniejszymi są: broker MQTT oraz sam serwer. Na
 @chirpstack_container[diagramie] przedstawiono zależności. Ramki LoRaWAN
 odebrane przez bramki trafiają do brokera MQTT, a z niego do serwera
