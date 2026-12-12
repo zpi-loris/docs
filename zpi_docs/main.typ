@@ -954,7 +954,7 @@ C4Context
     System_Ext(iot, "Platforma IoT", "Agreguje, przetwarza i udostępnia dane z urządzeń. Dostępna przez klienta CLI oraz interfejs webowy")
 
     Boundary(b1, "Warstwa LoRaWAN") {
-        System_Ext(chirpstack, "Serwer ChirpStack")
+        System_Ext(chirpstack, "ChirpStack", "Serwer ChirpStack)
         System_Ext(gateways, "Bramki LoRaWAN", "Odbierają ramki radiowe od urządzeń i przekazują je do serwera sieciowego")
         System(devices, "Urządzenia brzegowe", "Wysyłają pomiary i odbierają polecenia")
     }
