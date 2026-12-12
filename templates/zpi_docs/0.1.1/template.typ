@@ -49,7 +49,7 @@
 
   show heading: it => {
     if it.level >= 4 {
-      text(12pt, fill: black, weight: "bold", it.body)
+      text(12pt, fill: black, weight: "bold", [#it.body #linebreak()])
     } else {
       it
     }
