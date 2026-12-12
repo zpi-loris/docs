@@ -1010,7 +1010,33 @@ erDiagram
 
 === Architektura aplikacji
 
-#todo[Wstęp do opisu architektury aplikacji ]
+Architektura aplikacji to modułowa wersja architektury monolitycznej, oparta na
+modelu _Event-Driven_ (z ang. kierowana zdarzeniami), zbudowana na szkielecie
+frameworku ASP.NET Core. Aplikacja integruje w sobie zarządzanie urządzeniami
+brzegowymi w sieci LoRaWAN, obsługę telemetrii, oraz automatyzacje oparte na
+regułach. Komunikacja pomiędzy komponentami w dużej mierze opiera się na wzorcu
+*Producent/Konsument* wykorzystując do tego dostępone na platformie .NET
+asynchroniczne kanały do wymiany danych `System.Threading.Channels`. W
+architekturze wyróżniono następujące komponenty:
+
+*Integration* -- Komponent odpowiedzialny za integrację danych z serwera
+ChirpStack. Działanie komponentu oparto na kliencie MQTT subskrybującym tematy
+dotyczące uplinków nadsyłanych przez urządzenia brzegowe, oraz wiadomości
+potwierdzających odebranie downlinków. Rolą komponentu jest przede wszystkim:
+nawiązanie połączenia z brokerem MQTT, nasłuchiwanie danych, deserializacja
+oraz walidacja wiadomości a następnie przekazanie danych na odpowiednie kanały.
+@backend_component przedstawia przepływ wiadomości z serwera ChirpStack do
+odpowiednich komponentów: _Ingestion_ przetwarza wiadomości zawierające
+uplinki, natomiast _Downlink_ jest odpowiedzialny za obsługę wiadomości _ack_.
+
+*Ingestion* -- Komponent odpowiedzialny za przetwarzanie danych w tle. Jest to
+krytyczny element wysokiej wydajności w architekturze aplikacji. Jego rola
+obejmuje obsługę uplinków, oraz zapis danych produkowanych w czasie
+rzeczywistym. @ingestion_dfd przedstawia potok przetwarzania danych komponentu.
+_TODO: opisać składniki według diagramu DFD_. Ważnym do wskazania jest fakt, że
+w komponencie nie dochodzi do odczytu bazy danych. Przy obsłudze i śledzeniu
+stanu urządzeń oraz ostatnich znanych odczytów z sensorów wykorzystywany jest
+przechowywany w pamięci aplikacji obiekt _StateCache_.
 
 #let platform-component-source = ```mermaid
 C4Component
@@ -1074,7 +1100,12 @@ UpdateLayoutConfig($c4ShapeInRow="4", $c4BoundaryInRow="1")
   platform-component-source,
   profile: diagrams,
   caption: [Warstwa trzecia w modelu C4 architektury aplikacji -- Komponenty backendu.],
-)
+) <backend_component>
+
+#figure(
+  todo[Diagram dfd potoku przetwrzania danych komponentu Ingestion],
+) <ingestion_dfd>
+
 
 #todo[Opisać głowne komponenty aplikacji]
 
