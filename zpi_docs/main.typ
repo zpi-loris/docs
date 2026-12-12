@@ -1014,10 +1014,73 @@ Architektura aplikacji to modułowa wersja architektury monolitycznej, oparta na
 modelu _Event-Driven_ (z ang. kierowana zdarzeniami), zbudowana na szkielecie
 frameworku ASP.NET Core. Aplikacja integruje w sobie zarządzanie urządzeniami
 brzegowymi w sieci LoRaWAN, obsługę telemetrii, oraz automatyzacje oparte na
-regułach. Komunikacja pomiędzy komponentami w dużej mierze opiera się na wzorcu
+regułach. Komunikacja pomiędzy komponentami w dużej części opiera się na wzorcu
 *Producent/Konsument* wykorzystując do tego dostępone na platformie .NET
-asynchroniczne kanały do wymiany danych `System.Threading.Channels`. W
-architekturze wyróżniono następujące komponenty:
+asynchroniczne kanały do wymiany danych `System.Threading.Channels`. Na
+@backend_component[diagramie] przedstawiono główne komponenty w architekturze
+aplikacji.
+
+#mermaid-figure(
+  profile: diagrams,
+  caption: [Warstwa trzecia w modelu C4 architektury aplikacji -- Komponenty backendu.],
+  ```
+  C4Component
+
+  System_Ext(chirpstack, "ChirpStack", "Serwer ChirpStack")
+
+  Container_Boundary(loris, "Loris [ASP.NET Core]") {
+      Component(integration, "Integration", "MQTT client", "Integracja danych z
+      serwerem ChirpStack, deserializacja payloadu.")
+      Component(ingestion, "Ingestion", "Channels, IHostedService", "Weryfikacja
+      stanu urządzeń, tworzenie zdarzeń sensorów, zapis danych z uplinków.")
+      Component(automation, "Engine", "Compiled delegates, index", "Walidacja,
+      kompilacja, indeksowanie reguł oraz wykonywanie automatyzacji.")
+      Component(api, "API", "ASP.NET Core MVC, JWT", "Zarządzanie urządzeniami i
+      użytkownikami, wywoływanie funkcji, obsługa reguł automatyzacji,
+      udostępniane danych analitycznych")
+      Component(downlink, "Downlink", "gRPC, ACK Channel", "Kolejkowanie
+      downlinków i obsługa ponawiania.")
+  }
+
+  ContainerDb(db, "Baza danych", "EF Core", "Urządzenia, użytkownicy, telemetria,
+  reguły automatyzacji i dziennik, stan downlinków")
+
+  Rel(integration, ingestion, "Uplinks")
+  UpdateRelStyle(integration, ingestion, $offsetX="-30", $offsetY="15")
+
+  Rel(integration, downlink, "ACKs")
+  UpdateRelStyle(integration, downlink, $offsetX="25", $offsetY="-30")
+
+  Rel(ingestion, automation, "Przekazuje zdarzenia sensorów do", "EventChannel")
+  Rel(automation, ingestion, "Oddelegowuje zapis dziennika automatyzacji do", "DbWriteChannel")
+  Rel(api, automation, "Walidauje/Aplikuje reguły poprzez")
+
+  Rel(api, downlink, "Uruchamia funkcje urządzeń poprzez")
+  UpdateRelStyle(api, downlink, $offsetX="600", $offsetY="-100")
+
+  Rel(automation, downlink, "Uruchamia akcje funkcji urządzeń poprzez")
+  UpdateRelStyle(automation, downlink, $offsetX="370", $offsetY="-40")
+
+  Rel(integration, chirpstack, "Subskrybuje eventy (uplink, ack)", "MQTT")
+
+  Rel(downlink, chirpstack, "Kolejkuje polecenia (downlink)", "gRPC")
+  UpdateRelStyle(downlink, chirpstack, $offsetY="-68")
+
+  Rel(api, db, "Odczyt/zapis w", "EF Core")
+  UpdateRelStyle(api, db, $offsetX="650")
+
+  Rel(ingestion, db, "Zapisuje telemetrię w", "EF Core / DbWriteChannel")
+  UpdateRelStyle(ingestion, db, $offsetX="170", $offsetY="10" )
+
+  Rel(automation, db, "Odczytuje możliwości urządzeń w", "EF Core")
+  UpdateRelStyle(automation, db, $offsetX="520", $offsetY="10" )
+
+  Rel(downlink, db, "Odczyt/zapis zakolejkowanych downlinków w", "EF Core")
+  UpdateRelStyle(downlink, db, $offsetX="80" )
+
+  UpdateLayoutConfig($c4ShapeInRow="4", $c4BoundaryInRow="1")
+  ```,
+) <backend_component>
 
 *Integration* -- Komponent odpowiedzialny za integrację danych z serwera
 ChirpStack. Działanie komponentu oparto na kliencie MQTT subskrybującym tematy
@@ -1025,9 +1088,10 @@ dotyczące uplinków nadsyłanych przez urządzenia brzegowe, oraz wiadomości
 potwierdzających odebranie downlinków. Rolą komponentu jest przede wszystkim:
 nawiązanie połączenia z brokerem MQTT, nasłuchiwanie danych, deserializacja
 oraz walidacja wiadomości a następnie przekazanie danych na odpowiednie kanały.
-@backend_component przedstawia przepływ wiadomości z serwera ChirpStack do
-odpowiednich komponentów: _Ingestion_ przetwarza wiadomości zawierające
-uplinki, natomiast _Downlink_ jest odpowiedzialny za obsługę wiadomości _ack_.
+Na @backend_component[diagramie] przedstawiono przepływ wiadomości z serwera
+ChirpStack do odpowiednich komponentów: _Ingestion_ przetwarza wiadomości
+zawierające uplinki, natomiast _Downlink_ jest odpowiedzialny za obsługę
+wiadomości _ack_.
 
 *Ingestion* -- Komponent odpowiedzialny za przetwarzanie danych w tle. Jest to
 krytyczny element wysokiej wydajności w architekturze aplikacji. Jego rola
@@ -1037,6 +1101,10 @@ _TODO: opisać składniki według diagramu DFD_. Ważnym do wskazania jest fakt,
 w komponencie nie dochodzi do odczytu bazy danych. Przy obsłudze i śledzeniu
 stanu urządzeń oraz ostatnich znanych odczytów z sensorów wykorzystywany jest
 przechowywany w pamięci aplikacji obiekt _StateCache_.
+
+#figure(
+  todo[Diagram potoku przetwrzania danych komponentu Ingestion],
+) <ingestion_dfd>
 
 *API* -- Komponent udostępniający interfejs REST API umożliwiający połączenie
 aplikacji z innymi aplikacjami klienckimi. Architekturę komponentu oparto na
@@ -1080,11 +1148,9 @@ przedstawia zalezności pomiędzy komponentami w rozwiniętym komponencie _API_.
 
 #mermaid-figure(
   profile: diagrams,
-  caption: [Warstwa trzecia w modelu C4 architektury aplikacji -- Komponenty API.],
+  caption: [Diagram warstwy 3 modelu C4 przedstawiający zależności komponentu API.],
   ```
-
   C4Component
-  title Diagram komponentów - ścieżka obsługi żądania API
 
   Person(client, "Client", "Wywołuje REST API")
 
@@ -1114,77 +1180,35 @@ przedstawia zalezności pomiędzy komponentami w rozwiniętym komponencie _API_.
   ```,
 ) <api_component>
 
-#let platform-component-source = ```mermaid
-C4Component
 
-System_Ext(chirpstack, "ChirpStack", "Serwer ChirpStack")
+*Engine* -- Komponent silnika automatyzacji. Odpowiada za walidację oraz
+kompilację reguł automatyzacji, a także aplikowanie skompilowanych reguł w
+indeksie. Indeks to struktura w pamięci którą w całości zarządza silnik. Jest
+to typ słownikowy mapujący wyzwalacz na skompilowaną automatyzację. Silnik
+nasłuchuje na kanale zdarzeń wszystkie dostarczane wiadomości, a następnie
+odpytuje indeks o automatyzacje które mają być przez dane zdarzenie wyzwolone.
+Dla każdej wyzwolonej automatyzacji silnik sprawdza warunki wykonania: filtry
+wyzwalacza oraz dodatkowe warunki. Dopiero po spełnieniu wszysktich warunków,
+silnik uruchamia skompilowaną delegatę akcji w celu wykonania automatyzacji.
+Dla każdej wyzwolonej automatyzacji silnik rejestruje powodzenie sprawdzanych
+warunków a także wynik podjętej akcji. Dla każdej z wyzwolonych automatyzacji
+tworzony jest wpis w dzienniku, którego zapis jest oddelegowywany do komponentu
+_Ingestion_, poprzez wpis na odpowiedni kanał.
 
-Container_Boundary(loris, "Loris [ASP.NET Core]") {
-    Component(integration, "Integration", "MQTT client", "Integracja danych z
-    serwerem ChirpStack, deserializacja payloadu.")
-    Component(ingestion, "Ingestion", "Channels, IHostedService", "Weryfikacja
-    stanu urządzeń, tworzenie zdarzeń sensorów, zapis danych z uplinków.")
-    Component(automation, "Engine", "Compiled delegates, index", "Walidacja,
-    kompilacja, indeksowanie reguł oraz wykonywanie automatyzacji.")
-    Component(api, "API", "ASP.NET Core MVC, JWT", "Zarządzanie urządzeniami i
-    użytkownikami, wywoływanie funkcji, obsługa reguł automatyzacji,
-    udostępniane danych analitycznych")
-    Component(downlink, "Downlink", "gRPC, ACK Channel", "Kolejkowanie
-    downlinków i obsługa ponawiania.")
-}
+#todo[Diagram silnika automatyzacji]
 
-ContainerDb(db, "Baza danych", "EF Core", "Urządzenia, użytkownicy, telemetria,
-reguły automatyzacji i dziennik, stan downlinków")
+*Downlink* -- Komponent jest odpowiedzialny za kolejkowanie downlinków w
+serwerze ChirpStack, a takżę obsługę ponawiania. Komunikacja z serwerem
+ChirpStack odbywa się poprzez serwis gRPC. Komponent pozwala na skonfigurowanie
+polityki ponawiania. W aplikacji zaimplementowanie ponawianie opartę o liczbę
+prób. Domyślna liczb prób ponowienia downlinku wynosi 3. Ponowienie opiera
+swoje działanie na nasłuchiwaniu na odpowiednim kanale wiadomości _ack_, a
+następnie podjęciu decyzji o zignorowaniu lub ponowieniu. Na
+@sequence_retry[diagramie] przedstawiono cykl życia wiadomości downlink
 
-Rel(integration, ingestion, "Uplinks")
-UpdateRelStyle(integration, ingestion, $offsetX="-30", $offsetY="15")
-
-Rel(integration, downlink, "ACKs")
-UpdateRelStyle(integration, downlink, $offsetX="25", $offsetY="-30")
-
-Rel(ingestion, automation, "Przekazuje zdarzenia sensorów do", "EventChannel")
-Rel(automation, ingestion, "Oddelegowuje zapis dziennika automatyzacji do", "DbWriteChannel")
-Rel(api, automation, "Walidauje/Aplikuje reguły poprzez")
-
-Rel(api, downlink, "Uruchamia funkcje urządzeń poprzez")
-UpdateRelStyle(api, downlink, $offsetX="600", $offsetY="-100")
-
-Rel(automation, downlink, "Uruchamia akcje funkcji urządzeń poprzez")
-UpdateRelStyle(automation, downlink, $offsetX="370", $offsetY="-40")
-
-Rel(integration, chirpstack, "Subskrybuje eventy (uplink, ack)", "MQTT")
-
-Rel(downlink, chirpstack, "Kolejkuje polecenia (downlink)", "gRPC")
-UpdateRelStyle(downlink, chirpstack, $offsetY="-68")
-
-Rel(api, db, "Odczyt/zapis w", "EF Core")
-UpdateRelStyle(api, db, $offsetX="650")
-
-Rel(ingestion, db, "Zapisuje telemetrię w", "EF Core / DbWriteChannel")
-UpdateRelStyle(ingestion, db, $offsetX="170", $offsetY="10" )
-
-Rel(automation, db, "Odczytuje możliwości urządzeń w", "EF Core")
-UpdateRelStyle(automation, db, $offsetX="520", $offsetY="10" )
-
-Rel(downlink, db, "Odczyt/zapis zakolejkowanych downlinków w", "EF Core")
-UpdateRelStyle(downlink, db, $offsetX="80" )
-
-UpdateLayoutConfig($c4ShapeInRow="4", $c4BoundaryInRow="1")
-```
-
-#mermaid-figure(
-  platform-component-source,
-  profile: diagrams,
-  caption: [Warstwa trzecia w modelu C4 architektury aplikacji -- Komponenty backendu.],
-) <backend_component>
-
-#figure(
-  todo[Diagram dfd potoku przetwrzania danych komponentu Ingestion],
-) <ingestion_dfd>
-
-
-
-#todo[Opisać głowne komponenty aplikacji]
+#figure[
+  #todo[Diagram downlink]
+]<sequence_retry>
 
 === Specyfikacja REST API
 
