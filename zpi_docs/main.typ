@@ -1015,7 +1015,7 @@ modelu _Event-Driven_ (z ang. kierowana zdarzeniami), zbudowana na szkielecie
 frameworku ASP.NET Core. Aplikacja integruje w sobie zarządzanie urządzeniami
 brzegowymi w sieci LoRaWAN, obsługę telemetrii, oraz automatyzacje oparte na
 regułach. Komunikacja pomiędzy komponentami w dużej części opiera się na wzorcu
-*Producent/Konsument* wykorzystując do tego dostępone na platformie .NET
+*Producent/Konsument* wykorzystując do tego dostępne na platformie .NET
 asynchroniczne kanały do wymiany danych `System.Threading.Channels`. Na
 @backend_component[diagramie] przedstawiono główne komponenty w architekturze
 aplikacji.
@@ -1053,7 +1053,7 @@ aplikacji.
 
   Rel(ingestion, automation, "Przekazuje zdarzenia sensorów do", "EventChannel")
   Rel(automation, ingestion, "Oddelegowuje zapis dziennika automatyzacji do", "DbWriteChannel")
-  Rel(api, automation, "Walidauje/Aplikuje reguły poprzez")
+  Rel(api, automation, "Waliduje/Aplikuje reguły poprzez")
 
   Rel(api, downlink, "Uruchamia funkcje urządzeń poprzez")
   UpdateRelStyle(api, downlink, $offsetX="600", $offsetY="-100")
