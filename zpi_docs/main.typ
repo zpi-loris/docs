@@ -974,7 +974,7 @@ C4Context
   width: 100%,
 )
 W trakcie projektowania urządzeń brzegowych zauważono potrzebę ujednolicenia
-sposobu tworzenia ich oprogramowania, w taki sposób aby pozwalało ono na szybką
+sposobu tworzenia ich oprogramowania, aby pozwalało na szybką
 i niezawodną integrację z resztą systemu, dlatego też zdecydowano się na
 stworzenie frameworku dla urządzeń brzegowych.
 
