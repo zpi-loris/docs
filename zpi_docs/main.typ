@@ -1112,7 +1112,7 @@ Podmoduł możliwości opiera się na zdefiniowaniu zachowania urządzenia, któ
 opiera się na raportowaniu -- uplinkach oraz funkcjach wykonawczych --
 downlinkach. Tym samym powstaje obiekt możliwości który jest częścią
 systemowego protokołu komunikacji, obiekt ten jest następnie serializowany i
-przesyłany do oprogramowania serweroloriswego.
+przesyłany do oprogramowania serwerowego.
 
 ===== `nvs`
 Podmoduł `nvs` (z ang. _Non-Volatile Storage_ -- pamięć nieulotna) odpowiada za
