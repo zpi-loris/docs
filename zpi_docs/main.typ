@@ -93,6 +93,10 @@
   [*IPC*],
   [Komunikacja między procesami (od ang. Inter-process communication). Modele
     wymiany informacji pomiędzy procesami w systemie operacyjnym],
+
+  [*SPA*],
+  [z ang. _Single Page Application_ -- aplikacja webowa ładująca jeden dokument
+    HTML oraz zmieniająca treść dynamicznie bez przeładowywania całej strony],
 )
 
 = Cel i zakres przedsięwzięcia
@@ -298,7 +302,38 @@ konteneryzacji wybrano Podmana, w celu uruchamiania testów w trybie _rootless_
 (bez dostępu do uprawnień użytkownika root), co zapewnia większe
 bezpieczeństwo.
 
-//#TODO: Frontend. Dlaczego tak a nie inaczej
+Do wytworzenia aplikacji webowej stanowiącej interfejs graficzny systemu
+wykorzystano bibliotekę React @react_docs oraz język TypeScript. React jest biblioteką
+umożliwiającą tworzenie przeglądarkowych interfejsów użytkownika za pomocą
+szerokiej gamy komponentów i narzędzi, zapewniającą również dużą elastyczność w
+ich doborze w porównaniu do frameworków webowych takich jak Angular. TypeScript
+jest rozszerzeniem języka JavaScript o typowanie statyczne, co pozwala szybciej
+wykrywać błędy w trakcie pisania kodu.
+
+W trakcie projektowania aplikacji interfejsu webowego za istotne uznano płynność
+działania interfejsu oraz minimalizację ruchu sieciowego. Z tych powodów
+aplikację interfejsu webowego zrealizowano zgodnie z koncepcją SPA, w której
+dzięki bibliotece React Router nawigacja pomiędzy ekranami odbywa się bez
+przeładowania strony, a adresy URL odwzorowane zostają na poszczególne ekrany
+przy zachowaniu historii przeglądarki.
+
+Znaczna część działania interfejsu graficznego jest oparta o udostępniany stan
+serwera, którego prezentacja powinna być aktualizowana w regularnych odstępach
+czasu. Aby zapewnić niezawodność tego procesu zarządzania stanem skorzystano z
+biblioteki TanStack Query, która zapewnia m.in.:
+
+- buforowanie odpowiedzi na zapytania,
+- obsługę stanów ładowania i błędów, w tym ponawianie nieudanych zapytań,
+- aktualizacja danych w regularnych odstępach czasowych,
+- unieważnianie danych po operacjach zmieniających stan.
+
+W celu przyspieszenia prac nad interfejsem graficznym skorzystano z rozwiązań
+dostarczających gotowe komponenty interfejsu. Wykorzystywana obszernie w aplikacji
+biblioteka Mantine udostępnia szereg najbardziej podstawowych komponentów
+wykorzystywanych w interfejsach graficznych, takich jak formularze, przyciski, okna
+modalne, zakładki, czy powiadomienia. Do renderowania wykresów odczytów z sensorów
+użyto biblioteki Recharts, a jako edytor tekstowy automatyzacji w formacie yaml
+wewnątrz przeglądarki wykorzystano edytor CodeMirror.
 
 #pagebreak()
 = Specyfikacja wymagań na produkt programowy
