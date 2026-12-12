@@ -774,7 +774,7 @@ C4Context
     System(iot, "Platforma IoT", "Agreguje, przetwarza i udostępnia dane z urządzeń. Dostępna przez klienta CLI oraz interfejs webowy")
 
     Boundary(b1, "Warstwa LoRaWAN") {
-        System_Ext(chirpstack, "Serwer ChirpStack")
+        System_Ext(chirpstack, "ChirpStack", "Zarządza siecią LoRaWAN, aplikacjami oraz integracjami")
         System_Ext(gateways, "Bramki LoRaWAN", "Odbierają ramki radiowe od urządzeń i przekazują je do serwera sieciowego")
         System_Ext(devices, "Urządzenia brzegowe", "Wysyłają pomiary i odbierają polecenia")
     }
@@ -865,7 +865,7 @@ C4Container
     }
 
     System_Boundary(b2, "Warstwa LoRaWAN") {
-        System_Ext(chirpstack, "ChirpStack", "Serwer ChirpStack")
+        System_Ext(chirpstack, "ChirpStack", "Zarządza siecią LoRaWAN, aplikacjami oraz integracjami")
     }
 
     Rel(user, cli, "Przegląda i konfiguruje system, wysyła polecenia")
@@ -1124,7 +1124,7 @@ aplikacji.
   ```
   C4Component
 
-  System_Ext(chirpstack, "ChirpStack", "Serwer ChirpStack")
+  System_Ext(chirpstack, "ChirpStack", "Zarządza siecią LoRaWAN, aplikacjami oraz integracjami")
 
   Container_Boundary(loris, "Loris [ASP.NET Core]") {
       Component(integration, "Integration", "MQTT client", "Integracja danych z
@@ -1386,7 +1386,7 @@ C4Context
     System_Ext(iot, "Platforma IoT", "Agreguje, przetwarza i udostępnia dane z urządzeń. Dostępna przez klienta CLI oraz interfejs webowy")
 
     Boundary(b1, "Warstwa LoRaWAN") {
-        System(chirpstack, "Serwer ChirpStack")
+        System(chirpstack, "ChirpStack", "Zarządza siecią LoRaWAN, aplikacjami oraz integracjami")
         System_Ext(gateways, "Bramki LoRaWAN", "Odbierają ramki radiowe od urządzeń i przekazują je do serwera sieciowego")
         System_Ext(devices, "Urządzenia brzegowe", "Wysyłają pomiary i odbierają polecenia")
     }
@@ -1428,7 +1428,7 @@ urządzenia przez najlepszą dostępną bramkę, zgodnie z klasą urządzenia.
 
 #mermaid-figure(
   profile: diagrams,
-  caption: [Kontekst systemu -- Serwer ChirpStack],
+  caption: [Kontekst systemu ChirpStack],
   ```
   C4Container
       System_Ext(client, "Platforma IoT", "Agreguje, przetwarza i udostępnia dane
@@ -1436,7 +1436,7 @@ urządzenia przez najlepszą dostępną bramkę, zgodnie z klasą urządzenia.
 
       System_Ext(gateway, "Bramka LoRaWAN", "Odbierają ramki radiowe od urządzeń i przekazują je do serwera sieciowego")
 
-      System_Boundary(serwer, "Serwer ChirpStack") {
+      System_Boundary(system, "ChirpStack") {
           Container(cs, "ChirpStack", "", "Zarządza
           urządzeniami, aplikacjami i ramkami")
           ContainerQueue(broker, "Broker MQTT", "MQTT", "Wymiana wiadomości
@@ -1473,7 +1473,7 @@ C4Context
     System_Ext(iot, "Platforma IoT", "Agreguje, przetwarza i udostępnia dane z urządzeń. Dostępna przez klienta CLI oraz interfejs webowy")
 
     Boundary(b1, "Warstwa LoRaWAN") {
-        System_Ext(chirpstack, "ChirpStack", "Serwer ChirpStack")
+        System_Ext(chirpstack, "ChirpStack", "Zarządza siecią LoRaWAN, aplikacjami oraz integracjami")
         System_Ext(gateways, "Bramki LoRaWAN", "Odbierają ramki radiowe od urządzeń i przekazują je do serwera sieciowego")
         System(devices, "Urządzenia brzegowe", "Wysyłają pomiary i odbierają polecenia")
     }
