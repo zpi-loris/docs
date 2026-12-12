@@ -1038,6 +1038,82 @@ w komponencie nie dochodzi do odczytu bazy danych. Przy obsłudze i śledzeniu
 stanu urządzeń oraz ostatnich znanych odczytów z sensorów wykorzystywany jest
 przechowywany w pamięci aplikacji obiekt _StateCache_.
 
+*API* -- Komponent udostępniający interfejs REST API umożliwiający połączenie
+aplikacji z innymi aplikacjami klienckimi. Architekturę komponentu oparto na
+wzorcu MVC. Wykorzystanie frameworku EF Core narzuca już zaimplementowanie
+modeli do odpowiadających im tabel bazy danych. Ze wzorca zaczerpnięto również
+kontrolery aplikacji. Każdy kontroler definiuje ścieżke zapytania, wg wzoru
+`api/[controller]/<suffix>`, gdzie `[controller]` to nazwa kontrolera,
+natomiast `<suffix>` to przyrostek definiowany przez każdą z akcji (metod
+kontrolera). Implementacja to klasyczna architektura warstwowa z podziałem na:
+_controllers_, _services_, _repositories_. W implementacji celowo pominięto
+autorską warstwę _repositories_, ponieważ wykorzystywana w EF Core klasa
+*_DbContext_* implementuje już dany wzorzec, jednocześnie stosując się do
+wzorca projektowego _*Unit of work*_. @api_dfd przedstawia warstwową
+architekturę API. Na diagramie celowo pominięto zależności z komponentami
+_Downlink_ oraz _Engine_ w celu zachowania czytelności. @api_component
+przedstawia zalezności pomiędzy komponentami w rozwiniętym komponencie _API_.
+
+#mermaid-figure(
+  profile: diagrams,
+  caption: [Uproszczony diagram przepływu architektury warstwowej komponentu API],
+  ```
+  flowchart LR
+      Client([Client])
+
+      subgraph API["API"]
+          Controller["Controller"]
+          Service["Service"]
+          Context["DbContext"]
+      end
+
+      DB[(Baza danych)]
+
+      Client -->|HTTP request| Controller
+      Controller -->|DTO| Service
+      Service <--> |get / add / remove| Context
+      Context <-->|odczyt / zapis| DB
+      Service -->|"Result"| Controller
+      Controller -->|"HTTP Response"| Client
+  ```,
+)<api_dfd>
+
+#mermaid-figure(
+  profile: diagrams,
+  caption: [Warstwa trzecia w modelu C4 architektury aplikacji -- Komponenty API.],
+  ```
+
+  C4Component
+  title Diagram komponentów - ścieżka obsługi żądania API
+
+  Person(client, "Client", "Wywołuje REST API")
+
+  Container_Boundary(loris, "Loris [ASP.NET Core]") {
+      Component(controller, "Controller", "", "Walidacja żądania, mapowanie
+      Result na odpowiedź HTTP.")
+      Component(service, "Service", "Result pattern", "Logika biznesowa, walidacja
+      szczegółowa (np. brak zasobu), zwracanie Result.")
+      Component(automation, "Engine", "", "Walidacja,
+      kompilacja i aplikowanie reguł automatyzacji.")
+      Component(downlink, "Downlink", "", "Kolejkowanie
+      downlinków i obsługa ponawiania.")
+      ComponentDb(cache, "StateCache", "In-memory", "Stan urządzeń i ostatni odczyt sensorów.")
+  }
+
+  ContainerDb(db, "Baza danych", "EF Core", "Urządzenia, użytkownicy, telemetria,
+  reguły automatyzacji i dziennik, stan downlinków")
+
+  Rel(client, controller, "Wysyła żądania i odbiera odpowiedzi", "HTTPS/JSON")
+  Rel(controller, service, "Przekazuje DTO, odbiera Result")
+  Rel(service, db, "Odczytuje/zapisuje encje w", "EF Core")
+  Rel(service, cache, "Aktualizuje stan w")
+  Rel(service, automation, "Waliduje/Aplikuje reguły poprzez")
+  Rel(service, downlink, "Uruchamia funkcje urządzeń poprzez")
+
+  UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
+  ```,
+) <api_component>
+
 #let platform-component-source = ```mermaid
 C4Component
 
@@ -1105,6 +1181,7 @@ UpdateLayoutConfig($c4ShapeInRow="4", $c4BoundaryInRow="1")
 #figure(
   todo[Diagram dfd potoku przetwrzania danych komponentu Ingestion],
 ) <ingestion_dfd>
+
 
 
 #todo[Opisać głowne komponenty aplikacji]
