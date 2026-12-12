@@ -973,12 +973,11 @@ C4Context
   caption: [Kontekst systemu dla urządzenia brzegowego],
   width: 100%,
 )
-W ramach projektowania urządzeń brzegowych zauważono potrzebę stworzenia
+W trakcie projektowania urządzeń brzegowych zauważono potrzebę stworzenia
 sposobu na szybką i niezawodną integrację wytworzonych urządzeń brzegowych z
-resztą systemu, dlatego też zdecydowano się na stworzenie frameworku do
+resztą systemu, dlatego też zdecydowano się na stworzenie modułu do
 integracji urządzeń brzegowych.
 === Moduł integracyjny dla urządzeń brzegowych
-
 Moduł intergracyjny dla urządzeń brzegowych z systemem loris został napisany
 jako moduł RTOS Zephyr. Ma on na celu bezproblemowe umożliwienie podłączenia
 dowolnego urządzenia opartego na mikrokontrolerze do systemu.
@@ -1007,16 +1006,16 @@ C4Container
   caption: [Diagram kontenerów urządzenia brzegowego],
 )
 
-Aby zrozumieć istotę wytworzonego frameworku należy pokrótce opisać jego
-działanie. Framework opiera się na możliwościach (_capabilities_) urządzenia,
-które należy zdefiniować w aplikacji Zephyr. Możliwości urządzenia zostały
-podzielone na funkcje oraz sensory. Funkcje mogą być jakimkolwiek zdefiniowanym
-przez użytkownika działaniem programu, może być to zarówno fizyczne działanie
+Aby zrozumieć istotę wytworzonego modułu należy pokrótce opisać jego działanie.
+Moduł opiera się na możliwościach (_capabilities_) urządzenia, które należy
+zdefiniować w aplikacji Zephyr. Możliwości urządzenia zostały podzielone na
+funkcje oraz sensory. Funkcje mogą być jakimkolwiek zdefiniowanym przez
+użytkownika działaniem programu, może być to zarówno fizyczne działanie
 aktuatora lub abstrakcyjne działanie w kodzie. Sensory z kolei opierają się na
-okresowym raportowaniu wskazanej wartości (nie musi to być fizyczny
-odczyt z sensora). Po zdefiniowaniu możliwości urządzenia wystarczy połączyć
-się do sieci LoRaWAN oraz uruchomić główną pętlę biblioteki frameworkowej, za
-pomocą funkcji `lr_start`, przekazując jej obiekt możliwości.
+okresowym raportowaniu wskazanej wartości (nie musi to być fizyczny odczyt z
+sensora). Po zdefiniowaniu możliwości urządzenia należy połączyć się do sieci
+LoRaWAN oraz uruchomić główną pętlę biblioteki udostępnianej przez moduł,
+przekazując jej obiekt możliwości.
 #figure(
   ```c
     capabilities_init(&capabilities, "food_dispenser", DEVICE_CLASS_A);
@@ -1038,7 +1037,7 @@ pomocą funkcji `lr_start`, przekazując jej obiekt możliwości.
     );
 
     lr_lw_join_otaa(&cfg, LORAWAN_REGION_EU868); // dołączenie do sieci LoRaWAN za pomocą OTAA
-    lr_start(&capabilities);
+    lr_start(&capabilities); // główna pętla programu
   ```,
   caption: [Przykład integracji inteligentnego paszownika do systemu],
 )
