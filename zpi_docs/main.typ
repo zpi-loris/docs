@@ -22,6 +22,7 @@
 
 #let diagrams = mermaid-profile(
   typography: (size: 18pt),
+  theme: "default",
   figure: (supplement: [Diagram]),
   site-config: (layout: "shoal"),
 )
@@ -492,7 +493,7 @@ W celu weryfikacji założeń przeprowadzono testy różnicy rozmiaru serializac
 Protobuf względem JSON (bez zbędnych białych znaków). Badanie obejmowało
 serializację po $N = 100$ losowo wygenerowanych wiadomości ze wszystkich typów.
 Pola tekstowe wypełniano losowymi ciągami znaków ASCII o długości w przedziale
-$[1; 150]$, a dla wiadomości *Capabilities* generowano od 1 do 5 czujników oraz
+$[1; 150]$, a dla wiadomości _Capabilities_ generowano od 1 do 5 czujników oraz
 od 1 do 5 funkcji. Pola opcjonalne oraz `oneof` wybierano z równomiernym
 prawdopodobieństwem.
 
@@ -539,7 +540,168 @@ który zawiera dokładny opis środowiska wykonywanych testów oraz listę wszys
 wygenerowanych wiadomości.
 
 === Przebieg komunikacji
-#todo[Ten diagram sekwencji, który Karol robił na początku]
+Urządzenia końcowe mogą pracować w jednym z dwóch trybów:
+1. _tryb łączenia_ -- urządzenie cyklicznie nadaje uplink _Capabilities_ z
+  interwałem określonym przez programistę, oczekując na przyjęcie do systemu,
+2. _tryb standardowy_ -- podstawowy tryb pracy urządzenia, w którym regularnie
+  przesyła uplinki _Report_ oraz odbiera downlinki. Wymuszone wybudzenia
+  wykonywane są w ramach tego trybu.
+
+
+Na poniższych diagramach przyjęto następujące oznaczenia:
+- _X::Y_ -- wartość _Y_ wiadomości typu wyliczeniowego _X_,
+- $J$ -- interwał prób dołączenia do systemu,
+- $R_i$ -- interwał raportowania czujnika $i$ określany przez programistę
+  urządzenia.
+
+W celu czytelniejszego przekazania głównych założeń protokołu, na poniższych
+diagramach sekwencji:
+- pominięto opóźnienia w dostarczaniu downlinków względem ich przekazania z
+  Platformy IoT do Serwera ChirpStack#footnote[Zgodnie ze specyfikacją LoRaWAN
+    @lorawan_spec, urządzenia klasy A odbierają downlinki wyłącznie w oknach
+    odbiorczych otwieranych po własnym uplinku, a urządzenia klasy B dodatkowo w
+    regularnie otwieranych oknach odbiorczych. Downlink przekazany przez platformę
+    IoT do Serwera ChirpStack oczekuje więc na najbliższe okno odbiorcze, co
+    pozwala urządzeniom ograniczać zużycie energii kosztem opóźnienia
+    komunikacji.]\;
+- założono, że wszystkie wiadomości są dostarczane, a obsługę ich utraty, w tym
+  ponawianie downlinków, pominięto.
+
+==== Dołączenie urządzenia do systemu
+Urządzenie, które nie jest zaakceptowane w systemie, pracuje w trybie łączenia.
+Proces dołączenia urządzenia został przedstawiony na
+@diagram_dolaczania[diagramie]. Poniższa procedura występuje w warstwie
+aplikacji i następuje po dołączeniu do sieci LoRaWAN.
+
+#mermaid-figure(
+  profile: diagrams,
+  caption: [Diagram sekwencji procesu dołączania urządzenia do systemu],
+  height: 90%,
+  ```
+      sequenceDiagram
+          participant Dev as Urządzenie końcowe
+          participant CS as Serwer ChirpStack
+          participant IoT as Platforma IoT
+          actor Op as Operator
+
+          loop Co J sekund
+            Dev->>CS: Capabilities
+            CS->>IoT: Capabilities
+            IoT->>IoT: Buforowanie Capabilities
+
+            alt Zatwierdzenie urządzenia
+                Op->>IoT: Zatwierdzenie urządzenia
+                IoT->>IoT: Zapis urządzenia wraz z jego możliwościami
+                IoT->>CS: Zakolejkowanie DownPing::Hello
+                CS->>Dev: DownPing::Hello
+                Dev->>Dev: Przejście w tryb standardowy
+                Note over Dev,IoT: Zakończenie procesu łączenia
+            else Zignorowanie urządzenia
+                Op->>IoT: Zignorowanie urządzenia
+                IoT->>IoT: Dodanie urządzenia do listy ignorowanych
+                loop Każda kolejna transmisja
+                    Dev->>CS: Capabilities
+                    CS->>IoT: Capabilities
+                    IoT->>IoT: Zignorowanie otrzymanej wiadomości
+
+                    break Cofnięcie decyzji o ignorowaniu
+                      Op->>IoT: Cofnięcie ignorowania urządzenia
+                      IoT->>IoT: Usunięcie urządzenia z listy ignorowanych
+                      Note over Dev,IoT: Powrót do początku procesu dołączania
+                    end
+                end
+            else Brak decyzji operatora
+              Note over Dev: Oczekiwanie na kolejną transmisję
+            end
+          end
+  ```,
+)<diagram_dolaczania>
+
+==== Standardowa praca urządzenia
+Po dołączeniu urządzenia do systemu przechodzi ono w standardowy tryb pracy,
+którego przebieg został przedstawiony na @diagram_standardowego[diagramie].
+
+#mermaid-figure(
+  profile: diagrams,
+  caption: [Diagram sekwencji pracy urządzenia w trybie standardowym],
+  width: 100%,
+  ```
+  sequenceDiagram
+      participant Dev as Urządzenie końcowe
+      participant CS as Serwer ChirpStack
+      participant IoT as Platforma IoT
+      actor Op as Operator / Silnik automatyzacji
+
+      Note over Dev: Urządzenie jest<br/>w trybie standardowym
+
+      par Raportowanie
+          loop Dla każdego czujnika i, co Ri sekund
+              Dev->>CS: Report
+              CS->>IoT: Report
+              IoT->>IoT: Zapis odczytu, aktualizacja stanu<br/>i wyzwolenie automatyzacji
+          end
+      and
+          loop Zlecanie downlinków
+              opt Wywołanie funkcji
+                  Op->>IoT: Wywołanie funkcji
+                  IoT->>CS: Zakolejkowanie Call
+                  CS->>Dev: Call
+                  Dev->>Dev: Wykonanie funkcji
+                  opt Podano czas do wybudzenia
+                      Note over Dev,IoT: Przejście do procesu wymuszonego wybudzenia
+                  end
+              end
+              opt Odłączenie urządzenia
+                  Op->>IoT: Żądanie odłączenia urządzenia
+                  IoT->>IoT: Odłączenie urządzenia
+                  IoT->>CS: Zakolejkowanie DownPing::Disconnect
+                  CS->>Dev: DownPing::Disconnect
+                  Dev->>Dev: Przejście w tryb łączenia
+                  Note over Dev,IoT: Przejście do procesu dołączania
+              end
+          end
+      end
+  ```,
+)<diagram_standardowego>
+
+==== Wymuszone wybudzenie
+Podczas wywoływania funkcji operator może określić czas (w sekundach), po którym
+ma nastąpić wymuszone wybudzenie urządzenia. Jego przebieg -- od zaplanowania do
+zakończenia -- został przedstawiony na @diagram_wybudzenia[diagramie].
+
+
+// NOTE: ogólnie to mermaid nie ma takiego UML-owego pokazania upływu czasu i
+// nie wiem co z tym zrobić. Dałem ten upływ po prostu jako notkę, wydaje mi się
+// to wystarczająco czytelne
+#mermaid-figure(
+  profile: diagrams,
+  caption: [Diagram sekwencji wymuszonego wybudzenia urządzenia],
+  width: 80%,
+  ```
+  sequenceDiagram
+      participant Dev as Urządzenie końcowe
+      participant CS as Serwer ChirpStack
+      participant IoT as Platforma IoT
+
+      Note over Dev: W trybie standardowym odebrano downlink Call<br/> z czasem wymuszonego wybudzenia T
+      Dev->>Dev: Zaplanowanie wybudzenia za T s
+      Dev->>Dev: Przejście w tryb uśpienia
+
+      Note over Dev: Urządzenie jest w trybie<br/> uśpienia przez T s
+
+      Dev->>CS: UpPing::Hello
+      CS->>IoT: UpPing::Hello
+      IoT->>IoT: Aktualizacja stanu urządzenia
+      CS->>CS: Sprawdzenie kolejki downlinków
+
+      opt Kolejka zawiera min. 1 downlink
+        CS->>Dev: Downlink
+        Dev->>Dev: Przetworzenie downlinka<br/>zgodnie z jego typem
+      end
+
+      Note over Dev,IoT: Powrót do standardowego procesu pracy
+  ```,
+)<diagram_wybudzenia>
 
 == Platforma IoT
 
@@ -1028,7 +1190,7 @@ C4Context
     System_Ext(iot, "Platforma IoT", "Agreguje, przetwarza i udostępnia dane z urządzeń. Dostępna przez klienta CLI oraz interfejs webowy")
 
     Boundary(b1, "Warstwa LoRaWAN") {
-        System_Ext(chirpstack, "Serwer ChirpStack")
+        System_Ext(chirpstack, "ChirpStack", "Serwer ChirpStack")
         System_Ext(gateways, "Bramki LoRaWAN", "Odbierają ramki radiowe od urządzeń i przekazują je do serwera sieciowego")
         System(devices, "Urządzenia brzegowe", "Wysyłają pomiary i odbierają polecenia")
     }
@@ -1048,7 +1210,7 @@ C4Context
   width: 100%,
 )
 W trakcie projektowania urządzeń brzegowych zauważono potrzebę ujednolicenia
-sposobu tworzenia ich oprogramowania, w taki sposób aby pozwalało ono na szybką
+sposobu tworzenia ich oprogramowania, aby pozwalało na szybką
 i niezawodną integrację z resztą systemu, dlatego też zdecydowano się na
 stworzenie frameworku dla urządzeń brzegowych.
 
@@ -1142,7 +1304,7 @@ C4Component
     Rel(app, cap, "Definiuje możliwości urządzenia", "capabilities API")
     Rel(loris, cap, "Odczytuje możliwości, wywołuje callbacki")
     Rel(loris, codec, "Koduje i dekoduje wiadomości", "codec API")
-    BiRel(loris, lorawan, "Nadaje uplinki, odbiera downlinki", "lorawan API")
+    Rel(loris, lorawan, "Nadaje uplinki, odbiera downlinki", "lorawan API")
     Rel(loris, nvs, "Zapisuje i odczytuje stan", "nvs API")
     Rel(nvs, zms, "Zapisuje dane", "ZMS API")
 
@@ -1186,7 +1348,7 @@ Podmoduł możliwości opiera się na zdefiniowaniu zachowania urządzenia, któ
 opiera się na raportowaniu -- uplinkach oraz funkcjach wykonawczych --
 downlinkach. Tym samym powstaje obiekt możliwości który jest częścią
 systemowego protokołu komunikacji, obiekt ten jest następnie serializowany i
-przesyłany do oprogramowania serweroloriswego.
+przesyłany do oprogramowania serwerowego.
 
 ===== `nvs`
 Podmoduł `nvs` (z ang. _Non-Volatile Storage_ -- pamięć nieulotna) odpowiada za
