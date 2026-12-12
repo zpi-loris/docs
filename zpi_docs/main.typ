@@ -516,7 +516,7 @@ Urządzenia końcowe mogą pracować w jednym z dwóch trybów:
 Na poniższych diagramach przyjęto następujące oznaczenia:
 - _X::Y_ -- wartość _Y_ wiadomości typu wyliczeniowego _X_,
 - $J$ -- interwał prób dołączenia do systemu,
-- $R_i$ -- interwał raportowania czujnika i określany przez programistę
+- $R_i$ -- interwał raportowania czujnika $i$ określany przez programistę
   urządzenia.
 
 W celu czytelniejszego przekazania głównych założeń protokołu, na poniższych
