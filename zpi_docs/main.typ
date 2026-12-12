@@ -977,7 +977,9 @@ W trakcie projektowania urządzeń brzegowych zauważono potrzebę ujednolicenia
 sposobu tworzenia ich oprogramowania, w taki sposób aby pozwalało ono na szybką
 i niezawodną integrację z resztą systemu, dlatego też zdecydowano się na
 stworzenie frameworku dla urządzeń brzegowych.
+
 === Framework dla urządzeń brzegowych
+
 Framework dla urządzeń brzegowych z systemem loris został napisany jako moduł
 RTOS Zephyr. Ma on na celu bezproblemowe umożliwienie podłączenia dowolnego
 urządzenia opartego na mikrokontrolerze do systemu.
@@ -1045,7 +1047,9 @@ W ten sposób wytworzony system nie wymaga od użytkownika wchodzenia w szczegó
 implementacyjne, a jedynie dołączenia własnego urządzenia do systemu za pomocą
 kilku intuicyjnych funkcji udostępnionych przez framework.
 #pagebreak()
+
 ==== Architektura frameworku
+
 #let edge-component-source = ```mermaid
 C4Component
 
@@ -1082,11 +1086,10 @@ funkcjonalność frameworka, udostępniając interfejsy gotowe do wykorzystania 
 ramach ich integracji. Wspomniana architektura pozwoliła na niezależny od
 siebie rozwój oraz testy jednostkowe w obrębie pojedynczego podmodułu.
 Rezultatem były przetestowane, gotowe do integracji podmoduły, z których
-wyszczególniono:\
+wyszczególniono:
 
 ===== `loris`
-//TODO: Diagram podmodułu loris
-//#figure()
+#todo("Jak zdążę Diagram przepływu loris")
 Podmoduł loris jest podstawą działania całego silnika. Łączy funkcjonalność
 wszystkich podmodułów i stanowi środowisko wykonawcze całego frameworku.
 
