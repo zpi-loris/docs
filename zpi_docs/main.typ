@@ -1373,6 +1373,8 @@ wszystkich endpointów.
   table.header([*Metoda*], [*Endpoint*], [*Opis (ang)*]),
   ..rows,
 )
+
+#pagebreak()
 == Serwer ChirpStack
 ChirpStack jest otwartoźródłowym serwerem sieciowym LoRaWAN, odpowiedzialnym za
 zarządzanie urządzeniami końcowymi, bramkami oraz aplikacjami w sieci. Funkcje
@@ -1404,9 +1406,9 @@ C4Context
   profile: diagrams,
   caption: [Kontekst systemu -- Serwer ChirpStack],
 )
+
+
 #pagebreak()
-
-
 === Architektura Serwera ChirpStack
 
 W typowym wdrożeniu serwera opisywanym na stronie dokumentacji@chirpstack_docs
