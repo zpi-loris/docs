@@ -943,8 +943,8 @@ wszystkich endpointów.
 #pagebreak()
 == Urządzenia brzegowe
 Urządzenia brzegowe w systemie loris odpowiedzialne są za raportowanie odczytów
-z sensorów oraz wykonywanie akcji w ramach funkcji aktuatorów. Komunikują się z
-resztą systemu za pomocą ramek LoRaWAN odbieranych przez bramki LoRaWAN.
+z sensorów oraz wykonywanie akcji w ramach funkcji aktuatorów. Komunikacja
+urządzeń brzegowych z resztą systemu odbywa się za pomocą protokołu LoRaWAN.
 
 #let edge-context-source = ```mermaid
 C4Context
@@ -1008,7 +1008,6 @@ C4Container
   caption: [Diagram kontenerów urządzenia brzegowego],
 )
 
-Aby zrozumieć istotę wytworzonego frameworku należy pokrótce opisać jego działanie.
 Framework opiera się na możliwościach (_capabilities_) urządzenia, które należy
 zdefiniować w aplikacji Zephyr. Możliwości urządzenia zostały podzielone na
 funkcje oraz sensory. Funkcje mogą być jakimkolwiek zdefiniowanym przez
@@ -1045,7 +1044,7 @@ biblioteki udostępnianej przez framework, przekazując jej obiekt możliwości.
 
 W ten sposób wytworzony system nie wymaga od użytkownika wchodzenia w szczegóły
 implementacyjne, a jedynie dołączenia własnego urządzenia do systemu za pomocą
-kilku intuicyjnych funkcji udostępnionych przez framework.
+przygotowanego API.
 #pagebreak()
 
 ==== Architektura frameworku
@@ -1064,14 +1063,14 @@ C4Component
         Component(codec, "Protobuf codec", "Podmoduł codec", "Serializacja i deserializacja wiadomości")
     }
 
-    Rel(app, cap, "Definiuje możliwości urządzenia", "capabilities API")
+    Rel(app, lorawan, "Łączy się do sieci LoRaWAN", "ZMS API")
     Rel(app, loris, "Uruchamia silnik", "loris API")
+    Rel(app, cap, "Definiuje możliwości urządzenia", "capabilities API")
     Rel(loris, cap, "Odczytuje możliwości, wywołuje callbacki")
     Rel(loris, codec, "Koduje i dekoduje wiadomości", "codec API")
     BiRel(loris, lorawan, "Nadaje uplinki, odbiera downlinki", "lorawan API")
     Rel(loris, nvs, "Zapisuje i odczytuje stan", "nvs API")
     Rel(nvs, zms, "Zapisuje dane", "ZMS API")
-    Rel(app, lorawan, "Łączy się do sieci LoRaWAN", "ZMS API")
 
     UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
 ```
@@ -1081,8 +1080,8 @@ C4Component
   caption: [Diagram komponentów frameworku integracyjnego],
 )
 Silnik frameworku opiera się na przepływie danych między podmodułami, na
-które został podzielony framework. Każdy podmoduł odpowiada za daną
-funkcjonalność frameworka, udostępniając interfejsy gotowe do wykorzystania w
+które został podzielony framework. Każdy podmoduł odpowiada za wyodrębnioną
+funkcjonalność, udostępniając interfejsy gotowe do wykorzystania w
 ramach ich integracji. Wspomniana architektura pozwoliła na niezależny od
 siebie rozwój oraz testy jednostkowe w obrębie pojedynczego podmodułu.
 Rezultatem były przetestowane, gotowe do integracji podmoduły, z których
