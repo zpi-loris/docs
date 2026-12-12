@@ -973,22 +973,22 @@ C4Context
   caption: [Kontekst systemu dla urządzenia brzegowego],
   width: 100%,
 )
-W trakcie projektowania urządzeń brzegowych zauważono potrzebę stworzenia
-sposobu na szybką i niezawodną integrację wytworzonych urządzeń brzegowych z
-resztą systemu, dlatego też zdecydowano się na stworzenie modułu do
-integracji urządzeń brzegowych.
-=== Moduł integracyjny dla urządzeń brzegowych
-Moduł intergracyjny dla urządzeń brzegowych z systemem loris został napisany
-jako moduł RTOS Zephyr. Ma on na celu bezproblemowe umożliwienie podłączenia
-dowolnego urządzenia opartego na mikrokontrolerze do systemu.
+W trakcie projektowania urządzeń brzegowych zauważono potrzebę ujednolicenia
+sposobu tworzenia ich oprogramowania, w taki sposób aby pozwalało ono na szybką
+i niezawodną integrację z resztą systemu, dlatego też zdecydowano się na
+stworzenie frameworku dla urządzeń brzegowych.
+=== Framework dla urządzeń brzegowych
+Framework dla urządzeń brzegowych z systemem loris został napisany jako moduł
+RTOS Zephyr. Ma on na celu bezproblemowe umożliwienie podłączenia dowolnego
+urządzenia opartego na mikrokontrolerze do systemu.
 
 #let edge-container-source = ```mermaid
 C4Container
 
     System_Ext(gateway, "Bramka LoRaWAN", "Odbiera ramki radiowe i przekazuje je do serwera sieciowego")
     System_Boundary(b1, "Urządzenie brzegowe") {
-        Container(loris, "Moduł integracyjny", "Moduł Zephyr", "Zarządza urządzeniem w systemie")
-        Container_Ext(app, "Aplikacja urządzenia", "Aplikacja Zephyr", "Definiuje możliwości urządzenia: sensory i funkcje wraz z callbackami")
+        Container(loris, "Framework ", "Moduł Zephyr", "Zarządza urządzeniem w systemie")
+        Container(app, "Oprogramowanie urządzenia", "Aplikacja Zephyr", "Definiuje możliwości urządzenia: sensory i funkcje wraz z callbackami")
         ContainerDb(nvs, "Pamięć nieulotna", "Zephyr ZMS", "Odczyt i zapis do pamięci nieulotnej urządzenia")
     }
 
@@ -1006,16 +1006,15 @@ C4Container
   caption: [Diagram kontenerów urządzenia brzegowego],
 )
 
-Aby zrozumieć istotę wytworzonego modułu należy pokrótce opisać jego działanie.
-Moduł opiera się na możliwościach (_capabilities_) urządzenia, które należy
+Aby zrozumieć istotę wytworzonego frameworku należy pokrótce opisać jego działanie.
+Framework opiera się na możliwościach (_capabilities_) urządzenia, które należy
 zdefiniować w aplikacji Zephyr. Możliwości urządzenia zostały podzielone na
 funkcje oraz sensory. Funkcje mogą być jakimkolwiek zdefiniowanym przez
 użytkownika działaniem programu, może być to zarówno fizyczne działanie
 aktuatora lub abstrakcyjne działanie w kodzie. Sensory z kolei opierają się na
-okresowym raportowaniu wskazanej wartości (nie musi to być fizyczny odczyt z
-sensora). Po zdefiniowaniu możliwości urządzenia należy połączyć się do sieci
-LoRaWAN oraz uruchomić główną pętlę biblioteki udostępnianej przez moduł,
-przekazując jej obiekt możliwości.
+okresowym raportowaniu wskazanej wartości. Po zdefiniowaniu możliwości
+urządzenia należy połączyć się do sieci LoRaWAN oraz uruchomić główną pętlę
+biblioteki udostępnianej przez framework, przekazując jej obiekt możliwości.
 #figure(
   ```c
     capabilities_init(&capabilities, "food_dispenser", DEVICE_CLASS_A);
@@ -1044,22 +1043,21 @@ przekazując jej obiekt możliwości.
 
 W ten sposób wytworzony system nie wymaga od użytkownika wchodzenia w szczegóły
 implementacyjne, a jedynie dołączenia własnego urządzenia do systemu za pomocą
-kilku intuicyjnych funkcji udostępnionych przez moduł.
+kilku intuicyjnych funkcji udostępnionych przez framework.
 #pagebreak()
-==== Architektura modułu integracyjnego
+==== Architektura frameworku
 #let edge-component-source = ```mermaid
 C4Component
 
-    Container_Ext(app, "Aplikacja urządzenia", "Aplikacja Zephyr", "Definiuje możliwości urządzenia: sensory i funkcje wraz z callbackami")
+    Container(app, "Oprogramowanie urządzenia", "Aplikacja Zephyr", "Definiuje możliwości urządzenia: sensory i funkcje wraz z callbackami")
     ContainerDb(zms, "Pamięć nieulotna", "Zephyr ZMS")
-    Container(zlw, "Stos LoRaWAN Zephyr", "Zephyr LoRaWAN", "Warstwa radiowa i MAC")
 
-    Container_Boundary(fw, "Moduł integracyjny") {
-        Component(cap, "capabilities", "Podmoduł capabilities", "Obiekt możliwości: raporty (uplink) i funkcje (downlink)")
+    Container_Boundary(fw, "Framework") {
+        Component(cap, "Capabilities", "Podmoduł capabilities", "Obiekt możliwości: raporty (uplink) i funkcje (downlink)")
         Component(loris, "loris", "Podmoduł loris", "Środowisko wykonawcze modułu")
-        Component(lorawan, "lorawan", "Podmoduł lorawan", "Komunikacja LoRaWAN")
-        Component(nvs, "nvs", "Podmoduł nvs", "Zapis i odczyt w pamięci nieulotnej urządzenia")
-        Component(codec, "codec", "Podmoduł codec", "Serializacja i deserializacja wiadomości")
+        Component(nvs, "NVS", "Podmoduł nvs", "Zapis i odczyt w pamięci nieulotnej urządzenia")
+        Component(lorawan, "LoRaWAN", "Podmoduł lorawan", "Odpowiada za komunikację LoRaWAN")
+        Component(codec, "Protobuf codec", "Podmoduł codec", "Serializacja i deserializacja wiadomości")
     }
 
     Rel(app, cap, "Definiuje możliwości urządzenia", "capabilities API")
@@ -1068,23 +1066,24 @@ C4Component
     Rel(loris, codec, "Koduje i dekoduje wiadomości", "codec API")
     BiRel(loris, lorawan, "Nadaje uplinki, odbiera downlinki", "lorawan API")
     Rel(loris, nvs, "Zapisuje i odczytuje stan", "nvs API")
-    Rel(lorawan, zlw, "Korzysta ze stosu", "LoRaMAC API")
     Rel(nvs, zms, "Zapisuje dane", "ZMS API")
+    Rel(app, lorawan, "Łączy się do sieci LoRaWAN", "ZMS API")
 
     UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
 ```
 #mermaid-figure(
   edge-component-source,
   profile: diagrams,
-  caption: [Diagram komponentów modułu integracyjnego],
+  caption: [Diagram komponentów frameworku integracyjnego],
 )
-Architektura modułu integracyjnego opiera się na przepływie danych między
-podmodułami, na które został podzielony framework. Każdy podmoduł odpowiada za
-daną funkcjonalność modułu, udostępniając interfejsy gotowe do wykorzystania w
+Silnik frameworku opiera się na przepływie danych między podmodułami, na
+które został podzielony framework. Każdy podmoduł odpowiada za daną
+funkcjonalność frameworka, udostępniając interfejsy gotowe do wykorzystania w
 ramach ich integracji. Wspomniana architektura pozwoliła na niezależny od
 siebie rozwój oraz testy jednostkowe w obrębie pojedynczego podmodułu.
 Rezultatem były przetestowane, gotowe do integracji podmoduły, z których
 wyszczególniono:\
+
 ===== `loris`
 //TODO: Diagram podmodułu loris
 //#figure()
@@ -1143,32 +1142,6 @@ narzutem rzędu 7~KB pamięci nieulotnej i 1~KB pamięci operacyjnej oraz domyś
 nie wykorzystuje dynamicznej alokacji pamięci, co eliminuje ryzyko fragmentacji
 sterty.
 
-=== Aplikacja urządzenia
-
-#let edge-container-source = ```mermaid
-C4Container
-
-    System_Ext(gateway, "Bramka LoRaWAN", "Odbiera ramki radiowe i przekazuje je do serwera sieciowego")
-    System_Boundary(b1, "Urządzenie brzegowe") {
-        Container_Ext(loris, "Moduł integracyjny", "Moduł Zephyr", "Zarządza urządzeniem w systemie")
-        Container(app, "Aplikacja urządzenia", "Aplikacja Zephyr", "Definiuje możliwości urządzenia: sensory i funkcje wraz z callbackami")
-        ContainerDb_Ext(nvs, "Pamięć nieulotna", "Zephyr ZMS", "Odczyt i zapis do pamięci nieulotnej urządzenia")
-    }
-
-    Rel(app, loris, "Rejestruje możliwości, korzysta z bilbioteki frameworku")
-    Rel(loris, app, "Wywołuje callbacki sensorów i funkcji")
-    BiRel(loris, gateway, "Uplinki / downlinki", "LoRaWAN")
-    Rel(loris, nvs, "Zapisuje i odczytuje stan")
-
-    UpdateLayoutConfig($c4ShapeInRow="2", $c4BoundaryInRow="1")
-```
-
-#mermaid-figure(
-  edge-container-source,
-  profile: diagrams,
-  caption: [Diagram kontenerów urządzenia brzegowego],
-)
-#todo("Opis aplikacji urządzenia")
 
 // #TODO: opisać rozmaite wzorce projektowe tu wykorzystane np. komunikacja
 // między wątkami, semafory, protobuf jako protokół komunikacji projektowy (to
