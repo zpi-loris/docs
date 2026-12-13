@@ -149,7 +149,7 @@ powodu liczba rozwiązań opartych na LoRa jest wciąż ograniczona. Wśród
 rozwiązań publicznych i otwartoźródłowych największe znaczenie mają The Things
 Network oraz ChirpStack, z którego skorzystano w pracy.
 
-The Things Network to społecznościowa sieć LoRaWAN, uruchomiona w 2015 roku w
+The Things Network (TTN) to społecznościowa sieć LoRaWAN, uruchomiona w 2015 roku w
 Amsterdamie. Jej użytkownicy samodzielnie instalują bramki, które współdzielą z
 innymi, dzięki czemu tworzą wspólną infrastrukturę. Za warstwę serwerową
 odpowiada The Things Stack, rozwijany przez firmę The Things Industries.
