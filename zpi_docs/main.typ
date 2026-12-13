@@ -1647,7 +1647,6 @@ bloków opisano w @implementacja[rozdziale].
   TriggerCompilerBase <|-- SensorTriggerCompiler : inherits
   TimeTriggerCompiler ..> TimeTriggerDto : compiles
   SensorTriggerCompiler ..> SensorTriggerDto : compiles
-  SensorTriggerCompiler ..> TriggerType : uses
   ```,
 )<trigger_class>
 
@@ -1690,7 +1689,6 @@ bloków opisano w @implementacja[rozdziale].
   ConditionCompilerBase <|-- SensorConditionCompiler : inherits
   TimeConditionCompiler ..> TimeConditionDto : compiles
   SensorConditionCompiler ..> SensorConditionDto : compiles
-  SensorConditionCompiler ..> ConditionType : uses
   ```,
 )<condition_class>
 
