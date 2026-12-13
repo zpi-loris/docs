@@ -202,6 +202,11 @@ składają się:
     [Wiadomość przesyłana od urządzenia końcowego
       do serwera aplikacji],
 
+    [*ramka LoRaWAN*],
+    [ramka],
+    [Wiadomość przesyłana w ramach sieci LoRaWAN. Może być uplinkiem albo
+      downlinkiem],
+
     [*Automatyzacja*],
     [],
     [Autonomiczna i konfigurowalna logika biznesowa wyzwalana zdarzeniem w
@@ -1458,8 +1463,40 @@ urządzenia przez najlepszą dostępną bramkę, zgodnie z klasą urządzenia.
 )<chirpstack_container>
 
 
+#pagebreak()
 == Bramka LoRaWAN
-#todo("Bramka LoRaWAN")
+Bramka LoRaWAN pośredniczy w wymianie ramek pomiędzy urządzeniami końcowymi a
+ChirpStackiem. Do poprawnego działania systemu wymagane jest wdrożenie
+przynajmniej jednej bramki, przy czym zwiększanie zasięgu sieci odbywa się
+poprzez dodawanie kolejnych jednostek.
+
+
+W projekcie przyjęto architekturę bramki opartą na ekosystemie ChirpStack, którą
+można uruchomić na dowolnej platformie sprzętowej wyposażonej w wielokanałowy
+moduł koncentratora LoRa (układ firmy Semtech z serii SX130x). Elementy
+składowe takiej bramki oraz ich funkcje przedstawiono na
+@diagram_bramki[diagramie].
+
+#mermaid-figure(
+  profile: diagrams,
+  caption: [Warstwa druga modelu C4 dla bramki LoRaWAN],
+  ```mermaid
+  C4Container
+      System_Boundary(b1, "Bramka LoRaWAN") {
+        Container(mqtt, "ChirpStack MQTT Forwarder", "Demon systemowy", "Przesyła ramki pomiędzy koncentratorem a ChirpStackiem")
+        Container(conc, "ChirpStack Concentratord", "Demon systemowy", "Przesyła ramki pomiędzy układem Semtech a MQTT Forwarderem")
+        Container(semtech, "Układ Semtech", "SX130x", "Odbiera i nadaje ramki za pomocą technologii LoRa")
+      }
+
+      System_Ext(sc, "ChirpStack")
+      System_Ext(dev, "Urządzenia brzegowe")
+
+      BiRel(mqtt, conc, "Przesyłanie ramek", "IPC")
+      BiRel(conc, semtech, "Odbieranie i nadawanie ramek", "SPI / USB")
+      BiRel(semtech, dev, "Transmisja radiowa ramek", "LoRa")
+      BiRel(mqtt, sc, "Przesyłanie ramek", "MQTT")
+  ```,
+)<diagram_bramki>
 
 #pagebreak()
 == Urządzenia brzegowe
