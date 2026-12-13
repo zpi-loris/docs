@@ -2123,220 +2123,255 @@ Wytworzenie oprogramowania składało się z następujących kroków#footnote[Cz
 1. Pobranie RTOS Zephyr zgodnie z dokumentacją systemu @zephyr_getting_started,
 2. Utworzenie nowej aplikacji Zephyr,
 3. Pobranie repozytorium systemu _loris_,
-4. Dołączenie modułu `loris` do aplikacji za pomocą poniższego pliku
-  `CMakeLists.txt`:
-  ```cmake
-  cmake_minimum_required(VERSION 3.28.0)
+4. Dołączenie modułu `loris` do aplikacji za pomocą pliku `CMakeLists.txt`
+  przedstawionego na @monitor_cmake[listingu].
+  #figure(caption: [Zawartość pliku `CMakeLists.txt` dołączającego moduł `loris`.])[
+    ```cmake
+    cmake_minimum_required(VERSION 3.28.0)
 
-  list(APPEND EXTRA_ZEPHYR_MODULES
-    # ścieżka do modułu libloris w pobranym repozytorium
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../modules/libloris/ 
-  )
+    list(APPEND EXTRA_ZEPHYR_MODULES
+      # ścieżka do modułu libloris w pobranym repozytorium
+      ${CMAKE_CURRENT_SOURCE_DIR}/../../modules/libloris/ 
+    )
 
-  find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
+    find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 
-  project(
-    plant_monitor
-    VERSION 1.0
-    DESCRIPTION "Plant monitor"
-    LANGUAGES C
-  )
+    project(
+      plant_monitor
+      VERSION 1.0
+      DESCRIPTION "Plant monitor"
+      LANGUAGES C
+    )
 
-  target_sources(app PRIVATE src/main.c)
-  ```
-5. Włączenie modułu za pomocą pliku konfiguracji `prj.conf`:
-  ```ini
-  CONFIG_LORIS=y
-  CONFIG_LORIS_RECONNECT_INTERVAL=10
-  CONFIG_LORA=y
-  CONFIG_LORAWAN=y
-  CONFIG_LORAWAN_SYSTEM_MAX_RX_ERROR=100
-  CONFIG_LORAWAN_REGION_EU868=y
-  CONFIG_MIN_HEAP=y
-  CONFIG_ZMS=y
-  CONFIG_FLASH=y
-  CONFIG_FLASH_MAP=y
-  CONFIG_MAIN_STACK_SIZE=16384
-  CONFIG_IDLE_STACK_SIZE=2048
-  CONFIG_ISR_STACK_SIZE=2048
+    target_sources(app PRIVATE src/main.c)
+    ```
+  ]<monitor_cmake>
 
-  CONFIG_PM=y
-  CONFIG_PM_DEVICE=y
-  CONFIG_PM_LOG_LEVEL_DBG=y
-  CONFIG_COUNTER=y
+5. Włączenie wymaganych modułów za pomocą pliku konfiguracji `prj.conf`
+  przedstawionego na @monitor_conf[listingu].
+  #figure(caption: [Fragment pliku `pjr.conf` odpowiedzialny za włączenie modułu
+    `loris` oraz modułów do obsługi brzęczka i sondy.])[
 
-  # włączenie modułów potrzebnych do obsługi brzęczka i sondy
-  CONFIG_BUZZER=y
-  CONFIG_BUZZER_GPIO=y
+    ```ini
+    CONFIG_LORIS=y
+    CONFIG_LORIS_RECONNECT_INTERVAL=10
+    CONFIG_LORA=y
+    CONFIG_LORAWAN=y
+    CONFIG_LORAWAN_SYSTEM_MAX_RX_ERROR=100
+    CONFIG_LORAWAN_REGION_EU868=y
+    CONFIG_MIN_HEAP=y
+    CONFIG_ZMS=y
+    CONFIG_FLASH=y
+    CONFIG_FLASH_MAP=y
+    CONFIG_MAIN_STACK_SIZE=16384
+    CONFIG_IDLE_STACK_SIZE=2048
+    CONFIG_ISR_STACK_SIZE=2048
 
-  CONFIG_SENSOR=y
-  CONFIG_W1=y
-  CONFIG_W1_NET=y
+    CONFIG_PM=y
+    CONFIG_PM_DEVICE=y
+    CONFIG_PM_LOG_LEVEL_DBG=y
+    CONFIG_COUNTER=y
 
-  # reszta ustawień, specyficzna dla danego urządzenia
-  # ...
-  ```
+    # włączenie modułów potrzebnych do obsługi brzęczka i sondy
+    CONFIG_BUZZER=y
+    CONFIG_BUZZER_GPIO=y
+
+    CONFIG_SENSOR=y
+    CONFIG_W1=y
+    CONFIG_W1_NET=y
+
+    # reszta ustawień, specyficzna dla danego urządzenia
+    # ...
+    ```
+  ]<monitor_conf>
+
 6. Zdefiniowanie konfiguracji sprzętowej urządzenia -- zwłaszcza modułu LoRa --
-  w pliku `app.overlay`:
-  ```c
-  &spi3 {
-    status = "okay";
-    cs-gpios = <&gpio0 5 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
-
-    sx1276: lora@0 {
-      compatible = "semtech,sx1276";
-      reg = <0>;
-
-      reset-gpios = <&gpio0 21 GPIO_ACTIVE_LOW>;
-
-      dio-gpios = <&gpio0 16 (GPIO_PULL_DOWN | GPIO_ACTIVE_HIGH)>,
-        <&gpio0 17 (GPIO_PULL_DOWN | GPIO_ACTIVE_HIGH)>;
-      spi-max-frequency = <1000000>;
-      power-amplifier-output = "pa-boost";
-    };
-  };
-
-  // przykład konfiguracji brzęczka oraz sondy temperatury
-  / {
-    aliases {
-      lora0 = &sx1276;
-      soil-temp-sensor = &soil_ds18b20;
-      buzzer = &buzzer;
-    };
-
-    buzzer: buzzer {
-      compatible = "gpio-buzzer";
-      gpios = <&gpio1 0 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
-    };
-
-    w1_bus: w1-bus {
-      compatible = "zephyr,w1-gpio";
-      gpios = <&gpio1 1 (GPIO_ACTIVE_HIGH | GPIO_OPEN_DRAIN)>;
+  w pliku `app.overlay`. Wybrany fragment pliku zawiera @monitor_dto[listing].
+  #figure(caption: [Fragment pliku `app.overlay` definiujące potrzebną
+    konfigurację sprzętową.])[
+    ```c
+    &spi3 {
       status = "okay";
+      cs-gpios = <&gpio0 5 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
 
-      soil_ds18b20: soil_ds18b20 {
-        compatible = "maxim,ds18b20";
-        family-code = <0x28>;
-        resolution = <12>;
-        status = "okay";
+      sx1276: lora@0 {
+        compatible = "semtech,sx1276";
+        reg = <0>;
+
+        reset-gpios = <&gpio0 21 GPIO_ACTIVE_LOW>;
+
+        dio-gpios = <&gpio0 16 (GPIO_PULL_DOWN | GPIO_ACTIVE_HIGH)>,
+          <&gpio0 17 (GPIO_PULL_DOWN | GPIO_ACTIVE_HIGH)>;
+        spi-max-frequency = <1000000>;
+        power-amplifier-output = "pa-boost";
       };
     };
-  };
 
-  // reszta konfiguracji sprzętowej układu
-  // ...
-  ```
+    // przykład konfiguracji brzęczka oraz sondy temperatury
+    / {
+      aliases {
+        lora0 = &sx1276;
+        soil-temp-sensor = &soil_ds18b20;
+        buzzer = &buzzer;
+      };
+
+      buzzer: buzzer {
+        compatible = "gpio-buzzer";
+        gpios = <&gpio1 0 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+      };
+
+      w1_bus: w1-bus {
+        compatible = "zephyr,w1-gpio";
+        gpios = <&gpio1 1 (GPIO_ACTIVE_HIGH | GPIO_OPEN_DRAIN)>;
+        status = "okay";
+
+        soil_ds18b20: soil_ds18b20 {
+          compatible = "maxim,ds18b20";
+          family-code = <0x28>;
+          resolution = <12>;
+          status = "okay";
+        };
+      };
+    };
+
+    // reszta konfiguracji sprzętowej układu
+    // ...
+    ```
+  ]<monitor_dto>
+
 7. Zdefiniowanie funkcji obsługujących czujniki oraz funkcje w pliku
-  `src/main.c`. Przykład obsługi sondy temperatury:
-  ```c
-  static const struct device* soil_temp_sensor =
-    DEVICE_DT_GET(DT_ALIAS(soil_temp_sensor));
+  `src/main.c`. Przykład obsługi sondy temperatury przedstawia
+  @monitor_sonda[listing].
+  #figure(caption: [Funkcje obsługujące sondę temperatury w pliku
+    `src/main.c`.])[
+    ```c
+    static const struct device* soil_temp_sensor =
+      DEVICE_DT_GET(DT_ALIAS(soil_temp_sensor));
 
-  bool read_temp(const struct device* dev, struct sensor_value* out) {
-    if (sensor_sample_fetch_chan(dev, SENSOR_CHAN_AMBIENT_TEMP) != 0) {
-      return false;
+    bool read_temp(const struct device* dev, struct sensor_value* out) {
+      if (sensor_sample_fetch_chan(dev, SENSOR_CHAN_AMBIENT_TEMP) != 0) {
+        return false;
+      }
+
+      if (sensor_channel_get(dev, SENSOR_CHAN_AMBIENT_TEMP, out) != 0) {
+        return false;
+      }
+
+      return true;
     }
 
-    if (sensor_channel_get(dev, SENSOR_CHAN_AMBIENT_TEMP, out) != 0) {
-      return false;
-    }
+    result_t report_soil_temp(report_t* out, sensor_t* sensor) {
+      set_info_led(0, 80, 0);
 
-    return true;
-  }
+      struct sensor_value sensor_value;
+      float value;
+      if (!read_temp(soil_temp_sensor, &sensor_value)) {
+        set_info_led(0, 0, 0);
+        return ERROR;
+      }
+      value = sensor_value_to_float(&sensor_value);
 
-  result_t report_soil_temp(report_t* out, sensor_t* sensor) {
-    set_info_led(0, 80, 0);
-
-    struct sensor_value sensor_value;
-    float value;
-    if (!read_temp(soil_temp_sensor, &sensor_value)) {
+      *out = (report_t){ .sensor_id = sensor->id,
+                         .which_value = REPORT_VALUE_FLOAT,
+                         .value.float_val = value };
       set_info_led(0, 0, 0);
-      return ERROR;
+      return OK;
     }
-    value = sensor_value_to_float(&sensor_value);
+    ```
+  ]<monitor_sonda>
 
-    *out = (report_t){ .sensor_id = sensor->id,
-                       .which_value = REPORT_VALUE_FLOAT,
-                       .value.float_val = value };
-    set_info_led(0, 0, 0);
-    return OK;
-  }
-  ```
+  Przykład obsługi brzęczka został przedstawiony na  @monitor_brzeczek[listingu].
+  #figure(caption: [Funkcje obsługujące brzęczek w pliku `src/main.c`])[
+    ```c
+    static const struct device* buzzer = DEVICE_DT_GET(DT_ALIAS(buzzer));
 
-  Przykład obsługi brzęczka:
-  ```c
-  static const struct device* buzzer = DEVICE_DT_GET(DT_ALIAS(buzzer));
+    result_t function_buzz_beep(void* v_msecs) {
+      int32_t msecs = *(int32_t*)v_msecs;
+      if (msecs < 0) {
+        LOG_WRN("Invalid beep time: %d - smaller than 0", msecs);
+        return ERROR;
+      }
 
-  result_t function_buzz_beep(void* v_msecs) {
-    int32_t msecs = *(int32_t*)v_msecs;
-    if (msecs < 0) {
-      LOG_WRN("Invalid beep time: %d - smaller than 0", msecs);
-      return ERROR;
+      buzzer_beep(buzzer, msecs);
+      k_sleep(K_MSEC(msecs));
+      return OK;
     }
+    ```
+  ]<monitor_brzeczek>
 
-    buzzer_beep(buzzer, msecs);
-    k_sleep(K_MSEC(msecs));
-    return OK;
-  }
-  ```
 8. Konfiguracja i dołączenie do sieci LoRaWAN w pętli głównej w pliku
-  `src/main.c`:
-  ```c
-  uint8_t dev_eui[] = LORAWAN_DEV_EUI;
-  uint8_t join_eui[] = LORAWAN_JOIN_EUI;
-  uint8_t app_key[] = LORAWAN_APP_KEY;
+  `src/main.c`. Proces ten został przedstawiony na @monitor_lora[listingu].
+  #figure(caption: [Proces konfiguracji i dołączenia do sieci LoRaWAN na
+    urządzeniu brzegowym])[
+    ```c
+    uint8_t dev_eui[] = LORAWAN_DEV_EUI;
+    uint8_t join_eui[] = LORAWAN_JOIN_EUI;
+    uint8_t app_key[] = LORAWAN_APP_KEY;
 
-  lr_lw_join_otaa_config_t cfg = {
-    .dev_eui = dev_eui,
-    .join_eui = join_eui,
-    .app_key = app_key,
-    .nwk_key = app_key,
-  };
+    lr_lw_join_otaa_config_t cfg = {
+      .dev_eui = dev_eui,
+      .join_eui = join_eui,
+      .app_key = app_key,
+      .nwk_key = app_key,
+    };
 
-  while (lr_lw_join_otaa(&cfg, LORAWAN_REGION_EU868) != LR_LW_OK) {
-    k_sleep(K_SECONDS(REJOIN_RETRY_SECONDS));
-  }
+    while (lr_lw_join_otaa(&cfg, LORAWAN_REGION_EU868) != LR_LW_OK) {
+      k_sleep(K_SECONDS(REJOIN_RETRY_SECONDS));
+    }
 
-  if (lr_lw_set_datarate(LORAWAN_DR_5) != LR_LW_OK) {
-    LOG_ERR("Failed to set datarate!");
-  }
-  ```
+    if (lr_lw_set_datarate(LORAWAN_DR_5) != LR_LW_OK) {
+      LOG_ERR("Failed to set datarate!");
+    }
+    ```
+  ]<monitor_lora>
+
 9. Inicjalizacja frameworku i podpięcie czujników oraz funkcji w pętli głównej w
-  pliku `src/main.c`; przykład dla brzęczka i sondy:
-  ```c
-  capabilities_t capabilities;
+  pliku `src/main.c`. Przykład dla brzęczka i sondy zawiera
+  @monitor_capabilities[listing].
+  #figure(caption: [Proces inicjializacji frameworku i dodania brzęczka oraz
+    sondy])[
+    ```c
+    capabilities_t capabilities;
 
-  capabilities_init(&capabilities, "plant-monitor", DEVICE_CLASS_A);
-  capabilities_add_sensor(
-      &capabilities,
-      "Soil temp sensor",
-      "Measures the temperature of the soil",
-      SENSOR_VALUE_TYPE_FLOAT,
-      SENSOR_SEMANTICS_TEMPERATURE,
-      "C",
-      &report_soil_temp,
-      60
-  );
+    capabilities_init(&capabilities, "plant-monitor", DEVICE_CLASS_A);
+    capabilities_add_sensor(
+        &capabilities,
+        "Soil temp sensor",
+        "Measures the temperature of the soil",
+        SENSOR_VALUE_TYPE_FLOAT,
+        SENSOR_SEMANTICS_TEMPERATURE,
+        "C",
+        &report_soil_temp,
+        60
+    );
 
-  capabilities_add_function(
-      &capabilities,
-      "Beep for n msecs",
-      "Buzzer beep",
-      FUNC_ARG_TYPE_INT,
-      &function_buzz_beep
-  );
-  ```
-10. Wywołanie głównej pętli frameworku w pętli głównej w pliku `src/main.c`:
-  ```c
-  lr_start(&capabilities);
-  ```
+    capabilities_add_function(
+        &capabilities,
+        "Beep for n msecs",
+        "Buzzer beep",
+        FUNC_ARG_TYPE_INT,
+        &function_buzz_beep
+    );
+    ```
+  ]<monitor_capabilities>
+10. Wywołanie głównej pętli frameworku w pętli głównej w pliku `src/main.c`.
+  Odpowiedzialny za to fragment kodu przedstawiony został na
+  @monitor_main_loop[listingu].
+  #figure(caption: [Wywołanie głównej pętli frameworku na urządzeniu
+    brzegowym])[
+    ```c
+    lr_start(&capabilities);
+    ```
+  ]<monitor_main_loop>
 11. Zbudowanie aplikacji i wgranie jej na mikrokontroler za pomocą poleceń w
-  powłoce:
-  ```bash
-  # w katalogu aplikacji
-  west build -p always -b "doit_esp32_devkit_v1/esp32/procpu" 
-  west flash
-  ```
+  powłoce. Polecenia w odpowiedniej kolejności zawiera @monitor_flash[listing].
+  #figure(caption: [Zbudowanie i wgranie aplikacji na urządzenie brzegowe])[
+    ```bash
+    # w katalogu aplikacji
+    west build -p always -b "doit_esp32_devkit_v1/esp32/procpu" 
+    west flash
+    ```
+  ]<monitor_flash>
 
 Po udanym wgraniu skompilowanego oprogramowania na mikrokontroler urządzenie
 jest gotowe do pracy w systemie _loris_.
