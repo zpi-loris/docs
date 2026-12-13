@@ -2923,8 +2923,8 @@ dotnet run
 ===== Konfiguracja aplikacji
 
 Plik z przykładowymi ustawieniami znajduje się pod ścieżką
-`appsettings.Development.example.json`. Po konfiguracji plik należy skopiować i
-zapisać pod nazwą `appsettings.Development.json`.
+`appsettings.Development.example.json`. *Po konfiguracji plik należy skopiować i
+zapisać pod nazwą `appsettings.Development.json`*.
 ```json
 {
   "Logging": {
@@ -2968,6 +2968,42 @@ zapisać pod nazwą `appsettings.Development.json`.
   }
 }
 ```
+
+- *`Kestrel.Endpoints.Http.Url`* -- _Wymagany_ -- Określa adres i port na którym serwer webowy
+  będzie nasłuchiwał zapytań HTTP. Adres `0.0.0.0` oznacza wszystkie adresy.
+- *`ConnectionStrings.Timescale`* -- _Wymagany_ -- Ciąg znaków uwierzytelniający połączenie z
+  bazą danych. Dla przykładowej konfiguracji bazy danych z pliku
+  `docker-compose.yml` jest równy:
+  `Host=localhost;Port=6543;Database=loris;Username=postgres;Password=password`
+- *`ChirpStack`*
+  - *`Integration`*
+    - *`Host`* -- _Wymagany_ -- Adres brokera MQTT Serwera ChirpStack
+    - *`Port`* -- (_1883_) -- Port brokera MQTT Serwera ChirpStack
+    - *`ApplicationId`* -- Id aplikacji ChirpStack dla zaawansowanych wdrożeń
+    - *`ReconnectInterval`* -- (_5_) -- Czas (w sekundach) oczekiwania na
+      ponowną próbę połączenia do brokera w przypadku niepowodzenia.
+    - *`ConnectTimeout`* -- (_5_) -- Limit czasu (w sekundach) łączenia do brokera. Po upłynięciu próba zostanie przerwana, i ponowiona po _ReconnectInterval_ s.
+  - *`DeviceService`*
+    - *`Host`* -- _Wymagany_ -- Adres IP lub domena, pod którą dostępne jest API
+      Serwera ChirpStack.
+    - *`ApiToken`* -- _Wymagany_ -- Token API służący do autoryzacji operacji na
+      Tenancie ChirpStack. Można go uzyskać z CLI lub interfejsu webowego ChirpStack.
+    - *`Port`* -- (_8080_) -- Port API Serwera ChirpStack
+    - *`Downlink`*
+      - *`RetryCount`* -- (_3_) -- Liczba ponownych prób wysłania niepotwierdzonej
+        wiadomości downlink.
+- *`JwtSettings`* -- Wartości z pliku `appsettings.Development.example.json` są
+  gotowe do użycia w omawianym środowisku.
+  - *`Key`* -- _Wymagany_ -- Klucz tajny o długości co najmniej 256 bitów. W
+    środowisku deweloperskim wczytywany z appsettings, na produkcji zostanie
+    zastąpiony bezpieczniejszym rozwiązaniem.
+  - *`Issuer`* -- _Wymagany_ -- Wystawca tokenu JWT (claim `iss` z RFC 7519).
+  - *`Audience`* -- _Wymagany_ -- Odbiorcy, dla których przeznaczony jest token JWT
+    (claim `aud` z RFC 7519).
+  - *`ExpiryMinutes`* -- _Wymagany_ -- Czas ważności tokenu (w minutach). Ze względów
+    bezpieczeństwa powinien być krótki.
+
+
 
 
 
