@@ -4,8 +4,8 @@
     nadzoru \ upraw rolniczych  bazujących na technologii LoRa],
   acronym: "loris",
   edition: "2026",
-  project_logo: image("./assets/loris_logo.png", width: 2cm),
-  zpi_logo: image("./assets/ZPI-Day-cmyk.pdf", width: 2cm),
+  project-logo: image("./assets/loris_logo.png", width: 2cm),
+  zpi-day-logo: image("./assets/ZPI-Day-cmyk.pdf", width: 2cm),
   lang: "pl",
   abstract: [Jednym z głównych problemów nadzoru i automatyzacji upraw
     rolniczych jest ograniczona możliwość komunikacji oraz brak dostępu do
@@ -27,9 +27,8 @@
     "Jan Kubów",
     "Karol Wołkowski",
   ),
-  supervisor: "Piotr Jóźwiak",
+  mentor: "Piotr Jóźwiak",
 )
-#set cite(style: "gb-7714-2015-numeric")
 #show link: underline
 
 = Wstęp
@@ -187,18 +186,16 @@ dźwiękowego:
 - LEDy w kolorach: zielonym, żółtym i czerwonym,
 - brzęczek.
 
-W celu zabezpieczenia urządzenia została również wytworzona obudowa w technologii druku 3D.
+W celu zabezpieczenia urządzenia została również wytworzona obudowa w
+technologii druku 3D.
 #align(center)[
-  #figure(
-    supplement: [Rysunek],
-    caption: [Układ monitora (po lewej); w obudowie (po prawej)],
-  )[
-    #columns(2)[
-      #image("assets/placeholder.svg")
-      #colbreak()
-      #image("assets/placeholder.svg")
-    ]
-  ]
+  #figure(caption: [Monitor roślin bez pokrywy (po lewej); w pełnej obudowie (po prawej)])[
+    #grid(
+      columns: 2,
+      gutter: 1em,
+      image("assets/monitor_bez_pokrywy.webp"), image("assets/monitor.webp"),
+    )
+  ]<obudowa_monitor>
 ]
 
 ==== Irygator roślin
@@ -221,16 +218,13 @@ pompy perystaltycznej na określony czas. Do urządzenia, podobnie jak w przypad
 monitora, również została zaprojektowana obudowa.
 
 #align(center)[
-  #figure(
-    supplement: [Rysunek],
-    caption: [Układ irygatora (po lewej); w obudowie (po prawej)],
-  )[
-    #columns(2)[
-      #image("assets/placeholder.svg")
-      #colbreak()
-      #image("assets/placeholder.svg")
-    ]
-  ]
+  #figure(caption: [Irygotar bez pokrywy (po lewej); w pełnej obudowie (po prawej)])[
+    #grid(
+      columns: 2,
+      gutter: 1em,
+      image("assets/irygator_bez_pokrywy.webp"), image("assets/irygator.webp"),
+    )
+  ]<obudowa_irygatora>
 ]
 
 == Bramka LoRaWAN
@@ -250,12 +244,15 @@ technologii 3D obudowa do komputera bramki. Autorski projekt uwzględnia potrzeb
 komunikacji radiowej LoRa oraz systemu GPS wykorzystywanego przez
 LoRaWAN@lorawan_spec.
 
-#align(center)[ #figure(
-    supplement: [Rysunek],
-    caption: [Wytworzona obudowa komputera bramki],
-  )[
-    #image("assets/placeholder.svg", width: 50%)
-  ]
+#align(center)[
+  #figure(caption: [Bramka bez pokrywy (po lewej); bramka w pełnej obudowie (po
+    prawej)])[
+    #grid(
+      columns: 2,
+      gutter: 1em,
+      image("assets/bramka_bez_pokrywy.webp"), image("assets/bramka.webp"),
+    )
+  ]<obudowa_bramki>
 ]
 
 // TODO: wymyślić lepszą nazwę

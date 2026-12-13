@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0" page-range-format="expanded" default-locale="en-US">
+  <info>
+    <title>ZPI plain (BibTeX plain look-alike)</title>
+    <id>http://www.zotero.org/styles/zpi-plain</id>
+    <updated>2026-12-13T00:00:00+00:00</updated>
+  </info>
+  <locale xml:lang="pl">
+    <terms>
+      <term name="and">and</term>
+      <term name="editor" form="long">
+        <single>editor</single>
+        <multiple>editors</multiple>
+      </term>
+    </terms>
+  </locale>
+  <macro name="author">
+    <names variable="author">
+      <name and="text" delimiter=", " delimiter-precedes-last="contextual" initialize="false"/>
+    </names>
+  </macro>
+  <macro name="editor">
+    <names variable="editor">
+      <name and="text" delimiter=", " delimiter-precedes-last="contextual" initialize="false"/>
+      <label form="long" prefix=", " plural="contextual" suffix=","/>
+    </names>
+  </macro>
+  <macro name="year">
+    <date variable="issued">
+      <date-part name="year"/>
+    </date>
+  </macro>
+  <macro name="publisher">
+    <group delimiter=", ">
+      <text variable="publisher"/>
+      <text variable="publisher-place"/>
+      <text macro="year"/>
+    </group>
+  </macro>
+  <macro name="article">
+    <group delimiter=" ">
+      <text variable="title" suffix="."/>
+      <group suffix="." delimiter=", ">
+        <group>
+          <text variable="container-title" font-style="italic"/>
+          <group prefix=", ">
+            <text variable="volume"/>
+            <text variable="issue" prefix="(" suffix=")"/>
+            <text variable="page" prefix=":"/>
+          </group>
+        </group>
+        <text macro="year"/>
+      </group>
+    </group>
+  </macro>
+  <macro name="chapter">
+    <group delimiter=" ">
+      <text variable="title" suffix="."/>
+      <group delimiter=" " suffix=".">
+        <text value="In"/>
+        <text macro="editor"/>
+        <group delimiter=", ">
+          <text variable="container-title" font-style="italic"/>
+          <text variable="page" prefix="pages "/>
+        </group>
+      </group>
+      <group suffix=".">
+        <text macro="publisher"/>
+      </group>
+    </group>
+  </macro>
+  <macro name="book">
+    <group delimiter=" ">
+      <text variable="title" font-style="italic" suffix="."/>
+      <group suffix=".">
+        <text macro="publisher"/>
+      </group>
+    </group>
+  </macro>
+  <macro name="misc">
+    <group delimiter=" ">
+      <text variable="title" suffix="."/>
+      <group suffix=".">
+        <text variable="URL"/>
+      </group>
+      <choose>
+        <if variable="accessed">
+          <group prefix="Dostęp: " suffix=".">
+            <date variable="accessed" form="numeric" date-parts="year-month-day"/>
+          </group>
+        </if>
+        <else-if variable="note">
+          <text variable="note" suffix="."/>
+        </else-if>
+      </choose>
+    </group>
+  </macro>
+  <citation collapse="citation-number">
+    <sort>
+      <key variable="citation-number"/>
+    </sort>
+    <layout prefix="[" suffix="]" delimiter=", ">
+      <text variable="citation-number"/>
+    </layout>
+  </citation>
+  <bibliography hanging-indent="true" entry-spacing="0" et-al-min="99" et-al-use-first="98">
+    <sort>
+      <key macro="author"/>
+      <key variable="issued"/>
+      <key variable="title"/>
+    </sort>
+    <layout>
+      <text variable="citation-number" prefix="[" suffix="] "/>
+      <group delimiter=" ">
+        <text macro="author" suffix="."/>
+        <choose>
+          <if type="article-journal article-magazine article-newspaper" match="any">
+            <text macro="article"/>
+          </if>
+          <else-if type="chapter paper-conference entry-encyclopedia" match="any">
+            <text macro="chapter"/>
+          </else-if>
+          <else-if type="book thesis report" match="any">
+            <text macro="book"/>
+          </else-if>
+          <else>
+            <text macro="misc"/>
+          </else>
+        </choose>
+      </group>
+    </layout>
+  </bibliography>
+</style>
