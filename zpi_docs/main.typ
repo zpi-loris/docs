@@ -1533,21 +1533,128 @@ wszystkich endpointów.
 }
 
 ==== Engine
-Komponent silnika automatyzacji. Odpowiada za walidację oraz
-kompilację reguł automatyzacji, a także aplikowanie skompilowanych reguł w
-indeksie. Indeks to struktura w pamięci którą w całości zarządza silnik. Jest
-to typ słownikowy mapujący wyzwalacz na skompilowaną automatyzację. Silnik
-nasłuchuje na kanale zdarzeń wszystkie dostarczane wiadomości, a następnie
-odpytuje indeks o automatyzacje, które mają być przez dane zdarzenie wyzwolone.
-Dla każdej wyzwolonej automatyzacji silnik sprawdza warunki wykonania: filtry
-wyzwalacza oraz dodatkowe warunki. Dopiero po spełnieniu wszysktich warunków,
-silnik uruchamia skompilowaną delegatę akcji w celu wykonania automatyzacji.
-Dla każdej wyzwolonej automatyzacji silnik rejestruje powodzenie sprawdzanych
-warunków a także wynik podjętej akcji. Dla każdej z wyzwolonych automatyzacji
-tworzony jest wpis w dzienniku, którego zapis jest oddelegowywany do komponentu
-_Ingestion_, poprzez wpis na odpowiedni kanał.
+Komponent silnika automatyzacji. W autorskim silniku automatyzacji _loris_
+wyszczególniono następujące bloki składające się na automatyzację:
 
-#todo[Diagram silnika automatyzacji]
++ *Wyzwalacz* -- Wyzwalacz to warunek początkowy podjęcia ewaluacji
+  automatyzacji. Każda automatyzacja może posiadać listę wyzwalaczy. Każdy z
+  wyzwalaczy określa rodzaj zdarzenia, poprzez który automatyzacja ma się
+  wywołać, przy czym elementy tej listy są niezależne od siebie. Po
+  skompilowaniu reguł, dla każdego wyzwalacza tworzony jest wpis w indeksie.
+  Indeks to struktura w pamięci którą w całości zarządza silnik. Jest to typ
+  słownikowy mapujący wyzwalacz na skompilowaną automatyzację.
++ *Warunek* -- Warunek to opcjonalny blok w regule, który umożliwia budowę
+  bardziej złożonych automatyzacji. Każda automatyzacja może posiadać listę
+  warunków. Semantyka warunków jest zbliżona do wyzwalaczy, natomiast różnica
+  polega na tym, że warunki sprawdzane są dopiero po wyzwoleniu automatyzacji.
+  Każdy z listy warunków musi zostać spełniony aby automatyzacja została
+  ukończona wyzwoleniem akcji.
++ *Akcja* -- Akcja to rdzeń automatyzacji. Umożliwia wykonanie konkretnego
+  działania. Każda automatyzacja może posiadać listę akcji. Przy wyzwolonej
+  automatyzacji która spełniła wszystkie dodatkowe warunki, każdy obiekt z
+  listy akcji zostaje wywołany. Rezultat każdej wywołanej akcji jest zapisywany
+  (akcje mogą się nie powieść z przyczyn niezależnych od silnika).
+
+Wyszczególniono dwa obszary odpowiedzialności
+silnika, które możemy podzielić ze względu na miejsce oraz czas działania.
+
+Pierwszym obszarem działania jest potok przetwarzania reguł. Potok jest
+wywoływany na żądanie przez inne serwisy (np. serwis API). Do jego zadań
+zaliczyć można walidację oraz kompilację reguł automatyzacji, a także
+aplikowanie skompilowanych reguł w indeksie.
+
+Drugim obszarem działalności jest przetwarzanie zdarzeń w tle oraz wywoływanie
+automatyzacji. W tym obszarze silnik wykonuje operacje w pętli przez cały czas
+działania programu. Na @engine_events_flow[diagramie] przedstawiono przepływ
+danych w opisywanym obszarze działania.  Silnik nasłuchuje na kanale zdarzeń
+wszystkie dostarczane wiadomości, a następnie odpytuje indeks o automatyzacje,
+które mają być przez dane zdarzenie wyzwolone. Dla każdej wyzwolonej
+automatyzacji silnik sprawdza dodatkowe warunki wykonania. Każdy z warunków do
+ewaluacji ma przekazywany stan systemu (_StateCache_). Dopiero po spełnieniu
+wszystkich warunków, silnik uruchamia akcje zdefiniowane w automatyzacji. Dla
+każdej wyzwolonej automatyzacji silnik rejestruje powodzenie sprawdzanych
+warunków a także wynik podjętej akcji. Dla każdej wyzwolonej automatyzacji
+tworzony jest wpis w dzienniku, którego zapis jest oddelegowywany do komponentu
+_Ingestion_, poprzez wpis na kanał _DbWriteChannel_. Na
+@engine_events_sequence[diagramie] przedstawiono sekwencje działania konsumenta
+_EventChannelConsumer_ pokazując kolejne kroki działania.
+
+#mermaid-figure(
+  profile: diagrams,
+  caption: [Diagram przepływu danych w komponencie _Engine_ -- Pętla zdarzeń],
+  site-config: (layout: "dagre"),
+  ```
+  flowchart LR
+      subgraph ingestion["Ingestion - [Component]"]
+          event_channel["<b>EventChannel</b><br/>Buforowany kanał"]
+          db_channel["<b>DbWriteChannel</b><br/>Buforowany kanał"]
+      end
+
+      subgraph engine["Engine — [Component]"]
+          direction LR
+          event_consumer["<b>EventChannelConsumer</b><br/>Serwis<br/> w tle"]
+          index[("<b>Index</b><br/>Indeks automatyzacji")]
+      end
+
+      cache[("<b>StateCache</b><br/>Stan w pamięci")]
+
+      event_channel -->|"1. Wiadomości zdarzeń"| event_consumer
+      event_consumer -->|"2. Zapytanie o automatyzacje (klucz: zdarzenie)"| index
+      index -->|"3. Wyzwolone automatyzacje"| event_consumer
+      cache -->|"4. Stan do warunków"| event_consumer
+      event_consumer -->|"5. Zapis wykonania automatyzacji"| db_channel
+
+      classDef datastore fill:#438DD5,color:#FFFFFF
+      classDef component fill:#DBEAFE
+      class index,cache datastore
+      class event_consumer component
+
+      db_channel@{shape: das}
+      event_channel@{shape: das}
+  ```,
+)<engine_events_flow>
+
+#mermaid-figure(
+  profile: diagrams,
+  caption: [Diagram sekwencji konsumenta _EventChannelConsumer_ w komponencie _Engine_],
+  ```
+  sequenceDiagram
+      participant event_consumer as EventChannelConsumer
+      participant event_channel@{ "type" : "queue" } as EventChannel
+      participant index@{ "type" : "database" } as AutomationIndex
+      participant cache@{ "type" : "database" } as StateCache
+      participant db_channel@{ "type" : "queue" } as DbWriteChannel
+
+      loop Dopóki działa aplikacja
+          event_consumer ->> event_channel: Odpytanie o nową wiadomość
+          event_channel -->> event_consumer: Nowe zdarzenie (IEventMessage)
+
+          event_consumer ->> index: Pobierz automatyzacje dla zdarzenia
+          index -->> event_consumer: skompilowane automatyzacje / brak
+
+          alt brak automatyzacji dla zdarzenia
+              Note over event_consumer: Porzucenie
+          else automatyzacje znalezione
+              loop Dla każdej wyzwolonej automatyzacji
+                  loop Dla każdego warunku
+                      event_consumer ->> cache: Odczyt stanu do ewaluacji warunku
+                      cache -->> event_consumer: stan
+                  end
+
+                  alt warunki niespełnione
+                      event_consumer ->> db_channel: AutomationLogWriteMessage (warunki, brak wyników akcji)
+                  else wszystkie warunki spełnione
+                      event_consumer ->> event_consumer: Wykonanie wszystkich akcji równolegle
+                      Note over event_consumer: Wyjątek akcji lub niepowodzenie<br/> są zapisywane
+                      event_consumer ->> db_channel: AutomationLogWriteMessage (warunki, wyniki akcji)
+                  end
+              end
+          end
+      end
+  ```,
+)<engine_events_sequence>
+
+
 
 ==== Downlink
 Komponent jest odpowiedzialny za kolejkowanie downlinków w
