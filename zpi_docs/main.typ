@@ -79,6 +79,8 @@
   [z ang. _Hardware Attached on Top_ -- płytka rozszerzeń montowana bezpośrednio
     na układzie, np. komputerze jednopłytkowym],
 
+  [*HTTP*], [z ang. _Hypertext Transfer Protocol_ -- protokół warstwy aplikacji],
+
   [*I2C*],
   [z ang. _Inter-Integrated Circuit_ -- synchroniczna magistrala szeregowa do
     komunikacji między układami scalonymi],
@@ -95,6 +97,10 @@
   [*MRAM*],
   [z ang. _Magnetoresistive Random-Access Memory_ -- typ pamięci nieulotnej o
     dostępie swobodnym wykorzystujący tunelowy efekt magnetorezystancyjny],
+
+  [*MVC*],
+  [z ang. _Model-View-Controller_ -- wzorzec architektoniczny oparty na trzech
+    elementach: modelu, widoku i kontrolerach],
 
   [*ORM*],
   [Mapowanie obiektowo relacyjne (od ang. Object-Relational Mapping),
@@ -1906,8 +1912,38 @@ a następnie podjęciu decyzji o zignorowaniu lub ponowieniu. Na
   ```,
 )<sequence_retry>
 
-=== Klient CLI
+#pagebreak()
+==== Wykorzystane wzorce projektowe i architektoniczne
+Podczas projektowania oprogramowania serwerowego wykorzystano wzorce projektowe
+i architektoniczne:
+1. *Producent--Konsument* -- asynchroniczna komunikacja między komponentami
+  backendu z wykorzystaniem buforowanych kanałów (`DeviceChannel`,
+  `DbWriteChannel`, `EventChannel`),
+2. *Wstrzykiwanie zależności* -- zarządzanie zależnościami oraz cyklem życia
+  serwisów (singletony, obiekty tymczasowe oraz powiązane z żądaniem) za pomocą
+  wbudowanego kontenera serwisów w ASP.NET Core,
+3. *MVC* -- organizacja komponentu `API` w oparciu o modele odwzorowujące
+  tabele bazy danych (EF Core) oraz kontrolery obsługujące żądania HTTP,
+4. *Architektura warstwowa* -- podział komponentu `API` na warstwy
+  `Controller`, `Service` oraz `DbContext`,
+5. *Repozytorium oraz Jednostka Pracy* -- obsługa dostępu do bazy danych
+  realizowana bezpośrednio przez klasę `DbContext` z Entity Framework Core, co
+  pozwoliło pominąć autorską warstwę repozytoriów,
+6. *DTO* -- obiekty przekazywania danych używane między warstwą `Controller` a
+  `Service` oraz do reprezentacji bloków automatyzacji,
+7. *Result* -- jawne zwracanie wyniku operacji w warstwie `Service` zamiast
+  polegania na wyjątkach, co pozwala kontrolerom na bezpośrednie mapowanie
+  rezultatu na odpowiednią odpowiedź HTTP,
+8. *Architektura sterowana zdarzeniami* -- reakcja backendu na ramki LoRaWAN
+  oraz wewnętrzne zdarzenia sensorów napędzające silnik automatyzacji,
+9. *Modułowy monolit* -- budowa pojedynczego artefaktu serwerowego
+  podzielonego na wyraźnie odseparowane komponenty: `Integration`, `Ingestion`,
+  `Engine`, `API` oraz `Downlink`,
+10. *Strategia oraz Metoda szablonowa* -- ujednolicenie walidacji i kompilacji
+  bloków automatyzacji w komponencie `Engine` poprzez wspólne interfejsy bloków
+  automatyzacji.
 
+=== Klient CLI
 #let platform-container-source = ```mermaid
 C4Container
     Person(user, "Użytkownik", "Operator / administrator korzystający z danych i zarządzający urządzeniami")
