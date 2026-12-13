@@ -130,7 +130,7 @@
 
   pagebreak()
 
-  outline(indent: 1.5em)
+  outline(indent: 1.5em, depth: 3)
   pagebreak()
 
   // Main body.

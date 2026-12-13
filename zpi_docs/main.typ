@@ -52,90 +52,83 @@
   inset: 5pt,
   align: (left, left),
   [*Akronim*], [*Definicja*],
-  [*Framework*],
-  [szkielet programistyczny do budowy aplikacji, definiujący
-    jej strukturę oraz reguły działania],
+  [*API*],
+  [Interfejs programistyczny udostępniany przez aplikację do integracji z innymi
+    aplikacjami poprzez ustandaryzowany zestaw funkcji],
 
   [*CLI*], [z ang. _Command Line Interface_ -- interfejs wiersza poleceń],
+  [*DTO*],
+  [z ang. _Data Transfer Object_ -- W obiektowych językach programowania obiekt
+    przeznaczony tylko do enkapsulacji oraz przekazywania danych. Zazwyczaj nie
+    zawiera żadnych metod. W wiekszości implementacji traktowany jako obiekt
+    niemutowalny],
 
-  [*RTOS*],
-  [z ang. _Real Time Operating System_ -- system operacyjny czasu
-    rzeczywistego],
+  [*Endpoint*],
+  [Adres URL na którym API otrzymuje zapytania. Najczęściej przedstawiany bez
+    prefixu składającego się z protokołu, domeny i portu],
 
-  [*SoC*], [z ang. _System on a Chip_ -- system na chipie],
-  [*ROM*], [z ang. _Read-Only Memory_ -- pamięć tylko do odczytu],
+  [*Framework*],
+  [szkielet programistyczny do budowy aplikacji, definiujący jej
+    strukturę oraz reguły działania],
 
-  [*RRAM*],
-  [z ang. _Resistive Random-Access Memory_ -- typ pamięci nieulotnej o
-    dostępie swobodnym oparta na zmianach rezystancji zawartego w niej
-    dielektryka],
+  [*GPIO*],
+  [z ang. _General Purpose Input/Output_ -- uniwersalne piny cyfrowe
+    wejścia/wyjścia],
+
+  [*HAT*],
+  [z ang. _Hardware Attached on Top_ -- płytka rozszerzeń montowana bezpośrednio
+    na układzie, np. komputerze jednopłytkowym],
+
+  [*I2C*],
+  [z ang. _Inter-Integrated Circuit_ -- synchroniczna magistrala szeregowa do
+    komunikacji między układami scalonymi],
+
+  [*IPC*],
+  [Komunikacja między procesami (od ang. Inter-process communication). Modele
+    wymiany informacji pomiędzy procesami w systemie operacyjnym],
+
+  [*JWT*],
+  [z ang. _JSON Web Token_ -- otwarty standard tworzenia podpisanych cyfrowo
+    tokenów służących do przekazywania danych uwierzytelniających między klientem
+    a serwerem],
 
   [*MRAM*],
   [z ang. _Magnetoresistive Random-Access Memory_ -- typ pamięci nieulotnej o
     dostępie swobodnym wykorzystujący tunelowy efekt magnetorezystancyjny],
-
-  [*API*],
-  [Interfejs programistyczny udostępniany przez aplikację do
-    integracji z innymi aplikacjami poprzez ustandaryzowany zestaw funkcji],
-
-  [*REST*],
-  [Architektura API (_RESTful API_) wykorzystująca jednorodną,
-    bezstanową komunikację przy zachowaniu niezależności klienta od serwera.],
-
-  [*Endpoint*],
-  [Adres URL na którym API otrzymuje zapytania. Najczęściej
-    przedstawiany bez prefixu składającego się z protokołu, domeny i portu],
-
-  [*JWT*],
-  [z ang. _JSON Web Token_ -- otwarty standard tworzenia podpisanych cyfrowo
-    tokenów służących do przekazywania danych uwierzytelniających między
-    klientem a serwerem],
 
   [*ORM*],
   [Mapowanie obiektowo relacyjne (od ang. Object-Relational Mapping),
     najczęściej rozumiany w kontekście narzędzia ORM wykorzystywanego w
     implementacjach integrujących bazę danych],
 
-  [*IPC*],
-  [Komunikacja między procesami (od ang. Inter-process communication). Modele
-    wymiany informacji pomiędzy procesami w systemie operacyjnym],
+  [*REST*],
+  [Architektura API (_RESTful API_) wykorzystująca jednorodną, bezstanową
+    komunikację przy zachowaniu niezależności klienta od serwera.],
 
+  [*ROM*], [z ang. _Read-Only Memory_ -- pamięć tylko do odczytu],
+  [*RRAM*],
+  [z ang. _Resistive Random-Access Memory_ -- typ pamięci nieulotnej o dostępie
+    swobodnym oparta na zmianach rezystancji zawartego w niej dielektryka],
+
+  [*RTOS*], [z ang. _Real Time Operating System_ -- system operacyjny czasu rzeczywistego],
   [*SPA*],
   [z ang. _Single Page Application_ -- aplikacja webowa ładująca jeden dokument
     HTML oraz zmieniająca treść dynamicznie bez przeładowywania całej strony],
 
-  [*UDS*],
-  [Unix Domain Socket to punkt końcowy komunikacji
-    służący do wymiany danych między procesami działającymi w tym samym systemie
-    operacyjnym typu Unix lub Unix-podobnym.],
-
-  [*HAT*],
-  [z ang. _Hardware Attached on Top_ -- płytka rozszerzeń montowana bezpośrednio
-    na układzie, np. komputerze jednopłytkowym],
-
-  [*SPI*],
-  [z ang. _Serial Peripheral Interface_ -- synchroniczny interfejs komunikacji
-    szeregowej],
-
-  [*I2C*],
-  [z ang. _Inter-Integrated Circuit_ -- synchroniczna magistrala szeregowa do
-    komunikacji między układami scalonymi],
-
+  [*SPI*], [z ang. _Serial Peripheral Interface_ -- synchroniczny interfejs komunikacji szeregowej],
+  [*SoC*], [z ang. _System on a Chip_ -- system na chipie],
   [*UART*],
   [z ang. _Universal Asynchronous Receiver-Transmitter_ -- moduł sprzętowy do
-    szeregowej asynchronicznej wymiany danych między urządzeniami elektronicznymi],
+    szeregowej asynchronicznej wymiany danych między urządzeniami
+    elektronicznymi],
 
-  [*GPIO*],
-  [z ang. _General Purpose Input/Output_ -- uniwersalne piny cyfrowe
-    wejścia/wyjścia],
-
-  [*DTO*],
-  [z ang. _Data Transfer Object_ -- W obiektowych językach programowania obiekt
-    przeznaczony tylko do enkapsulacji oraz przekazywania danych. Zazwyczaj nie
-    zawiera żadnych metod. W wiekszości implementacji traktowany jako obiekt
-    niemutowalny],
+  [*UDS*],
+  [Unix Domain Socket to punkt końcowy komunikacji służący do wymiany danych
+    między procesami działającymi w tym samym systemie operacyjnym typu Unix lub
+    Unix-podobnym.],
 )
 
+#pagebreak()
 = Cel i zakres przedsięwzięcia
 Celem przedsięwzięcia jest wytworzenie energooszczędnego systemu zdalnej
 rozproszonej automatyki wielkoobszarowej. Głównym obszarem jego zastosowań jest
@@ -159,6 +152,7 @@ składają się:
 - webowy interfejs użytkownika służący do monitorowania pomiarów z czujników
   i konfigurowania reguł automatyzacji.
 
+#pagebreak()
 = Słownik pojęć
 #[
   #set par(justify: false)
@@ -167,22 +161,47 @@ składają się:
     inset: 5pt,
     align: (left, left, left),
     [*Pojęcie*], [*Synonimy*], [*Definicja*],
+    [*ABP*],
+    [],
+    [z ang. _Activation By Personalization_ -- sposób aktywacji urządzeń w sieci
+      LoRaWAN polegający na stałym zapisaniu kluczy sesyjnych oraz adresu
+      urządzenia w jego pamięci],
+
+    [*Aplikacja Zephyr*], [], [Program wytworzony w środowisku RTOS Zephyr],
+    [*Automatyzacja*],
+    [],
+    [Autonomiczna i konfigurowalna logika biznesowa wyzwalana zdarzeniem w
+      systemie. Pozwala na automatyzowanie procesów w sposób deterministyczny i w
+      pełni audytowalny],
+
+    [*EUI*],
+    [],
+    [z ang. _Extended Unique Identifier_ -- 64-bitowy (najczęściej zapisywany
+      jako 16 znaków szesnastkowych) unikalny identyfikator zgodny ze standardem
+      IEEE EUI-64],
+
+    [*Hipertabela*],
+    [],
+    [Abstrakcja TimescaleDB zoptymalizowana pod dane szeregów czasowych,
+      nałożona na standardowe tabele w relacyjnej bazie danych],
+
     [*LoRa*],
     [],
-    [Technika modulacji radiowej, operująca na otwartym paśmie
-      868MHz. Warstwa fizyczna protokołu komunikacji LoRaWAN.],
+    [Technika modulacji radiowej, operująca na otwartym paśmie 868MHz. Warstwa
+      fizyczna protokołu komunikacji LoRaWAN.],
 
     [*LoRaWAN*], [], [Protokół komunikacji z wykorzystaniem technologii LoRa],
     [*bramka LoRaWAN*],
     [bramka, GW (od ang. _Gateway_)],
-    [Urządzenie odpowiedzialne za
-      propagację pakietów LoRaWAN oraz obustronną komunikację z urządzeniami
-      brzegowymi i serwerem sieciowym.],
+    [Urządzenie odpowiedzialne za propagację pakietów LoRaWAN oraz obustronną
+      komunikację z urządzeniami brzegowymi i serwerem sieciowym.],
 
-    [*Serwer sieciowy*],
-    [],
-    [Element stosu LoRaWAN odpowiedzialny ze deduplikację i
-      odbieranie przychodzących ramek LoRaWAN],
+    [*OTAA*], [], [z ang. _Over The Air Activation_  -- sposób zdalnej aktywacji urządzeń w sieci LoRaWAN],
+    [*Oprogramowanie serwerowe*],
+    [Backend],
+    [Oprogramowanie serwerowe, znajdujące się po niewidocznej dla użytkownika
+      stronie stosu technologicznego, odpowiedzialne za wykonywanie logiki
+      biznesowej aplikacji.],
 
     [*Serwer aplikacji*],
     [],
@@ -190,79 +209,49 @@ składają się:
       wychodzączych i przychodzących pakietów. Komunikuje się z serwerem
       sieciowym],
 
-    [*Serwer sieciowy i aplikacyjny*],
-    [Serwer ChirpStack],
-    [Urządzenie łączące funkcjonalność serwera sieciowego i serwera aplikacji.
-      Oparty na otwartoźródłowym oprogramowaniu ChirpStack.],
+    [*Serwer ChirpStack*],
+    [ChirpStack],
+    [Oprogramowanie łączące funkcjonalność serwera sieciowego, serwera aplikacji
+      i brokera MQTT. Oparte na otwartoźródłowym oprogramowaniu ChirpStack.],
+
+    [*Serwer sieciowy*],
+    [],
+    [Element stosu LoRaWAN odpowiedzialny ze deduplikację i odbieranie
+      przychodzących ramek LoRaWAN],
 
     [*czujnik*],
     [sensor],
     [Element elektroniczny zdolny do mierzenia warunków
       otoczenia],
 
+    [*downlink*],
+    [wiadomość downlink],
+    [Wiadomość przesyłana od serwera
+      aplikacji do urządzenia końcowego],
+
     [*element wykonawczy*],
     [aktuator],
     [Element elektroniczny zdolny do
       oddziaływania na otoczenie],
 
-    [*urządzenie końcowe*],
-    [urządzenie brzegowe],
-    [Urządzenie komunikujące się z bramką za pomocą
-      LoRaWAN],
-
-    [*Aplikacja Zephyr*], [], [Program wytworzony w środowisku RTOS Zephyr],
-
-    [*OTAA*],
-    [],
-    [z ang. _Over The Air Activation_  -- sposób zdalnej aktywacji
-      urządzeń w sieci LoRaWAN],
-
-    [*ABP*],
-    [],
-    [z ang. _Activation By Personalization_ -- sposób aktywacji urządzeń w sieci
-      LoRaWAN polegający na stałym zapisaniu kluczy sesyjnych oraz adresu urządzenia
-      w jego pamięci],
-
-    [*downlink*],
-    [wiadomość downlink],
-    [Wiadomość przesyłana od serwera aplikacji
-      do urządzenia końcowego],
+    [*ramka LoRaWAN*],
+    [ramka],
+    [Wiadomość przesyłana w ramach sieci LoRaWAN.
+      Może być uplinkiem albo downlinkiem],
 
     [*uplink*],
     [wiadomość uplink],
-    [Wiadomość przesyłana od urządzenia końcowego
-      do serwera aplikacji],
+    [Wiadomość przesyłana od urządzenia
+      końcowego do serwera aplikacji],
 
-    [*ramka LoRaWAN*],
-    [ramka],
-    [Wiadomość przesyłana w ramach sieci LoRaWAN. Może być uplinkiem albo
-      downlinkiem],
-
-    [*Automatyzacja*],
-    [],
-    [Autonomiczna i konfigurowalna logika biznesowa wyzwalana zdarzeniem w
-      systemie. Pozwala na automatyzowanie procesów w sposób deterministyczny i w
-      pełni audytowalny],
-
-    [*Hipertabela*],
-    [],
-    [Abstrakcja TimescaleDB zoptymalizowana pod dane szeregów czasowych,
-      nałożona na standardowe tabele w relacyjnej bazie danych],
-
-    [*Oprogramowanie serwerowe*],
-    [Backend],
-    [Oprogramowanie serwerowe, znajdujące się po niewidocznej dla użytkownika
-      stronie stosu technologicznego, odpowiedzialne za wykonywanie logiki
-      biznesowej aplikacji.],
-
-    [*EUI*],
-    [],
-    [z ang. _Extended Unique Identifier_ -- 64-bitowy (najczęściej zapisywany
-      jako 16 znaków szesnastkowych) unikalny identyfikator zgodny ze standardem
-      IEEE EUI-64],
+    [*urządzenie końcowe*],
+    [urządzenie brzegowe],
+    [Urządzenie komunikujące się
+      z bramką za pomocą LoRaWAN],
   )
 ]
 
+#pagebreak()
 = Stan wiedzy w obszarze przedsięwzięcia
 
 Dostępne na rynku systemy zdalnej rozproszonej automatyki opierają się w
@@ -835,6 +824,7 @@ zakończenia -- został przedstawiony na @diagram_wybudzenia[diagramie].
   ```,
 )<diagram_wybudzenia>
 
+#pagebreak()
 == Platforma IoT
 
 We wdrożonym systemie użytkownik końcowy ma możliwość interakcji z urządzeniami
@@ -871,7 +861,7 @@ C4Context
 #mermaid-figure(
   platform-context-source,
   profile: diagrams,
-  caption: [Warstwa pierwsza w modelu C4 architektury aplikacji -- Kontekst systemu.],
+  caption: [Kontekst systemu -- Platforma IoT.],
   width: 75%,
 )
 
@@ -880,193 +870,7 @@ sensorów oraz kolejkując wywołanie funkcji na urządzeniach końcowych.
 Użytkownik poprzez aplikacje klienckie ma możliwość podglądu danych, interakcji
 z urządzeniami oraz utworzenia reguł automatyzacj.
 
-=== Klient CLI
-
-#let platform-container-source = ```mermaid
-C4Container
-    Person(user, "Użytkownik", "Operator / administrator korzystający z danych i zarządzający urządzeniami")
-
-    System_Boundary(b1, "Platforma IoT") {
-        Container(cli, "Klient CLI", "Python", "Zapewnia funkcjonalności zarządzania systemem za pomocą wiersza poleceń.")
-        Container_Ext(gui, "Klient webowy", "Typescript, React", "Zapewnia funkcjonalności zarządzania systemem oraz odczytu danych z sensorów przeglądarki webowej.")
-        Container_Ext(backend, "Backend", "C#, ASP.NET Core", "Wykonuje logikę biznesową platformy oraz udostępnia interfejs API")
-        ContainerDb_Ext(db, "Baza danych", "PostgreSQL, TimescaleDB", "Zapisuje dane z urządzeń i użytkowników oraz reguły automatyzacji")
-    }
-
-    System_Boundary(b2, "Warstwa LoRaWAN") {
-        System_Ext(chirpstack, "ChirpStack", "Serwer ChirpStack")
-    }
-
-    Rel(user, cli, "Przegląda i konfiguruje system, wysyła polecenia")
-    UpdateRelStyle(user, cli, $offsetY="100", $offsetX="90")
-
-    Rel(user, gui, "Przegląda odczyty z sensorów, konfiguruje system i wysyła polecenia")
-    UpdateRelStyle(user, gui, $offsetX="100", $offsetY="20")
-
-    Rel(gui, backend, "Wykorzystuje API", "TCP/IP" )
-    Rel(cli, backend, "Wykorzystuje API", "Unix socket IPC")
-
-    Rel(backend, chirpstack, "Nasłuchuje danych (uplink), kolejkuje polecenia (downlink)", "MQTT / gRPC API")
-    UpdateRelStyle(backend, chirpstack, $offsetX="100", $offsetY="-20")
-
-    Rel(backend, db, "Zapisuje dane, wysyła zapytania", "TCP/IP")
-
-
-    UpdateLayoutConfig($c4ShapeInRow="2", $c4BoundaryInRow="1")
-```
-
-#mermaid-figure(
-  platform-container-source,
-  profile: diagrams,
-  caption: [Diagram kontenerów platformy IoT -- Klient CLI],
-  width: 75%,
-)
-
-Klient CLI pośredniczy w komunikacji między użytkownikiem a Backendem.
-Komunikacja z API udostępnianym przez Backend odbywa się za pomocą protokołu
-HTTP i warstwie transportowej UDS. Dostęp do gniazda jest kontrolowany przez
-uprawnienia systemu plików, dlatego przesyłane żądania nie wymagają dodatkowej
-autoryzacji na poziomie aplikacji.
-
-=== Klient webowy
-
-#let platform-container-source = ```mermaid
-C4Container
-    Person(user, "Użytkownik", "Operator / administrator korzystający z danych i zarządzający urządzeniami")
-
-    System_Boundary(b1, "Platforma IoT") {
-        Container_Ext(cli, "Klient CLI", "Python", "Zapewnia funkcjonalności zarządzania systemem za pomocą wiersza poleceń.")
-        Container(gui, "Klient webowy", "Typescript, React", "Zapewnia funkcjonalności zarządzania systemem oraz odczytu danych z sensorów przeglądarki webowej.")
-        Container_Ext(backend, "Backend", "C#, ASP.NET Core", "Wykonuje logikę biznesową platformy oraz udostępnia interfejs API")
-        ContainerDb_Ext(db, "Baza danych", "PostgreSQL, TimescaleDB", "Zapisuje dane z urządzeń i użytkowników oraz reguły automatyzacji")
-    }
-
-    System_Boundary(b2, "Warstwa LoRaWAN") {
-        System_Ext(chirpstack, "ChirpStack", "Serwer ChirpStack")
-    }
-
-    Rel(user, cli, "Przegląda i konfiguruje system, wysyła polecenia")
-    UpdateRelStyle(user, cli, $offsetY="100", $offsetX="90")
-
-    Rel(user, gui, "Przegląda odczyty z sensorów, konfiguruje system i wysyła polecenia")
-    UpdateRelStyle(user, gui, $offsetX="100", $offsetY="20")
-
-    Rel(gui, backend, "Wykorzystuje API", "TCP/IP" )
-    Rel(cli, backend, "Wykorzystuje API", "Unix socket IPC")
-
-    Rel(backend, chirpstack, "Nasłuchuje danych (uplink), kolejkuje polecenia (downlink)", "MQTT / gRPC API")
-    UpdateRelStyle(backend, chirpstack, $offsetX="100", $offsetY="-20")
-
-    Rel(backend, db, "Zapisuje dane, wysyła zapytania", "TCP/IP")
-
-
-    UpdateLayoutConfig($c4ShapeInRow="2", $c4BoundaryInRow="1")
-```
-
-#mermaid-figure(
-  platform-container-source,
-  profile: diagrams,
-  caption: [Diagram kontenerów platformy IoT -- Klient webowy],
-  width: 75%,
-)
-
-Klient webowy realizuje komunikację pomiędzy użytkownikiem i Backendem systemu
-poprzez przeglądarkowy interfejs graficzny. Zakres funkcjonalności klienta webowego
-pokrywa się w znacznej części z klientem CLI, interfejs webowy dodaje jednak wizualną
-prezentację danych pomiarowych w postaci wykresów. Klient webowy nie zawiera logiki
-biznesowej. Wszystkie operacje, takie jak odczyt pomiarów sensorów czy konfiguracja
-systemu, są wysyłane jako żądania do interfejsu REST API Backendu systemu.
-Komunikacja odbywa się przez protokoły HTTP i TCP/IP, a uwierzytelnianie zapewnia
-użycie tokenów dostępu JWT dołączanych do każdego zapytania.
-
-==== Makiety interfejsu webowego
-
-#align(center)[
-  #figure(caption: [Makieta ekranu z urządzeniami końcowymi oczekującymi na akceptację])[
-    #image("assets/gui_wireframes/pending_devices.png")
-  ]<wireframe_pending_devices>
-]
-
-Na @wireframe_pending_devices[rysunku] przedstawiona została makieta ekranu
-odpowiedzialnego za zarządzanie urządzeniami końcowymi oczekującymi na akceptację.
-Użytkownik ma możliwość podglądu informacji o oczekujących urządzeniach, w tym ich
-identyfikatorze sprzętowym, nadanej nazwie oraz udostępnianych sensorach i
-aktuatorach. Administrator systemu ma również możliwość zignorowania urządzenia,
-tak aby nie wyświetlało się na liście oczekujących urządzeń, oraz jego zaakceptowania.
-
-#align(center)[
-  #figure(caption: [Makieta okna modalnego z akceptacją oczekującego urządzenia końcowego])[
-    #image("assets/gui_wireframes/accept_pending_device.png")
-  ]<wireframe_accept_pending_device>
-]
-
-@wireframe_accept_pending_device[Rysunek] przedstawia makietę okna modalnego
-wyświetlanego po wybraniu opcji akceptacji urządzenia końcowego. Administrator systemu
-ma na tym etapie możliwość określenia własnej nazwy urządzenia, pod którą urządzenie
-będzie identyfikowane na kolejnych ekranach i w ramach definiowanych automatyzacji.
-Istnieje również możliwość pozostawienia dotychczasowej nazwy urządzenia końcowego
-poprzez pozostawienie pustego pola tesktowego.
-
-#align(center)[
-  #figure(caption: [Makieta ekranu z wykresami odczytów sensorów i aktuatorami dla aktywnych urządzeń końcowych])[
-    #image("assets/gui_wireframes/active_devices.png")
-  ]<wireframe_active_devices>
-]
-
-Na @wireframe_active_devices[rysunku] przedstawiono makietę ekranu umożliwiającego
-monitorowanie aktualnych wartości zwracanych przez poszczególne sensory urządzeń
-końcowych. Na ekranie prezentowane są również pomiary z danego przedziału czasowego
-w formie wykresów otrzymanych wartości w czasie. Dodatkowo widnieje informacja, czy
-dane urządzenie końcowe komunikowało się w ostatnim czasie z serwerem. Użytkownik
-może dodać poszczególne sensory do dashboardu, aby widzieć jego odczyty w formie
-wykresu na ekranie głównym aplikacji.
-
-Z tego miejsca administrator systemu ma możliwość rozłączania urządzeń oraz
-uruchamiania elementów wykonawczych urządzeń wraz z określeniem argumentu wywołania
-(jeśli występuje).
-
-#align(center)[
-  #figure(caption: [Makieta ekranu z dostosowywalnym dashboardem pokazującym wybrane wykresy odczytów sensorów])[
-    #image("assets/gui_wireframes/dashboard.png")
-  ]<wireframe_dashboard>
-]
-
-Na @wireframe_dashboard[rysunku] przedstawiono makietę ekranu głównego (dashboardu)
-aplikacji webowej pozwalającego użytkownikowi śledzenie na wykresie odczytów dla
-wybranych przez użytkownika sensorów urządzeń końcowych.
-
-#align(center)[
-  #figure(caption: [Makieta ekranu z listą aktualnie działających automatyzacji])[
-    #image("assets/gui_wireframes/active_automations.png")
-  ]<wireframe_active_automations>
-]
-
-Na @wireframe_active_automations[rysunku] przedstawiono makietę ekranu
-wyświetlającego automatyzacje zdefiniowane przez administratora systemu. Dla każdej
-automatyzacji prezentowana jest jej nazwa, wyzwalacze, opcjonalne warunki oraz
-akcje, które mają wywołać się po wystąpieniu zdarzenia wyzwalacza i spełnieniu
-opcjonalnych warunków.
-
-#align(center)[
-  #figure(caption: [Makieta ekranu z historią wykonań automatyzacji])[
-    #image("assets/gui_wireframes/automations_log.png")
-  ]<wireframe_automations_log>
-]
-
-Na @wireframe_automations_log[rysunku] przedstawiono makietę ekranu prezentującego
-dziennik zdarzeń ostatnio wykonanych automatyzacji.
-
-#align(center)[
-  #figure(caption: [Makieta ekranu z edytorem aktualnie działających aktualizacji])[
-    #image("assets/gui_wireframes/edit_automations.png")
-  ]<wireframe_edit_automations>
-]
-
-Na @wireframe_edit_automations[rysunku] przedstawiono makietę ekranu pozwalającego
-administratorowi systemu na edycję aktalnie działających automatyzacji w formie
-tekstowej. Poprawność zmodyfikowanych w postaci tesktowej automatyzacji można
-następnie zwalidować oraz zaaplikować wprowadzone zmiany.
-
+#pagebreak()
 === Backend
 
 Oprogramowanie serwerowe to monolityczna platforma IoT do agregacji danych
@@ -1109,7 +913,7 @@ C4Container
 #mermaid-figure(
   platform-container-source,
   profile: diagrams,
-  caption: [Warstwa druga w modelu C4 architektury aplikacji -- Diagram kontenerów platformy IoT],
+  caption: [Diagram kontenerów Platformy IoT -- Backend],
   width: 75%,
 )
 
@@ -1117,7 +921,7 @@ W dalszej części tej sekcji opisano architekturę backendu oraz
 projekt bazy danych. Te dwa komponenty składają sie na całość pojedynczego
 artefaktu będącego oprogramowaniem serwerowym platformy IoT.
 
-=== Model bazy danych
+==== Model bazy danych
 
 Rozpatrywany wycinek rzeczywistości obejmuje *urządzenia*, *sensory*,
 *funkcje*, *użytkowników* oraz *automatyzacje*. Wycinek opiera się na definicji
@@ -1146,7 +950,7 @@ uwagę skupiono na klasach niewystępujących w protokole.
   czy nie. Podstawowym mechanizmem powielania jest pomniejszanie licznika o
   jeden przy każdym ponownym zakolejkowaniu downlinku.
 
-==== Model konceptualny
+===== Model konceptualny
 
 Model konceptualny został uzupełniony o wpisy dziennika automatyzacji aby
 zapewnić audytowalność systemu. Dziennik automatyzacji ma za zadanie śledzenie
@@ -1198,7 +1002,7 @@ przyczyn decyzji podejmowanych przez system.
   caption: [Atrybuty encji modelu konceptualnego],
 )
 
-==== Model fizyczyny i implementacja
+===== Model fizyczyny i implementacja
 
 Model fizyczny powstał przez przekształcenie modelu konceptualnego zgodnie z
 regułami odwzorowania na model relacyjny. Każda encja została zamieniona na
@@ -1352,7 +1156,8 @@ erDiagram
   caption: [Model fizyczny bazy danych z pominięciem tabel Identity Framework Core],
 )
 
-=== Architektura aplikacji
+#pagebreak()
+==== Architektura aplikacji
 
 Architektura aplikacji to modułowa wersja architektury monolitycznej, oparta na
 modelu _Event-Driven_ (z ang. kierowana zdarzeniami), zbudowana na szkielecie
@@ -1366,7 +1171,7 @@ aplikacji.
 
 #mermaid-figure(
   profile: diagrams,
-  caption: [Warstwa trzecia w modelu C4 architektury aplikacji -- Komponenty backendu.],
+  caption: [Diagram komponentów backendu],
   ```
   C4Component
 
@@ -1426,7 +1231,7 @@ aplikacji.
   ```,
 ) <backend_component>
 
-==== Integration
+===== Integration
 Komponent odpowiedzialny za integrację danych z serwera
 ChirpStack. Działanie komponentu oparto na kliencie MQTT subskrybującym tematy
 dotyczące uplinków nadsyłanych przez urządzenia brzegowe, oraz wiadomości
@@ -1438,7 +1243,8 @@ ChirpStack do odpowiednich komponentów: _Ingestion_ przetwarza wiadomości
 zawierające uplinki, natomiast _Downlink_ jest odpowiedzialny za obsługę
 wiadomości _ack_.
 
-==== Ingestion
+#pagebreak()
+===== Ingestion
 Komponent odpowiedzialny za przetwarzanie danych w tle. Jest to krytyczny
 element wysokiej wydajności w architekturze aplikacji. Jego rola obejmuje
 obsługę uplinków oraz zapis danych produkowanych w czasie rzeczywistym.
@@ -1572,7 +1378,7 @@ obiekt _StateCache_.
   ```,
 )<dev_consumer_sequence>
 
-==== API
+===== API
 Komponent udostępniający interfejs REST API umożliwiający połączenie
 aplikacji z innymi aplikacjami klienckimi. Architekturę komponentu oparto na
 wzorcu MVC. Wykorzystanie frameworku EF Core narzuca zaimplementowanie
@@ -1617,7 +1423,7 @@ przedstawia zalezności pomiędzy komponentami w rozwiniętym komponencie _API_.
 
 #mermaid-figure(
   profile: diagrams,
-  caption: [Diagram warstwy 3 modelu C4 przedstawiający zależności komponentu API.],
+  caption: [Diagram komponentów backendu -- API],
   ```
   C4Component
 
@@ -1651,16 +1457,16 @@ przedstawia zalezności pomiędzy komponentami w rozwiniętym komponencie _API_.
 
 
 Na potrzeby dokumentacji wygenerowana została pełna specyfikacja API w
-standardzie OpenAPI. Załączony #link("assets/api-spec.html")[*plik*] zawiera
-statyczną stronę HTML przedstawiającą szczegóły. Poniżej znajduje się spis
-wszystkich endpointów.
+standardzie OpenAPI. Do niniejszej dokumentacji dołączony został plik
+`api-spec.html` zawierający statyczną stronę HTML przedstawiającą szczegóły.
+Poniżej znajduje się spis wszystkich endpointów.
 
 #let spec = json("assets/api-spec.json")
 #let http-methods = ("get", "post", "put", "patch", "delete")
 #let controllers = (
-  auth: [Uwierzytelnia użytkownika oraz udostępnia token JWT],
   devices: [Udostępnia endpointy do zarządzania urządzeniami, a także do
     pozyskania informacji na ich temat w systemie],
+  auth: [Uwierzytelnia użytkownika oraz udostępnia token JWT],
   users: [Udostępnia endpointy do zarządzania użytkownikami przez administratora
     oraz do przeglądu listy użytkownikoów.],
   automations: [Udostępnia endpointy do walidacji oraz zaaplikowania reguł
@@ -1690,7 +1496,11 @@ wszystkich endpointów.
     }
   }
 
-  [===== #capitalize(controller)Controller]
+  if controller in ("auth", "functions") {
+    pagebreak()
+  }
+
+  [====== #capitalize(controller)Controller]
   [#description]
   table(
     columns: (1fr, 5fr, 3fr),
@@ -1702,7 +1512,8 @@ wszystkich endpointów.
   )
 }
 
-==== Engine
+#pagebreak()
+===== Engine
 Autorski komponent silnika automatyzacji _loris_, w którym
 wyszczególniono następujące bloki składające się na automatyzację:
 
@@ -1738,7 +1549,7 @@ przez interfejs _IAutomationPipeline_ tak jak pokazano na
 #mermaid-figure(
   profile: diagrams,
   caption: [Diagram klas potoku silnika],
-  height: 50%,
+  height: 35%,
   ```
   classDiagram
       class IAutomationPipeline {
@@ -1776,7 +1587,7 @@ bloków opisano w @implementacja[rozdziale].
 #mermaid-figure(
   profile: diagrams,
   caption: [Diagram klas wyzwalaczy automatyzacji],
-  height: 90%,
+  height: 80%,
   ```
   classDiagram
   class ITriggerDto {
@@ -2044,7 +1855,8 @@ _EventChannelConsumer_ pokazując kolejne kroki działania.
 
 
 
-==== Downlink
+#pagebreak()
+===== Downlink
 Komponent jest odpowiedzialny za kolejkowanie downlinków w
 serwerze ChirpStack, a takżę obsługę ponawiania. Komunikacja z serwerem
 ChirpStack odbywa się poprzez serwis gRPC. Komponent pozwala na skonfigurowanie
@@ -2093,6 +1905,194 @@ a następnie podjęciu decyzji o zignorowaniu lub ponowieniu. Na
       end
   ```,
 )<sequence_retry>
+
+=== Klient CLI
+
+#let platform-container-source = ```mermaid
+C4Container
+    Person(user, "Użytkownik", "Operator / administrator korzystający z danych i zarządzający urządzeniami")
+
+    System_Boundary(b1, "Platforma IoT") {
+        Container(cli, "Klient CLI", "Python", "Zapewnia funkcjonalności zarządzania systemem za pomocą wiersza poleceń.")
+        Container_Ext(gui, "Klient webowy", "Typescript, React", "Zapewnia funkcjonalności zarządzania systemem oraz odczytu danych z sensorów przeglądarki webowej.")
+        Container_Ext(backend, "Backend", "C#, ASP.NET Core", "Wykonuje logikę biznesową platformy oraz udostępnia interfejs API")
+        ContainerDb_Ext(db, "Baza danych", "PostgreSQL, TimescaleDB", "Zapisuje dane z urządzeń i użytkowników oraz reguły automatyzacji")
+    }
+
+    System_Boundary(b2, "Warstwa LoRaWAN") {
+        System_Ext(chirpstack, "ChirpStack", "Zarządza siecią LoRaWAN, aplikacjami oraz integracjami")
+    }
+
+    Rel(user, cli, "Przegląda i konfiguruje system, wysyła polecenia")
+    UpdateRelStyle(user, cli, $offsetY="100", $offsetX="90")
+
+    Rel(user, gui, "Przegląda odczyty z sensorów, konfiguruje system i wysyła polecenia")
+    UpdateRelStyle(user, gui, $offsetX="100", $offsetY="20")
+
+    Rel(gui, backend, "Wykorzystuje API", "TCP/IP" )
+    Rel(cli, backend, "Wykorzystuje API", "Unix socket IPC")
+
+    Rel(backend, chirpstack, "Nasłuchuje danych (uplink), kolejkuje polecenia (downlink)", "MQTT / gRPC API")
+    UpdateRelStyle(backend, chirpstack, $offsetX="100", $offsetY="-20")
+
+    Rel(backend, db, "Zapisuje dane, wysyła zapytania", "TCP/IP")
+
+
+    UpdateLayoutConfig($c4ShapeInRow="2", $c4BoundaryInRow="1")
+```
+
+#mermaid-figure(
+  platform-container-source,
+  profile: diagrams,
+  caption: [Diagram kontenerów platformy IoT -- Klient CLI],
+  width: 75%,
+)
+
+Klient CLI pośredniczy w komunikacji między użytkownikiem a Backendem.
+Komunikacja z API udostępnianym przez Backend odbywa się za pomocą protokołu
+HTTP i warstwie transportowej UDS. Dostęp do gniazda jest kontrolowany przez
+uprawnienia systemu plików, dlatego przesyłane żądania nie wymagają dodatkowej
+autoryzacji na poziomie aplikacji.
+
+=== Klient webowy
+
+#let platform-container-source = ```mermaid
+C4Container
+    Person(user, "Użytkownik", "Operator / administrator korzystający z danych i zarządzający urządzeniami")
+
+    System_Boundary(b1, "Platforma IoT") {
+        Container_Ext(cli, "Klient CLI", "Python", "Zapewnia funkcjonalności zarządzania systemem za pomocą wiersza poleceń.")
+        Container(gui, "Klient webowy", "Typescript, React", "Zapewnia funkcjonalności zarządzania systemem oraz odczytu danych z sensorów przeglądarki webowej.")
+        Container_Ext(backend, "Backend", "C#, ASP.NET Core", "Wykonuje logikę biznesową platformy oraz udostępnia interfejs API")
+        ContainerDb_Ext(db, "Baza danych", "PostgreSQL, TimescaleDB", "Zapisuje dane z urządzeń i użytkowników oraz reguły automatyzacji")
+    }
+
+    System_Boundary(b2, "Warstwa LoRaWAN") {
+        System_Ext(chirpstack, "ChirpStack", "Zarządza siecią LoRaWAN, aplikacjami oraz integracjami")
+    }
+
+    Rel(user, cli, "Przegląda i konfiguruje system, wysyła polecenia")
+    UpdateRelStyle(user, cli, $offsetY="100", $offsetX="90")
+
+    Rel(user, gui, "Przegląda odczyty z sensorów, konfiguruje system i wysyła polecenia")
+    UpdateRelStyle(user, gui, $offsetX="100", $offsetY="20")
+
+    Rel(gui, backend, "Wykorzystuje API", "TCP/IP" )
+    Rel(cli, backend, "Wykorzystuje API", "Unix socket IPC")
+
+    Rel(backend, chirpstack, "Nasłuchuje danych (uplink), kolejkuje polecenia (downlink)", "MQTT / gRPC API")
+    UpdateRelStyle(backend, chirpstack, $offsetX="100", $offsetY="-20")
+
+    Rel(backend, db, "Zapisuje dane, wysyła zapytania", "TCP/IP")
+
+
+    UpdateLayoutConfig($c4ShapeInRow="2", $c4BoundaryInRow="1")
+```
+
+#mermaid-figure(
+  platform-container-source,
+  profile: diagrams,
+  caption: [Diagram kontenerów platformy IoT -- Klient webowy],
+  width: 75%,
+)
+
+Klient webowy realizuje komunikację pomiędzy użytkownikiem i Backendem systemu
+poprzez przeglądarkowy interfejs graficzny. Zakres funkcjonalności klienta webowego
+pokrywa się w znacznej części z klientem CLI, interfejs webowy dodaje jednak wizualną
+prezentację danych pomiarowych w postaci wykresów. Klient webowy nie zawiera logiki
+biznesowej. Wszystkie operacje, takie jak odczyt pomiarów sensorów czy konfiguracja
+systemu, są wysyłane jako żądania do interfejsu REST API Backendu systemu.
+Komunikacja odbywa się przez protokoły HTTP i TCP/IP, a uwierzytelnianie zapewnia
+użycie tokenów dostępu JWT dołączanych do każdego zapytania.
+
+==== Makiety interfejsu webowego
+
+#align(center)[
+  #figure(caption: [Makieta ekranu z urządzeniami końcowymi oczekującymi na akceptację])[
+    #image("assets/gui_wireframes/pending_devices.png")
+  ]<wireframe_pending_devices>
+]
+
+Na @wireframe_pending_devices[rysunku] przedstawiona została makieta ekranu
+odpowiedzialnego za zarządzanie urządzeniami końcowymi oczekującymi na akceptację.
+Użytkownik ma możliwość podglądu informacji o oczekujących urządzeniach, w tym ich
+identyfikatorze sprzętowym, nadanej nazwie oraz udostępnianych sensorach i
+aktuatorach. Administrator systemu ma również możliwość zignorowania urządzenia,
+tak aby nie wyświetlało się na liście oczekujących urządzeń, oraz jego zaakceptowania.
+
+#align(center)[
+  #figure(caption: [Makieta okna modalnego z akceptacją oczekującego urządzenia końcowego])[
+    #image("assets/gui_wireframes/accept_pending_device.png")
+  ]<wireframe_accept_pending_device>
+]
+
+@wireframe_accept_pending_device[Rysunek] przedstawia makietę okna modalnego
+wyświetlanego po wybraniu opcji akceptacji urządzenia końcowego. Administrator systemu
+ma na tym etapie możliwość określenia własnej nazwy urządzenia, pod którą urządzenie
+będzie identyfikowane na kolejnych ekranach i w ramach definiowanych automatyzacji.
+Istnieje również możliwość pozostawienia dotychczasowej nazwy urządzenia końcowego
+poprzez pozostawienie pustego pola tesktowego.
+
+#align(center)[
+  #figure(caption: [Makieta ekranu z wykresami odczytów sensorów i aktuatorami dla aktywnych urządzeń końcowych])[
+    #image("assets/gui_wireframes/active_devices.png")
+  ]<wireframe_active_devices>
+]
+
+Na @wireframe_active_devices[rysunku] przedstawiono makietę ekranu umożliwiającego
+monitorowanie aktualnych wartości zwracanych przez poszczególne sensory urządzeń
+końcowych. Na ekranie prezentowane są również pomiary z danego przedziału czasowego
+w formie wykresów otrzymanych wartości w czasie. Dodatkowo widnieje informacja, czy
+dane urządzenie końcowe komunikowało się w ostatnim czasie z serwerem. Użytkownik
+może dodać poszczególne sensory do dashboardu, aby widzieć jego odczyty w formie
+wykresu na ekranie głównym aplikacji.
+
+Z tego miejsca administrator systemu ma możliwość rozłączania urządzeń oraz
+uruchamiania elementów wykonawczych urządzeń wraz z określeniem argumentu wywołania
+(jeśli występuje).
+
+#align(center)[
+  #figure(caption: [Makieta ekranu z dostosowywalnym dashboardem pokazującym wybrane wykresy odczytów sensorów])[
+    #image("assets/gui_wireframes/dashboard.png")
+  ]<wireframe_dashboard>
+]
+
+Na @wireframe_dashboard[rysunku] przedstawiono makietę ekranu głównego (dashboardu)
+aplikacji webowej pozwalającego użytkownikowi śledzenie na wykresie odczytów dla
+wybranych przez użytkownika sensorów urządzeń końcowych.
+
+#align(center)[
+  #figure(caption: [Makieta ekranu z listą aktualnie działających automatyzacji])[
+    #image("assets/gui_wireframes/active_automations.png")
+  ]<wireframe_active_automations>
+]
+
+Na @wireframe_active_automations[rysunku] przedstawiono makietę ekranu
+wyświetlającego automatyzacje zdefiniowane przez administratora systemu. Dla każdej
+automatyzacji prezentowana jest jej nazwa, wyzwalacze, opcjonalne warunki oraz
+akcje, które mają wywołać się po wystąpieniu zdarzenia wyzwalacza i spełnieniu
+opcjonalnych warunków.
+
+#align(center)[
+  #figure(caption: [Makieta ekranu z historią wykonań automatyzacji])[
+    #image("assets/gui_wireframes/automations_log.png")
+  ]<wireframe_automations_log>
+]
+
+Na @wireframe_automations_log[rysunku] przedstawiono makietę ekranu prezentującego
+dziennik zdarzeń ostatnio wykonanych automatyzacji.
+
+#align(center)[
+  #figure(caption: [Makieta ekranu z edytorem aktualnie działających aktualizacji])[
+    #image("assets/gui_wireframes/edit_automations.png")
+  ]<wireframe_edit_automations>
+]
+
+Na @wireframe_edit_automations[rysunku] przedstawiono makietę ekranu pozwalającego
+administratorowi systemu na edycję aktalnie działających automatyzacji w formie
+tekstowej. Poprawność zmodyfikowanych w postaci tesktowej automatyzacji można
+następnie zwalidować oraz zaaplikować wprowadzone zmiany.
+
 
 
 #pagebreak()
@@ -2151,7 +2151,7 @@ urządzenia przez najlepszą dostępną bramkę, zgodnie z klasą urządzenia.
 
 #mermaid-figure(
   profile: diagrams,
-  caption: [Kontekst systemu ChirpStack],
+  caption: [Diagram kontenerów Serwera ChirpStack],
   ```
   C4Container
       System_Ext(client, "Platforma IoT", "Agreguje, przetwarza i udostępnia dane
@@ -2160,8 +2160,7 @@ urządzenia przez najlepszą dostępną bramkę, zgodnie z klasą urządzenia.
       System_Ext(gateway, "Bramka LoRaWAN", "Odbierają ramki radiowe od urządzeń i przekazują je do serwera sieciowego")
 
       System_Boundary(system, "ChirpStack") {
-          Container(cs, "ChirpStack", "", "Zarządza
-          urządzeniami, aplikacjami i ramkami")
+          Container(cs, "Serwer sieciowy<br/> i aplikacyjny ChirpStack", "", "Zarządza urządzeniami, aplikacjami i ramkami")
           ContainerQueue(broker, "Broker MQTT", "MQTT", "Wymiana wiadomości
           między komponentami")
       }
@@ -2186,8 +2185,7 @@ ChirpStackiem. Do poprawnego działania systemu wymagane jest wdrożenie
 przynajmniej jednej bramki, przy czym zwiększanie zasięgu sieci odbywa się
 poprzez dodawanie kolejnych jednostek.
 
-
-W projekcie przyjęto architekturę bramki opartą na ekosystemie ChirpStack, którą
+W projekcie przyjęto architekturę bramki opartą na systemie ChirpStack, którą
 można uruchomić na dowolnej platformie sprzętowej wyposażonej w wielokanałowy
 moduł koncentratora LoRa (układ firmy Semtech z serii SX130x). Elementy
 składowe takiej bramki oraz ich funkcje przedstawiono na
@@ -2195,7 +2193,7 @@ składowe takiej bramki oraz ich funkcje przedstawiono na
 
 #mermaid-figure(
   profile: diagrams,
-  caption: [Warstwa druga modelu C4 dla bramki LoRaWAN],
+  caption: [Diagram kontenerów bramki LoRaWAN],
   ```mermaid
   C4Container
       System_Boundary(b1, "Bramka LoRaWAN") {
@@ -2252,8 +2250,8 @@ sposobu tworzenia ich oprogramowania, aby pozwalało na szybką
 i niezawodną integrację z resztą systemu, dlatego też zdecydowano się na
 stworzenie frameworku dla urządzeń brzegowych.
 
+#pagebreak()
 === Framework dla urządzeń brzegowych
-
 Framework dla urządzeń brzegowych z systemem loris został napisany jako moduł
 RTOS Zephyr. Ma on na celu bezproblemowe umożliwienie podłączenia dowolnego
 urządzenia opartego na mikrokontrolerze do systemu.
@@ -2419,6 +2417,7 @@ narzutem rzędu 7~KB pamięci nieulotnej i 1~KB pamięci operacyjnej oraz domyś
 nie wykorzystuje dynamicznej alokacji pamięci, co eliminuje ryzyko fragmentacji
 sterty.
 
+#pagebreak()
 ==== Wykorzystane wzorce projektowe i architektoniczne
 Podczas projektowania frameworku wykorzystano wzorce projektowe i
 architektoniczne:
@@ -2740,6 +2739,7 @@ którego biblioteka `System.Text.Json` wybiera właściwą klasę DTO.
 Transformacja odbywa się po stronie klientów, dzięki czemu Backend obsługuje
 tylko jedną reprezentację danych.
 
+#pagebreak()
 === Obsługa w kliencie CLI
 
 Polecenia `loris validate` oraz `loris apply` przyjmują jeden lub więcej plików
@@ -2800,7 +2800,7 @@ Schemat monitora został przedstawiony na @schemat_monitora[rysunku].
 
 #align(center)[
   #figure(caption: [Schemat elektroniczny monitora roślin])[
-    #image("assets/plant_monitor_schematic.pdf")
+    #image("assets/plant_monitor_schematic.pdf", height: 43%)
   ]<schemat_monitora>
 ]
 
@@ -2833,6 +2833,7 @@ Wytworzenie oprogramowania składało się z następujących kroków#footnote[Cz
 1. Pobranie RTOS Zephyr zgodnie z dokumentacją systemu @zephyr_getting_started,
 2. Utworzenie nowej aplikacji Zephyr,
 3. Pobranie repozytorium systemu _loris_,
+#pagebreak()
 4. Dołączenie modułu `loris` do aplikacji za pomocą pliku `CMakeLists.txt`
   przedstawionego na @monitor_cmake[listingu].
   #figure(caption: [Zawartość pliku `CMakeLists.txt` dołączającego moduł `loris`.])[
@@ -2856,7 +2857,7 @@ Wytworzenie oprogramowania składało się z następujących kroków#footnote[Cz
     target_sources(app PRIVATE src/main.c)
     ```
   ]<monitor_cmake>
-
+#pagebreak()
 5. Włączenie wymaganych modułów za pomocą pliku konfiguracji `prj.conf`
   przedstawionego na @monitor_conf[listingu].
   #figure(caption: [Fragment pliku `pjr.conf` odpowiedzialny za włączenie modułu
@@ -2894,7 +2895,7 @@ Wytworzenie oprogramowania składało się z następujących kroków#footnote[Cz
     # ...
     ```
   ]<monitor_conf>
-
+#pagebreak()
 6. Zdefiniowanie konfiguracji sprzętowej urządzenia -- zwłaszcza modułu LoRa --
   w pliku `app.overlay`. Wybrany fragment pliku zawiera @monitor_dto[listing].
   #figure(caption: [Fragment pliku `app.overlay` definiujące potrzebną
@@ -2903,13 +2904,10 @@ Wytworzenie oprogramowania składało się z następujących kroków#footnote[Cz
     &spi3 {
       status = "okay";
       cs-gpios = <&gpio0 5 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
-
       sx1276: lora@0 {
         compatible = "semtech,sx1276";
         reg = <0>;
-
         reset-gpios = <&gpio0 21 GPIO_ACTIVE_LOW>;
-
         dio-gpios = <&gpio0 16 (GPIO_PULL_DOWN | GPIO_ACTIVE_HIGH)>,
           <&gpio0 17 (GPIO_PULL_DOWN | GPIO_ACTIVE_HIGH)>;
         spi-max-frequency = <1000000>;
@@ -2990,6 +2988,7 @@ Wytworzenie oprogramowania składało się z następujących kroków#footnote[Cz
     ```
   ]<monitor_sonda>
 
+  #colbreak()
   Przykład obsługi brzęczka został przedstawiony na  @monitor_brzeczek[listingu].
   #figure(caption: [Funkcje obsługujące brzęczek w pliku `src/main.c`])[
     ```c
@@ -3034,7 +3033,7 @@ Wytworzenie oprogramowania składało się z następujących kroków#footnote[Cz
     }
     ```
   ]<monitor_lora>
-
+#pagebreak()
 9. Inicjalizacja frameworku i podpięcie czujników oraz funkcji w pętli głównej w
   pliku `src/main.c`. Przykład dla brzęczka i sondy zawiera
   @monitor_capabilities[listing].
@@ -3088,6 +3087,7 @@ jest gotowe do pracy w systemie _loris_.
 
 
 
+#pagebreak()
 === Urządzenie 2 -- irygator roślin
 Przeznaczeniem irygatora roślin jest automatyzacja podlewania upraw na podstawie
 odczytów z monitora roślin. Wykorzystana do tego została pompa perystaltyczna
@@ -3106,10 +3106,11 @@ Schemat irygatora został przedstawiony na @schemat_irygatora[rysunku].
 
 #align(center)[
   #figure(caption: [Schemat elektroniczny irygatora roślin])[
-    #image("assets/plant_irrigator_schematic.pdf")
+    #image("assets/plant_irrigator_schematic.pdf", height: 43%)
   ]<schemat_irygatora>
 ]
 
+#pagebreak()
 Do tego urządzenia również została zaprojektowana i wydrukowana obudowa
 (przedstawiona na @obudowa_irygatora[rysunku]).
 
@@ -3124,6 +3125,7 @@ Do tego urządzenia również została zaprojektowana i wydrukowana obudowa
   ]<obudowa_irygatora>
 ]
 
+#pagebreak()
 === Urządzenie 3 -- inteligentny paszownik
 Schemat prototypu inteligentnego paszwonika został przedstawiony na
 @schemat_paszownika[rysunku].
@@ -3172,6 +3174,7 @@ Dla bramki zaprojektowano i wydrukowano obudowę 3D, którą przedstawiono na
   ]<obudowa_bramki>
 ]
 
+#pagebreak()
 === Wdrożenie
 Każdą bramkę wdraża się niezależnie. Proces ten składa się z następujących
 kroków dokonywanych na Raspberry Pi 5:
@@ -3219,6 +3222,7 @@ kroków dokonywanych na Raspberry Pi 5:
   ```bash
   docker compose up -d
   ```
+#pagebreak()
 8. Odszukanie identyfikatora bramki (Gateway EUI) w logach uruchomionych serwisów:
   ```bash
   docker compose logs concentratord
@@ -3236,6 +3240,7 @@ kroków dokonywanych na Raspberry Pi 5:
 Po dodaniu bramki do Serwera ChirpStack jest ona gotowa do pracy w systemie
 _loris_.
 
+#pagebreak()
 == Platforma IoT
 === Klient CLI
 ==== Instalacja
@@ -3286,6 +3291,7 @@ Aby wyświetlić dostępne opcje należy skorzystać z flagi `--help`. Wynik wyw
   ```
 ]<cli_help>
 
+#pagebreak()
 W poniższych przykładach przyjęto następujące oznaczenia:
 - `<arg>` -- miejsce na wpisanie argumentu o nazwie "arg",
 - `[arg ...]` -- lista argumentów o nazwie "arg",
@@ -3329,6 +3335,7 @@ Klient CLI udostępnia m.in. podpolecenia:
   - `loris device rename <aktualna_nazwa> <nowa_nazwa>` -- zmienia nazwę
     urządzenia.
 
+  #colbreak()
   Pełny zbiór podpoleceń `loris device` przedstawiony został na
   @cli_device_help[listingu].
   #figure(caption: [Podpolecenia `loris device`])[
@@ -3376,6 +3383,7 @@ został przedstawiony na @cli_subcommand_help[listingu].
   ```
 ]<cli_subcommand_help>
 
+#pagebreak()
 === Klient webowy
 
 Klient webowy jest aplikacją typu SPA, której wynikiem budowania są statyczne pliki
@@ -3395,7 +3403,7 @@ Do wdrożenia klienta webowego wymagane są:
   dokumentacji).
 - Serwer HTTP (tylko dla wdrożenia produkcyjnego).
 
-Aby wdrożyć klienta webowego na środowisku produkcyjnym należy w pierwszej
+Aby wdrożyć klienta webowego w środowisku produkcyjnym należy w pierwszej
 kolejności zbudować statyczne pliki przy użyciu poleceń przedstawionych na
 @web_gui_prod_deploy[listingu]. Zbudowane pliki statyczne będą znajdować się w
 folderze `dist`, jego zawartość należy udostępnić za pomocą serwera HTTP
@@ -3429,10 +3437,11 @@ przeładowanie aplikacji, należy wykonać polecenia przedstawione na
 Aby określić adres API serwera, do którego aplikacja webowa ma wysyłać
 zapytania, należy przed zbudowaniem aplikacji ustawić wartość zmiennej
 środowiskowej `VITE_API_BASE_URL`. W przypadku, w którym zmienna ta nie zostanie
-ustawiona, domyślnie tym adresem będzie `http://localhost:5158`. Zmienna
+ustawiona, domyślnie tym adresem będzie #linebreak(justify: true)`http://localhost:5158`. Zmienna
 środowiskowa jest dołączana do aplikacji na etapie budowania plików statycznych,
 dlatego zmiana adresu API wymaga ponownego zbudowania aplikacji.
 
+#pagebreak()
 === Backend
 
 Oprogramowanie serwerowe przeznaczone na systemy produkcyjne powinno zostać
@@ -3477,17 +3486,20 @@ Proces składa się z następujących kroków:
   ```bash
   docker compose up -d
   ```
-4. Przejście do katalogu oprogramowania serwerowego a następnie skonfigurowanie aplikacji:
+4. Przejście do katalogu oprogramowania serwerowego a następnie skonfigurowanie
+  aplikacji (opisane w #link(<konfiguracja_backend>)[konfiguracji]):
   ```bash
   cd loris/app/src/loris
   # konfiguracja pliku appsettings.Development.json opisana w dalszej części
   ```
-4. Zaaplikowanie migracji a następnie uruchomienie aplikacji:
+#pagebreak()
+5. Zaaplikowanie migracji a następnie uruchomienie aplikacji:
   ```bash
   dotnet ef database update
   dotnet run
   ```
 
+#pagebreak()
 ==== Konfiguracja aplikacji<konfiguracja_backend>
 
 @appsettings przedstawia zawartość pliku z przykładowymi ustawieniami. Aby
@@ -3532,7 +3544,7 @@ skonfigurować aplikację należy skopiować plik oraz zapisać go pod ścieżk�
       }
     },
     "JwtSettings": {
-      "Key": "this-is-a-demo-key-please-replace-with-a-long-random-secret-256-bit",
+      "Key": "this-is-a-demo-key-please-replace-with-a-long-random-secret",
       "Issuer": "https://loris.com",
       "Audience": "https://loris-api.com",
       "ExpiryMinutes": 15
@@ -3541,6 +3553,7 @@ skonfigurować aplikację należy skopiować plik oraz zapisać go pod ścieżk�
   ```
 ]<appsettings>
 
+#pagebreak()
 Wyjaśnienie elementów konfiguracji:
 - *`Kestrel.Endpoints.Http.Url`* -- _Wymagany_ -- Określa adres i port na którym serwer webowy
   będzie nasłuchiwał zapytań HTTP. Adres `0.0.0.0` oznacza wszystkie adresy.
