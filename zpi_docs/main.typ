@@ -1005,11 +1005,11 @@ poprzez pozostawienie pustego pola tesktowego.
 
 Na @wireframe_active_devices[rysunku] przedstawiono makietę ekranu umożliwiającego
 monitorowanie aktualnych wartości zwracanych przez poszczególne sensory urządzeń
-końcowych. Prezentuje również pomiary z danego przedziału czasowego w formie
-wykresów otrzymanych wartości w czasie. Dodatkowo widnieje informacja, czy dane
-urządzenie końcowe skomunikowało się w ostatnim czasie z serwerem. Użytkownik może
-dodać poszczególne sensory do dashboardu, aby widzieć jego odczyty w formie wykresu
-na ekranie głównym aplikacji.
+końcowych. Na ekranie prezentowane są również pomiary z danego przedziału czasowego
+w formie wykresów otrzymanych wartości w czasie. Dodatkowo widnieje informacja, czy
+dane urządzenie końcowe skomunikowało się w ostatnim czasie z serwerem. Użytkownik
+może dodać poszczególne sensory do dashboardu, aby widzieć jego odczyty w formie
+wykresu na ekranie głównym aplikacji.
 
 Z tego miejsca administrator systemu ma możliwość rozłączania urządzeń oraz
 uruchamiania elementów wykonawczych urządzeń wraz z określeniem argumentu wywołania
