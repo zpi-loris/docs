@@ -2807,7 +2807,7 @@ Każdą bramkę wdraża się niezależnie. Proces ten składa się z następują
 kroków dokonywanych na Raspberry Pi 5:
 1. Pobranie repozytorium _loris_ i przejście do odpowiedniego katalogu:
   ```bash
-  git clone https://github.com/zpi-loris/loris loris
+  git clone https://github.com/zpi-loris/loris.git loris
   cd loris/images/gateway
   ```
 2. Włączenie interfejsów SPI, I2C oraz UART za pomocą polecenia:
@@ -2866,7 +2866,145 @@ kroków dokonywanych na Raspberry Pi 5:
 Po dodaniu bramki do Serwera ChirpStack jest ona gotowa do pracy w systemie
 _loris_.
 
-// Add bibliography and create Bibiliography section
+== Platforma IoT
+=== Klient CLI
+==== Instalacja
+Aby zainstalować klienta CLI, należy wykonać polecenia zaprezentowane na
+@cli_instalacja[listingu].
+#figure(caption: [Instalacja klienta CLI])[
+  ```bash
+  git clone https://github.com/zpi-loris/loris.git loris
+  cd loris/cli
+  uv tool install .
+
+  # można wykorzystać inne narzędzia do instalacji, np.
+  # pipx install .
+  # pip install .
+  ```
+]<cli_instalacja>
+
+==== Konfiguracja
+Konfiguracji klienta CLI dokonuje się za pomocą zmiennej środowiskowej
+`LORIS_SOCKET`, która wskazuje ścieżkę do gniazda UDS wykorzystywanego do
+komunikacji z backendem. Domyślnie przyjmuje ona wartość `/tmp/loris.socket`.
+
+==== Wykorzystanie
+Wykorzystanie klienta, po jego zainstalowaniu, opiera się na poleceniu
+`loris`.
+
+Aplikacja oferuje opcję pomocy `--help`. Jej wynik został przedstawiony na
+@cli_help[listingu].
+#figure(caption: [Wynik opcji pomocy klienta CLI])[
+  ```man
+  $ loris --help
+  usage: loris [-h] {device,devices,automations,validate,apply,users} ...
+
+  Use this tool to communicate with the running loris client.
+
+  positional arguments:
+    {device,devices,automations,validate,apply,users}
+                          Subcommand help
+      device              Device submenu
+      devices             List devices
+      automations         List automations
+      validate            Validate the automation file
+      apply               Apply the automation file
+      users               Users submenu
+
+  options:
+    -h, --help            show this help message and exit
+  ```
+]<cli_help>
+
+W poniższych przykładach przyjęto następujące oznaczenia:
+- `<arg>` -- miejsce na wpisanie argumentu o nazwie "arg",
+- `[arg ...]` -- lista argumentów o nazwie "arg",
+- `[...]` -- fragment pominięty w celu utrzymania czytelności.
+
+Klient CLI udostępnia m.in. podpolecenia:
+1. `loris devices` -- narzędzie wypisuje wszystkie urządzenia zarejestrowane w
+  systemie. Jego przykładowy wynik przedstawiono na @cli_devices[listingu].
+  #figure(
+    caption: [Przykład wywołania podpolecenia `loris devices`.],
+  )[
+    ```man
+    $ loris devices
+    ############ Plant monitor #############
+
+    devEui: 2EF2C23B9E789774
+    deviceName: plant-monitor
+    deviceStatus: active
+    Functions:
+        1. Name: Set LED green
+           Description: 0-100
+           ArgType: int
+           [...]
+    Sensors:
+        1. Name: Environment temp sensor
+           Description:
+           Semantics: temperature
+           Unit: C
+           [...]
+
+    ########### Plant irrigator ############
+    [...]
+    ```
+  ]<cli_devices>
+2. `loris device` -- zbiór podpoleceń do zarządzania urządzeniami obejmujący
+  m.in.:
+  - `loris device accept <nazwa_urzadzenia>` -- zatwierdza oczekujące urządzenie
+    w systemie,
+  - `loris device disconnect <nazwa_urzadzenia>` -- odłącza aktywne urządzenie
+    od systemu,
+  - `loris device rename <aktualna_nazwa> <nowa_nazwa>` -- zmienia nazwę
+    urządzenia.
+
+  Pełny zbiór podpoleceń `loris device` przedstawiony został na
+  @cli_device_help[listingu].
+  #figure(caption: [Podpolecenia `loris device`])[
+    ```man
+    $ loris device --help
+    usage: loris device [-h] [-d] [-l] {accept,disconnect,ignore,get,rename,replace,remove,invoke} ...
+
+    positional arguments:
+      {accept,disconnect,ignore,get,rename,replace,remove,invoke}
+                            Device actions
+        accept              Accept the device
+        disconnect          Disconnect the device
+        ignore              Ignore the device
+        get                 Get information about the device
+        rename              Rename the device (changes the friendlyName)
+        replace             Replace the device (requires the same capabilities)
+        remove              Remove the device
+        invoke              Invoke the device function
+
+    options:
+      -h, --help            show this help message and exit
+      -d, --by-eui          Select the device by EUI
+      -l, --long            Use a long listing format
+    ```
+  ]<cli_device_help>
+3. `loris validate [plik_automatyzacji ...]` -- walidacja podanych plików reguł
+  automatyzacji,
+4. `loris apply [plik_automatyzacji ...]` -- zastosowanie podanych plików reguł
+  automatyzacji.
+
+W celu uzyskania dodatkowych informacji na temat wybranego podpolecenia należy
+wywołać polecenie `loris <podpolecenie> --help`. Przykład takiego polecenia
+został przedstawiony na @cli_subcommand_help[listingu].
+#figure(caption: [Przykład uzyskania dodatkowych informacji na temat
+  podpolecenia `loris device get`])[
+  ```man
+  $ loris device get --help
+  usage: loris device get [-h] device
+
+  positional arguments:
+    device      Friendly name (default) or EUI (-d) of the device
+
+  options:
+    -h, --help  show this help message and exit
+  ```
+]<cli_subcommand_help>
 
 #pagebreak()
 #bibliography("bibliography.bib")
