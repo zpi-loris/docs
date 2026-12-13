@@ -2870,26 +2870,27 @@ _loris_.
 === Backend
 
 Oprogramowanie serwerowe przeznaczone na systemy produkcyjne powinno zostać
-odpowiednio przygotowane przed wdrożeniem. Zalecane są 2 ścieżki: Wykorzystanie
-skonteneryzowanej aplikacji lub uruchomienie jako serwis _SystemD_ na systemach
-GNU Linux. Niezależnie od metody zalecanym jest również zabezpieczenie
-aplikacji poprzez warstwę pośredniczącą w komunikacji TCP/IP jaką jest _reverse
-proxy_. Na stronie dokumentacji @asp_net_docs_publishing opisano proces
-hostowania aplikacji opartych na frameworku ASP.NET Core
+odpowiednio przygotowane przed wdrożeniem. Zalecane są dwie ścieżki:
+wykorzystanie skonteneryzowanej aplikacji lub uruchomienie jej jako usługi
+_systemd_ w systemach GNU/Linux. Niezależnie od metody zaleca się również
+zabezpieczenie aplikacji poprzez warstwę pośredniczącą w komunikacji TCP/IP,
+jaką jest _reverse proxy_. Na stronie dokumentacji @asp_net_docs_publishing
+opisano proces hostowania aplikacji opartych na frameworku ASP.NET Core.
 
 ==== Wdrożenie
 
-Aplikacja umożliwia uruchomienie w 2 trybach określonych przez zmienne
+Aplikacja umożliwia uruchomienie w dwóch trybach określonych przez zmienne
 środowiskowe: `Development` oraz `Production`. Poniżej opisano przykładowy
 przebieg wdrożenia i uruchomienia aplikacji na serwerze Debian GNU/Linux 13 w
-środowisku `Development`. Wymagania systemu:
+środowisku `Development`. Wymagania systemowe:
 
-- Dostępne środowisko .NET SDK w wersji 10. Opis instalacji dostępny jest na
-  stronie Microsoft @dotnet_install.
-- CLI EntityFrameworkCore. Przy zainstalowanym środowisku .NET nalezy użyć komendy:
-```bash
-dotnet tool install --global dotnet-ef
-```
+- Dostępne środowisko .NET SDK w wersji 10. Opis instalacji znajduje się na
+  stronie firmy Microsoft @dotnet_install.
+- Narzędzie CLI Entity Framework Core. Przy zainstalowanym środowisku .NET
+  należy użyć komendy:
+  ```
+  bash dotnet tool install --global dotnet-ef
+  ```
 - Docker
 
 Proces składa się z następujących kroków:
@@ -2899,11 +2900,12 @@ Proces składa się z następujących kroków:
 git clone https://github.com/zpi-loris/loris loris
 cd loris/images/timescaledb
 ```
-2. Weryfikacja konfiguracji `docker-compose.yml`. Przygotowany plik ma
-  ustawione domyślne zmienne środowiskowe do przykładowej pracy. W
-  zastosowaniu produkcyjnym rekomendowana jest modyfikacja zmiennych dostępu
-  do bazy danych. *Należy nadmienić, że plik konfiguruje panel administratora
-  _pgAdmin 4_ z opcjami które nie nadają się do środowisk produkcyjnych*.
+2. Weryfikacja konfiguracji docker-compose.yml. Przygotowany plik zawiera
+  domyślne zmienne środowiskowe przeznaczone do przykładowej pracy. W
+  zastosowaniach produkcyjnych rekomendowana jest modyfikacja danych
+  dostępowych do bazy danych. Należy nadmienić, że plik konfiguruje panel
+  administratora pgAdmin 4 z opcjami, które nie nadają się do środowisk
+  produkcyjnych.
 
 3. Uruchomienie serwisu bazodanowego za pomocą polecenia:
 ```bash
@@ -2977,10 +2979,10 @@ zapisać pod nazwą `appsettings.Development.json`*.
   `Host=localhost;Port=6543;Database=loris;Username=postgres;Password=password`
 - *`ChirpStack`*
   - *`Integration`*
-    - *`Host`* -- _Wymagany_ -- Adres brokera MQTT Serwera ChirpStack
-    - *`Port`* -- (_1883_) -- Port brokera MQTT Serwera ChirpStack
-    - *`ApplicationId`* -- Id aplikacji ChirpStack dla zaawansowanych wdrożeń
-    - *`ReconnectInterval`* -- (_5_) -- Czas (w sekundach) oczekiwania na
+    - *`Host`* -- _Wymagany_ -- Adres brokera MQTT Serwera ChirpStack.
+    - *`Port`* -- (_1883_) -- Port brokera MQTT Serwera ChirpStack.
+    - *`ApplicationId`* -- Id aplikacji ChirpStack dla zaawansowanych wdrożeń.
+    - *`ReconnectInterval`* -- (_5_) -- Czas (w sekundach) oczekiwania na.
       ponowną próbę połączenia do brokera w przypadku niepowodzenia.
     - *`ConnectTimeout`* -- (_5_) -- Limit czasu (w sekundach) łączenia do brokera. Po upłynięciu próba zostanie przerwana, i ponowiona po _ReconnectInterval_ s.
   - *`DeviceService`*
@@ -2988,7 +2990,7 @@ zapisać pod nazwą `appsettings.Development.json`*.
       Serwera ChirpStack.
     - *`ApiToken`* -- _Wymagany_ -- Token API służący do autoryzacji operacji na
       Tenancie ChirpStack. Można go uzyskać z CLI lub interfejsu webowego ChirpStack.
-    - *`Port`* -- (_8080_) -- Port API Serwera ChirpStack
+    - *`Port`* -- (_8080_) -- Port API Serwera ChirpStack.
     - *`Downlink`*
       - *`RetryCount`* -- (_3_) -- Liczba ponownych prób wysłania niepotwierdzonej
         wiadomości downlink.
@@ -3002,14 +3004,6 @@ zapisać pod nazwą `appsettings.Development.json`*.
     (claim `aud` z RFC 7519).
   - *`ExpiryMinutes`* -- _Wymagany_ -- Czas ważności tokenu (w minutach). Ze względów
     bezpieczeństwa powinien być krótki.
-
-
-
-
-
-
-
-
 
 // Add bibliography and create Bibiliography section
 
