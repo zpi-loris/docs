@@ -979,10 +979,10 @@ użycie tokenów dostępu JWT dołączanych do każdego zapytania.
 
 Na @wireframe_pending_devices[rysunku] przedstawiona została makieta ekranu
 odpowiedzialnego za zarządzanie urządzeniami końcowymi oczekującymi na akceptację.
-Użytkownik ma podgląd do informacji o odkrytych urządzeniach, w tym ich
+Użytkownik ma podgląd do informacji o oczekujących urządzeniach, w tym ich
 identyfikatorze sprzętowym, nadanej nazwie oraz udostępnianych sensorach i
 aktuatorach. Administrator systemu ma również możliwość zignorowania urządzenia,
-tak aby nie wyświetlało się na liście odkrytych urządzeń, oraz jego zaakceptowania.
+tak aby nie wyświetlało się na liście oczekujących urządzeń, oraz jego zaakceptowania.
 
 #align(center)[
   #figure(caption: [Makieta okna modalnego z akceptacją oczekującego urządzenia końcowego])[
