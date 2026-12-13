@@ -128,7 +128,7 @@
   [*GPIO*],
   [z ang. _General Purpose Input/Output_ -- uniwersalne piny cyfrowe
     wejścia/wyjścia],
-    
+
   [*DTO*],
   [z ang. _Data Transfer Object_ -- W obiektowych językach programowania obiekt
     przeznaczony tylko do enkapsulacji oraz przekazywania danych. Zazwyczaj nie
@@ -2942,7 +2942,7 @@ zrealizowany na podstawie tensometrów połączonych w mostek Wheatstone'a.
     #grid(
       columns: 2,
       gutter: 1em,
-      image("assets/food_dispenser_1.png", height: 35%), image("assets/food_dispenser_2.png", height: 35%),
+      image("assets/paszownik.webp", height: 35%), image("assets/paszownik_uklad.webp", height: 35%),
     )
   ]<paszownik>
 ]
@@ -3181,7 +3181,7 @@ odpowiednio przygotowane przed wdrożeniem. Zalecane są dwie ścieżki:
 wykorzystanie skonteneryzowanej aplikacji lub uruchomienie jej jako usługi
 _systemd_ w systemach GNU/Linux. Niezależnie od metody zaleca się również
 zabezpieczenie aplikacji poprzez warstwę pośredniczącą w komunikacji TCP/IP,
-jaką jest _reverse proxy_. W dokumentacji frameworku ASP.NET Core opisano 
+jaką jest _reverse proxy_. W dokumentacji frameworku ASP.NET Core opisano
 proces wdrażania opartych na nim aplikacji @asp_net_docs_publishing.
 
 ==== Wdrożenie
