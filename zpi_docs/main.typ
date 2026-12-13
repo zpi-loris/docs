@@ -1560,6 +1560,8 @@ implementacyjne, a jedynie dołączenia własnego urządzenia do systemu za pomo
 przygotowanego API.
 #pagebreak()
 
+
+
 ==== Architektura frameworku
 
 #let edge-component-source = ```mermaid
@@ -1657,9 +1659,31 @@ narzutem rzędu 7~KB pamięci nieulotnej i 1~KB pamięci operacyjnej oraz domyś
 nie wykorzystuje dynamicznej alokacji pamięci, co eliminuje ryzyko fragmentacji
 sterty.
 
+==== Wykorzystane wzorce projektowe i architektoniczne
+Podczas projektowania frameworku wykorzystano wzorce projektowe i
+architektoniczne:
+1. *Result* -- jawne zwracanie wyniku operacji za pomocą specjalnego typu
+  zamiast polegania na kodach błędu,
+2. *Fasada* -- udostępnienie uproszczonego interfejsu API
+  (np. `capabilities_init`, `lr_lw_join_otaa`, `lr_start`), który ukrywa przed
+  programistą urządzenia złożoność wielowątkowości RTOS Zephyr, serializacji
+  Protobuf oraz obsługi stosu LoRaWAN,
+3. *Budowniczy* -- stopniowe konstruowanie struktury możliwości urządzenia
+  poprzez inicjalizację obiektu oraz rejestrację kolejnych sensorów i funkcji
+  przed uruchomieniem pętli głównej frameworku,
+4. *Odwrócenie kontroli i funkcje zwrotne* -- przekazanie kontroli nad
+  odczytywaniem wartości z sensorów oraz wykonywaniem funkcji do środowiska
+  wykonawczego frameworku poprzez rejestrację w nim funkcji zwrotnych
+  użytkownika,
+5. *Mediator* -- odseparowanie podmodułów (np. `capabilities`, `codec` i
+  `lorawan`) i scentralizowanie komunikacji między nimi w głównym podmodule
+  `loris`,
+6. *Maszyna stanów* -- modelowanie cyklu życia urządzenia w
+  oparciu o rozłączne tryby pracy (tryb łączenia oraz tryb standardowy),
+7. *Producent--Konsument* -- asynchroniczna wymiana danych pomiędzy wątkami z
+  wykorzystaniem kolejek wiadomości,
+8. *Adapter* -- izolacja zewnętrznych modułów (np. Zephyr ZMS) za pomocą
+  spójnych interfejsów wewnętrznych frameworku.
 
-// #TODO: opisać rozmaite wzorce projektowe tu wykorzystane np. komunikacja
-// między wątkami, semafory, protobuf jako protokół komunikacji projektowy (to
-// może nawet w osobnym punkcie)
 // Add bibliography and create Bibiliography section
 #bibliography("bibliography.bib")
