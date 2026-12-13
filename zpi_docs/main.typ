@@ -1304,7 +1304,9 @@ modeli do odpowiadających im tabel bazy danych. Ze wzorca zaczerpnięto równie
 kontrolery aplikacji. Każdy kontroler definiuje ścieżke zapytania, według wzoru
 `api/[controller]/<suffix>`, gdzie `[controller]` to nazwa kontrolera,
 natomiast `<suffix>` to przyrostek definiowany przez każdą z akcji (metod
-kontrolera). Implementacja to klasyczna architektura warstwowa z podziałem na:
+kontrolera).
+
+Implementacja to klasyczna architektura warstwowa z podziałem na:
 _controllers_, _services_, _repositories_. W implementacji celowo pominięto
 autorską warstwę _repositories_, ponieważ wykorzystywana w EF Core klasa
 *_DbContext_* implementuje już dany wzorzec, jednocześnie stosując się do
@@ -1372,6 +1374,45 @@ przedstawia zalezności pomiędzy komponentami w rozwiniętym komponencie _API_.
 ) <api_component>
 
 
+Na potrzeby dokumentacji wygenerowana została pełna specyfikacja API w
+standardzie OpenAPI. Załączony #link("assets/api-spec.html")[*plik*] zawiera
+statyczną stronę HTML przedstawiającą szczegóły. Poniżej znajduje się spis
+wszystkich endpointów.
+
+#let spec = json("assets/api-spec.json")
+#let http-methods = ("get", "post", "put", "patch", "delete")
+#let controllers = ("auth", "devices", "users", "automations", "sensors", "functions")
+
+#let capitalize(s) = {
+  if s.len() == 0 { return s }
+  upper(s.first()) + s.slice(1)
+}
+
+#for controller in controllers {
+  let rows = ()
+  for (path, methods) in spec.paths {
+    if (regex(controller) in path) {
+      for (method, details) in methods {
+        if lower(method) in http-methods {
+          rows.push([*#upper(method)*])
+          rows.push(raw(path))
+          rows.push([#details.at("summary", default: "-")])
+        }
+      }
+    }
+  }
+
+  [===== #capitalize(controller)Controller]
+  table(
+    columns: (1fr, 5fr, 3fr),
+    inset: 7pt,
+    align: (center, left, left),
+    fill: (_, y) => if y == 0 { luma(235) } else if calc.odd(y) { luma(248) },
+    table.header([*Metoda*], [*Endpoint*], [*Opis (ang)*]),
+    ..rows,
+  )
+}
+
 ==== Engine
 Komponent silnika automatyzacji. Odpowiada za walidację oraz
 kompilację reguł automatyzacji, a także aplikowanie skompilowanych reguł w
@@ -1438,36 +1479,6 @@ a następnie podjęciu decyzji o zignorowaniu lub ponowieniu. Na
       end
   ```,
 )<sequence_retry>
-
-=== Specyfikacja REST API
-
-Na potrzeby dokumentacji wygenerowana została pełna specyfikacja API w
-standardzie OpenAPI. Załączony #link("assets/api-spec.html")[*plik*] zawiera
-statyczną stronę HTML przedstawiającą szczegóły. Poniżej znajduje się spis
-wszystkich endpointów.
-
-#let spec = json("assets/api-spec.json")
-#let http-methods = ("get", "post", "put", "patch", "delete")
-
-#let rows = ()
-#for (path, methods) in spec.paths {
-  for (method, details) in methods {
-    if lower(method) in http-methods {
-      rows.push([*#upper(method)*])
-      rows.push(raw(path))
-      rows.push([#details.at("summary", default: "-")])
-    }
-  }
-}
-
-#table(
-  columns: (auto, auto, 1fr),
-  inset: 7pt,
-  align: (center, left, left),
-  fill: (_, y) => if y == 0 { luma(235) } else if calc.odd(y) { luma(248) },
-  table.header([*Metoda*], [*Endpoint*], [*Opis (ang)*]),
-  ..rows,
-)
 
 #pagebreak()
 == Serwer ChirpStack
