@@ -1007,7 +1007,7 @@ Na @wireframe_active_devices[rysunku] przedstawiono makietę ekranu umożliwiaj�
 monitorowanie aktualnych wartości zwracanych przez poszczególne sensory urządzeń
 końcowych. Na ekranie prezentowane są również pomiary z danego przedziału czasowego
 w formie wykresów otrzymanych wartości w czasie. Dodatkowo widnieje informacja, czy
-dane urządzenie końcowe skomunikowało się w ostatnim czasie z serwerem. Użytkownik
+dane urządzenie końcowe komunikowało się w ostatnim czasie z serwerem. Użytkownik
 może dodać poszczególne sensory do dashboardu, aby widzieć jego odczyty w formie
 wykresu na ekranie głównym aplikacji.
 
