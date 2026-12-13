@@ -1539,8 +1539,8 @@ wszystkich endpointów.
 }
 
 ==== Engine
-Komponent silnika automatyzacji. W autorskim silniku automatyzacji _loris_
-wyszczególniono następujące bloki składające się na automatyzację:
+Autorski komponent silnika automatyzacji _loris_, w którym
+wyszczególniono następujące bloki składające się na automatyzację:
 
 + *Wyzwalacz* -- Wyzwalacz to warunek początkowy podjęcia ewaluacji
   automatyzacji. Każda automatyzacja może posiadać listę wyzwalaczy. Każdy z
@@ -1553,16 +1553,16 @@ wyszczególniono następujące bloki składające się na automatyzację:
   bardziej złożonych automatyzacji. Każda automatyzacja może posiadać listę
   warunków. Semantyka warunków jest zbliżona do wyzwalaczy, natomiast różnica
   polega na tym, że warunki sprawdzane są dopiero po wyzwoleniu automatyzacji.
-  Każdy z listy warunków musi zostać spełniony aby automatyzacja została
+  Każdy z listy warunków musi zostać spełniony, aby automatyzacja została
   ukończona wyzwoleniem akcji.
 + *Akcja* -- Akcja to rdzeń automatyzacji. Umożliwia wykonanie konkretnego
   działania. Każda automatyzacja może posiadać listę akcji. Przy wyzwolonej
-  automatyzacji która spełniła wszystkie dodatkowe warunki, każdy obiekt z
+  automatyzacji, która spełniła wszystkie dodatkowe warunki, każdy obiekt z
   listy akcji zostaje wywołany. Rezultat każdej wywołanej akcji jest zapisywany
-  (akcje mogą się nie powieść z przyczyn niezależnych od silnika).
+  (akcje mogą zakończyć się niepowodzeniem z przyczyn niezależnych od silnika).
 
 Wyszczególniono dwa obszary odpowiedzialności
-silnika, które możemy podzielić ze względu na miejsce oraz czas działania.
+silnika, które można podzielić ze względu na miejsce oraz czas działania.
 
 Pierwszym obszarem działania jest potok przetwarzania reguł. Potok jest
 wywoływany na żądanie przez inne serwisy (np. serwis API). Do jego zadań
@@ -1603,7 +1603,7 @@ przez interfejs _IAutomationPipeline_ tak jak pokazano na
 Walidacja oraz kompilacja reguł odbywa się za pomocą dedykowanych dla każdego z
 bloków interfejsów. Wyodrębniono wspólny schemat -- każdy blok jest
 reprezentowany przez obiekt danych DTO oraz dedykowany kompilator. Diagramy
-@trigger_class[]@condition_class[, ] @action_class[oraz] przedstawiają klasy
+@trigger_class[]@condition_class[,] @action_class[oraz] przedstawiają klasy
 dla każdego z bloków. W diagramach wykorzystano konkretne klasy
 zaimplementowanych bloków dla zobrazowania wykorzystania. Szczegóły każdego z
 bloków opisano w @implementacja[rozdziale].
@@ -1736,13 +1736,13 @@ bloków opisano w @implementacja[rozdziale].
 #pagebreak()
 
 Na każdym z poprzednich diagramów pojawiła się jedna z klas:
-_FunctionBlockBase_ oraz _SensorBlockBase_. Klasy te zapewniają mechanizm do
+_FunctionBlockBase_ albo _SensorBlockBase_. Klasy te zapewniają mechanizm do
 wykorzystania określonego czujnika lub funkcji urządzenia w automatyzacji.
 Dostarczają odpowiednich pól do klas DTO a także metody do pozyskania encji
 urządzenia oraz encji czujnika lub funkcji z bazy danych. Dzięki takiemu
 rozwiązaniu każdy z dedykowanych kompilatorów nie musi definiować własnej
-ścieżki walidacji danych o czujniku lub funkcji. Dodatkowo potok przetwarzania
-reguł ma gotowy interfejs po którym może śledzić które reguły odwołują się do
+ścieżki walidacji danych o czujniku lub funkcji. Dodatkowo, potok przetwarzania
+reguł ma gotowy interfejs, po którym może śledzić które reguły odwołują się do
 konkretnych urządzeń.
 
 #mermaid-figure(
@@ -1786,8 +1786,8 @@ konkretnych urządzeń.
 )
 
 #pagebreak()
-Drugim obszarem działalności jest przetwarzanie zdarzeń w tle oraz wywoływanie
-automatyzacji. W tym obszarze silnik wykonuje operacje w pętli przez cały czas
+Drugim obszarem działalności silnika jest przetwarzanie zdarzeń w tle oraz wywoływanie
+automatyzacji. W tym obszarze wykonuje on operacje w pętli przez cały czas
 działania programu. Na @engine_events_flow[diagramie] przedstawiono przepływ
 danych w opisywanym obszarze działania.  Silnik nasłuchuje na kanale zdarzeń
 wszystkie dostarczane wiadomości, a następnie odpytuje indeks o automatyzacje,
@@ -1798,7 +1798,7 @@ wszystkich warunków, silnik uruchamia akcje zdefiniowane w automatyzacji. Dla
 każdej wyzwolonej automatyzacji silnik rejestruje powodzenie sprawdzanych
 warunków a także wynik podjętej akcji. Dla każdej wyzwolonej automatyzacji
 tworzony jest wpis w dzienniku, którego zapis jest oddelegowywany do komponentu
-_Ingestion_, poprzez wpis na kanał _DbWriteChannel_. Na
+_Ingestion_ poprzez wpis na kanał _DbWriteChannel_. Na
 @engine_events_sequence[diagramie] przedstawiono sekwencje działania konsumenta
 _EventChannelConsumer_ pokazując kolejne kroki działania.
 
