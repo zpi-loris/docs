@@ -2030,7 +2030,7 @@ Wytworzenie oprogramowania składało się z następujących kroków#footnote[Cz
 
   list(APPEND EXTRA_ZEPHYR_MODULES
     # ścieżka do modułu libloris w pobranym repozytorium
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../modules/libloris/ 
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../modules/libloris/
   )
 
   find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
@@ -2234,7 +2234,7 @@ Wytworzenie oprogramowania składało się z następujących kroków#footnote[Cz
   powłoce:
   ```bash
   # w katalogu aplikacji
-  west build -p always -b "doit_esp32_devkit_v1/esp32/procpu" 
+  west build -p always -b "doit_esp32_devkit_v1/esp32/procpu"
   west flash
   ```
 
@@ -2280,7 +2280,28 @@ Do tego urządzenia również została zaprojektowana i wydrukowana obudowa
 ]
 
 === Urządzenie 3 -- inteligentny paszownik
-#todo[Inteligentny paszownik]
+Schemat prototypu inteligentnego paszwonika został przedstawiony na
+@schemat_paszownika[rysunku].
+
+#align(center)[
+  #figure(caption: [Schemat elektroniczny inteligentnego paszownika])[
+    #image("assets/food_dispenser_schematic.pdf", height: 43%)
+  ]<schemat_paszownika>
+]
+
+Do urządzenia zaprojektowano układ elektroniczny wraz z obudową z elementami
+druku 3D przedstawioną na @paszownik[rysunku]. Pomiar wagi w urządzeniu został
+zrealizowany na podstawie tensometrów połączonych w mostek Wheatstone.
+
+#align(center)[
+  #figure(caption: [Paszownik z zewnątrz (po lewej); Układ elektroniczny (po prawej)])[
+    #grid(
+      columns: 2,
+      gutter: 1em,
+      image("assets/food_dispenser_1.png", height: 35%), image("assets/food_dispenser_2.png", height: 35%),
+    )
+  ]<paszownik>
+]
 
 == Bramka LoRaWAN
 Do przykładowego wdrożenia systemu wytworzono dwie identyczne bramki LoRaWAN.
