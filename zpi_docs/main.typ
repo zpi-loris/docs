@@ -2874,8 +2874,8 @@ odpowiednio przygotowane przed wdrożeniem. Zalecane są dwie ścieżki:
 wykorzystanie skonteneryzowanej aplikacji lub uruchomienie jej jako usługi
 _systemd_ w systemach GNU/Linux. Niezależnie od metody zaleca się również
 zabezpieczenie aplikacji poprzez warstwę pośredniczącą w komunikacji TCP/IP,
-jaką jest _reverse proxy_. Na stronie dokumentacji @asp_net_docs_publishing
-opisano proces hostowania aplikacji opartych na frameworku ASP.NET Core.
+jaką jest _reverse proxy_. W dokumentacji frameworku ASP.NET Core opisano 
+proces wdrażania opartych na nim aplikacji @asp_net_docs_publishing.
 
 ==== Wdrożenie
 
