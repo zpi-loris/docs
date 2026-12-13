@@ -2291,7 +2291,7 @@ Schemat prototypu inteligentnego paszwonika został przedstawiony na
 
 Do urządzenia zaprojektowano układ elektroniczny wraz z obudową z elementami
 druku 3D przedstawioną na @paszownik[rysunku]. Pomiar wagi w urządzeniu został
-zrealizowany na podstawie tensometrów połączonych w mostek Wheatstone.
+zrealizowany na podstawie tensometrów połączonych w mostek Wheatstone'a.
 
 #align(center)[
   #figure(caption: [Paszownik z zewnątrz (po lewej); Układ elektroniczny (po prawej)])[
