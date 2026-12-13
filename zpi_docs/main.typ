@@ -1381,14 +1381,23 @@ wszystkich endpointów.
 
 #let spec = json("assets/api-spec.json")
 #let http-methods = ("get", "post", "put", "patch", "delete")
-#let controllers = ("auth", "devices", "users", "automations", "sensors", "functions")
+// NOTE: NIE ŁAMAĆ WIERSZY BO SIĘ BRZYDKO RENDERUJE CHYBA ŻE WIESZ JAK NAPRAWIĆ
+#let controllers = (
+  auth: "Uwierzytelnia użytkownika oraz udostępnia token JWT",
+  devices: "Udostępnia endpointy do zarządzania urządzeniami, a także do pozyskania informacji na ich temat w systemie",
+  users: "Udostępnia endpointy do zarządzania użytkownikami przez administratora oraz do przeglądu listy użytkownikoów.",
+  automations: "Udostępnia endpointy do walidacji oraz zaaplikowania reguł automatyzacji, a także do wypisania aktywnych reguł oraz dziennika.",
+  sensors: "Udostępnia endpointy do danych analitycznych, z możliwością filtracji przez czas.",
+  functions: "Udostępnia endpointy do wywoływania funkcji na aktywnych urządzeniach",
+)
+// NOTE: NIE ŁAMAĆ WIERSZY BO SIĘ BRZYDKO RENDERUJE CHYBA ŻE WIESZ JAK NAPRAWIĆ
 
 #let capitalize(s) = {
   if s.len() == 0 { return s }
   upper(s.first()) + s.slice(1)
 }
 
-#for controller in controllers {
+#for (controller, description) in controllers {
   let rows = ()
   for (path, methods) in spec.paths {
     if (regex(controller) in path) {
@@ -1403,6 +1412,7 @@ wszystkich endpointów.
   }
 
   [===== #capitalize(controller)Controller]
+  [#description]
   table(
     columns: (1fr, 5fr, 3fr),
     inset: 7pt,
