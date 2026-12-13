@@ -676,7 +676,7 @@ aplikacji i następuje po dołączeniu do sieci LoRaWAN.
                 Note over Dev,IoT: Zakończenie procesu łączenia
             else Zignorowanie urządzenia
                 Op->>IoT: Zignorowanie urządzenia
-                IoT->>IoT: Oznaczenia urządzenia jako ignorowanego
+                IoT->>IoT: Oznaczenie urządzenia jako ignorowanego
                 loop Każda kolejna transmisja
                     Dev->>CS: Capabilities
                     CS->>IoT: Capabilities
