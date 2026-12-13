@@ -1207,7 +1207,8 @@ aplikacji.
   ```,
 ) <backend_component>
 
-*Integration* -- Komponent odpowiedzialny za integrację danych z serwera
+==== Integration
+Komponent odpowiedzialny za integrację danych z serwera
 ChirpStack. Działanie komponentu oparto na kliencie MQTT subskrybującym tematy
 dotyczące uplinków nadsyłanych przez urządzenia brzegowe, oraz wiadomości
 potwierdzających odebranie downlinków. Rolą komponentu jest przede wszystkim:
@@ -1218,20 +1219,85 @@ ChirpStack do odpowiednich komponentów: _Ingestion_ przetwarza wiadomości
 zawierające uplinki, natomiast _Downlink_ jest odpowiedzialny za obsługę
 wiadomości _ack_.
 
-*Ingestion* -- Komponent odpowiedzialny za przetwarzanie danych w tle. Jest to
-krytyczny element wysokiej wydajności w architekturze aplikacji. Jego rola
-obejmuje obsługę uplinków, oraz zapis danych produkowanych w czasie
-rzeczywistym. @ingestion_dfd przedstawia potok przetwarzania danych komponentu.
-_TODO: opisać składniki według diagramu DFD_. Ważnym do wskazania jest fakt, że
-w komponencie nie dochodzi do odczytu bazy danych. Przy obsłudze i śledzeniu
-stanu urządzeń oraz ostatnich znanych odczytów z sensorów wykorzystywany jest
-przechowywany w pamięci aplikacji obiekt _StateCache_.
+==== Ingestion
+Komponent odpowiedzialny za przetwarzanie danych w tle. Jest to krytyczny
+element wysokiej wydajności w architekturze aplikacji. Jego rola obejmuje
+obsługę uplinków, oraz zapis danych produkowanych w czasie rzeczywistym.
+Podstawą działania komponentu jest wykorzystanie buforowanych kanałów
+asynchronicznych dostępnych w .NET.
 
-#figure(
-  todo[Diagram potoku przetwrzania danych komponentu Ingestion],
-) <ingestion_dfd>
+@ingestion_flow przedstawia potok przetwarzania danych w komponencie. Źródłem
+danych w potoku jest komponent _Integration_ który kolejkuje na kanale
+_DeviceChannel_ odebrane uplinki. Pierwszy a zarazem najważniejszy konsument w
+potoku -- _DeviceChannelConsumer_ -- wykonuje główną logikę biznesową. Przebieg
+działania dla konsumenta został przedstawiony na
+@dev_consumer_sequence[diagramie]. W ogólności jego rola sprowadza się do
+oddelegowania zapisu do bazy danych poprzez odpowiednie wiadomości, oraz
+tworzenia zdarzeń opartych na sensorach. Zdarzenia zawierają ostatnią znaną
+wartość sensoru oraz nowo otrzymaną, dzięki czemu możliwe jest tworzenie reguł
+opartych na zmianach pomiędzy odczytami.
 
-*API* -- Komponent udostępniający interfejs REST API umożliwiający połączenie
+Ważnym do wskazania jest fakt, że w komponencie nie dochodzi do odczytu bazy
+danych. Przy weryfikacji stanu urządzeń oraz śledzeniu ostatnich znanych
+odczytów z sensorów wykorzystywany jest przechowywany w pamięci aplikacji
+obiekt _StateCache_.
+
+#mermaid-figure(
+  profile: diagrams,
+  caption: [Some diagram],
+  site-config: (layout: "dagre"),
+  ```
+  flowchart LR
+      integration["<b>Integration</b><br/>[Component]"]
+      engine["<b>Engine</b><br/>[Component]"]
+
+      subgraph ingestion["Ingestion — [Component]"]
+          direction LR
+
+          dev_channel["<b>DeviceChannel</b><br/>Buforowany kanał"]
+          dev_consumer["<b>DeviceChannelConsumer</b><br/>Serwis w tle"]
+
+          db_channel["<b>DbWriteChannel</b><br/>Buforowany kanał"]
+          db_consumer["<b>DbWriteChannelConsumer</b><br/>Serwis w tle"]
+
+          event_channel["<b>EventChannel</b><br/>Buforowany kanał"]
+      end
+
+      cache[("<b>StateCache</b><br/>State store")]
+      db[("<b>Database</b>")]
+
+      integration -->|Wiadomości uplink| dev_channel
+      dev_channel -->|Wiadomości uplink| dev_consumer
+
+      dev_consumer -->|Aktualizacja odczytów sensorów| cache
+      cache -->|Odczyt stanu urządzeń| dev_consumer
+      dev_consumer -->|Wiadomości zapisu| db_channel
+      dev_consumer -->|Wiadomości zdarzeń sensorów| event_channel
+
+      db_channel -->|Wiadomości zapisu| db_consumer
+      db_consumer -->|Zapis| db
+
+      event_channel -->|Wiadomości zdarzeń| engine
+
+      classDef datastore fill:#438DD5,color:#FFFFFF
+      classDef component fill:#DBEAFE
+
+      class integration,engine component
+      class cache,db datastore
+
+      dev_channel@{shape: das}
+      db_channel@{shape: das}
+      event_channel@{shape: das}
+
+  ```,
+)<ingestion_flow>
+
+#figure[
+  #todo[Diagram sekwencji dla konsumenta DeviceChannel]
+]<dev_consumer_sequence>
+
+==== API
+Komponent udostępniający interfejs REST API umożliwiający połączenie
 aplikacji z innymi aplikacjami klienckimi. Architekturę komponentu oparto na
 wzorcu MVC. Wykorzystanie frameworku EF Core narzuca zaimplementowanie
 modeli do odpowiadających im tabel bazy danych. Ze wzorca zaczerpnięto również
@@ -1306,7 +1372,8 @@ przedstawia zalezności pomiędzy komponentami w rozwiniętym komponencie _API_.
 ) <api_component>
 
 
-*Engine* -- Komponent silnika automatyzacji. Odpowiada za walidację oraz
+==== Engine
+Komponent silnika automatyzacji. Odpowiada za walidację oraz
 kompilację reguł automatyzacji, a także aplikowanie skompilowanych reguł w
 indeksie. Indeks to struktura w pamięci którą w całości zarządza silnik. Jest
 to typ słownikowy mapujący wyzwalacz na skompilowaną automatyzację. Silnik
@@ -1322,7 +1389,8 @@ _Ingestion_, poprzez wpis na odpowiedni kanał.
 
 #todo[Diagram silnika automatyzacji]
 
-*Downlink* -- Komponent jest odpowiedzialny za kolejkowanie downlinków w
+==== Downlink
+Komponent jest odpowiedzialny za kolejkowanie downlinków w
 serwerze ChirpStack, a takżę obsługę ponawiania. Komunikacja z serwerem
 ChirpStack odbywa się poprzez serwis gRPC. Komponent pozwala na skonfigurowanie
 polityki ponawiania określając liczbę prób (domyślnie wynosi ona 3). Ponowienie
