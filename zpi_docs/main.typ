@@ -86,6 +86,11 @@
   [Adres URL na którym API otrzymuje zapytania. Najczęściej
     przedstawiany bez prefixu składającego się z protokołu, domeny i portu],
 
+  [*JWT*],
+  [z ang. _JSON Web Token_ -- otwarty standard tworzenia podpisanych cyfrowo
+    tokenów służących do przekazywania danych uwierzytelniających między
+    klientem a serwerem],
+
   [*ORM*],
   [Mapowanie obiektowo relacyjne (od ang. Object-Relational Mapping),
     najczęściej rozumiany w kontekście narzędzia ORM wykorzystywanego w
@@ -123,6 +128,12 @@
   [*GPIO*],
   [z ang. _General Purpose Input/Output_ -- uniwersalne piny cyfrowe
     wejścia/wyjścia],
+    
+  [*DTO*],
+  [z ang. _Data Transfer Object_ -- W obiektowych językach programowania obiekt
+    przeznaczony tylko do enkapsulacji oraz przekazywania danych. Zazwyczaj nie
+    zawiera żadnych metod. W wiekszości implementacji traktowany jako obiekt
+    niemutowalny],
 )
 
 = Cel i zakres przedsięwzięcia
@@ -917,6 +928,145 @@ HTTP i warstwie transportowej UDS. Dostęp do gniazda jest kontrolowany przez
 uprawnienia systemu plików, dlatego przesyłane żądania nie wymagają dodatkowej
 autoryzacji na poziomie aplikacji.
 
+=== Klient webowy
+
+#let platform-container-source = ```mermaid
+C4Container
+    Person(user, "Użytkownik", "Operator / administrator korzystający z danych i zarządzający urządzeniami")
+
+    System_Boundary(b1, "Platforma IoT") {
+        Container_Ext(cli, "Klient CLI", "Python", "Zapewnia funkcjonalności zarządzania systemem za pomocą wiersza poleceń.")
+        Container(gui, "Klient webowy", "Typescript, React", "Zapewnia funkcjonalności zarządzania systemem oraz odczytu danych z sensorów przeglądarki webowej.")
+        Container_Ext(backend, "Backend", "C#, ASP.NET Core", "Wykonuje logikę biznesową platformy oraz udostępnia interfejs API")
+        ContainerDb_Ext(db, "Baza danych", "PostgreSQL, TimescaleDB", "Zapisuje dane z urządzeń i użytkowników oraz reguły automatyzacji")
+    }
+
+    System_Boundary(b2, "Warstwa LoRaWAN") {
+        System_Ext(chirpstack, "ChirpStack", "Serwer ChirpStack")
+    }
+
+    Rel(user, cli, "Przegląda i konfiguruje system, wysyła polecenia")
+    UpdateRelStyle(user, cli, $offsetY="100", $offsetX="90")
+
+    Rel(user, gui, "Przegląda odczyty z sensorów, konfiguruje system i wysyła polecenia")
+    UpdateRelStyle(user, gui, $offsetX="100", $offsetY="20")
+
+    Rel(gui, backend, "Wykorzystuje API", "TCP/IP" )
+    Rel(cli, backend, "Wykorzystuje API", "Unix socket IPC")
+
+    Rel(backend, chirpstack, "Nasłuchuje danych (uplink), kolejkuje polecenia (downlink)", "MQTT / gRPC API")
+    UpdateRelStyle(backend, chirpstack, $offsetX="100", $offsetY="-20")
+
+    Rel(backend, db, "Zapisuje dane, wysyła zapytania", "TCP/IP")
+
+
+    UpdateLayoutConfig($c4ShapeInRow="2", $c4BoundaryInRow="1")
+```
+
+#mermaid-figure(
+  platform-container-source,
+  profile: diagrams,
+  caption: [Diagram kontenerów platformy IoT -- Klient webowy],
+  width: 75%,
+)
+
+Klient webowy realizuje komunikację pomiędzy użytkownikiem i Backendem systemu
+poprzez przeglądarkowy interfejs graficzny. Zakres funkcjonalności klienta webowego
+pokrywa się w znacznej części z klientem CLI, interfejs webowy dodaje jednak wizualną
+prezentację danych pomiarowych w postaci wykresów. Klient webowy nie zawiera logiki
+biznesowej. Wszystkie operacje, takie jak odczyt pomiarów sensorów czy konfiguracja
+systemu, są wysyłane jako żądania do interfejsu REST API Backendu systemu.
+Komunikacja odbywa się przez protokoły HTTP i TCP/IP, a uwierzytelnianie zapewnia
+użycie tokenów dostępu JWT dołączanych do każdego zapytania.
+
+==== Makiety interfejsu webowego
+
+#align(center)[
+  #figure(caption: [Makieta ekranu z urządzeniami końcowymi oczekującymi na akceptację])[
+    #image("assets/gui_wireframes/pending_devices.png")
+  ]<wireframe_pending_devices>
+]
+
+Na @wireframe_pending_devices[rysunku] przedstawiona została makieta ekranu
+odpowiedzialnego za zarządzanie urządzeniami końcowymi oczekującymi na akceptację.
+Użytkownik ma możliwość podglądu informacji o oczekujących urządzeniach, w tym ich
+identyfikatorze sprzętowym, nadanej nazwie oraz udostępnianych sensorach i
+aktuatorach. Administrator systemu ma również możliwość zignorowania urządzenia,
+tak aby nie wyświetlało się na liście oczekujących urządzeń, oraz jego zaakceptowania.
+
+#align(center)[
+  #figure(caption: [Makieta okna modalnego z akceptacją oczekującego urządzenia końcowego])[
+    #image("assets/gui_wireframes/accept_pending_device.png")
+  ]<wireframe_accept_pending_device>
+]
+
+@wireframe_accept_pending_device[Rysunek] przedstawia makietę okna modalnego
+wyświetlanego po wybraniu opcji akceptacji urządzenia końcowego. Administrator systemu
+ma na tym etapie możliwość określenia własnej nazwy urządzenia, pod którą urządzenie
+będzie identyfikowane na kolejnych ekranach i w ramach definiowanych automatyzacji.
+Istnieje również możliwość pozostawienia dotychczasowej nazwy urządzenia końcowego
+poprzez pozostawienie pustego pola tesktowego.
+
+#align(center)[
+  #figure(caption: [Makieta ekranu z wykresami odczytów sensorów i aktuatorami dla aktywnych urządzeń końcowych])[
+    #image("assets/gui_wireframes/active_devices.png")
+  ]<wireframe_active_devices>
+]
+
+Na @wireframe_active_devices[rysunku] przedstawiono makietę ekranu umożliwiającego
+monitorowanie aktualnych wartości zwracanych przez poszczególne sensory urządzeń
+końcowych. Na ekranie prezentowane są również pomiary z danego przedziału czasowego
+w formie wykresów otrzymanych wartości w czasie. Dodatkowo widnieje informacja, czy
+dane urządzenie końcowe komunikowało się w ostatnim czasie z serwerem. Użytkownik
+może dodać poszczególne sensory do dashboardu, aby widzieć jego odczyty w formie
+wykresu na ekranie głównym aplikacji.
+
+Z tego miejsca administrator systemu ma możliwość rozłączania urządzeń oraz
+uruchamiania elementów wykonawczych urządzeń wraz z określeniem argumentu wywołania
+(jeśli występuje).
+
+#align(center)[
+  #figure(caption: [Makieta ekranu z dostosowywalnym dashboardem pokazującym wybrane wykresy odczytów sensorów])[
+    #image("assets/gui_wireframes/dashboard.png")
+  ]<wireframe_dashboard>
+]
+
+Na @wireframe_dashboard[rysunku] przedstawiono makietę ekranu głównego (dashboardu)
+aplikacji webowej pozwalającego użytkownikowi śledzenie na wykresie odczytów dla
+wybranych przez użytkownika sensorów urządzeń końcowych.
+
+#align(center)[
+  #figure(caption: [Makieta ekranu z listą aktualnie działających automatyzacji])[
+    #image("assets/gui_wireframes/active_automations.png")
+  ]<wireframe_active_automations>
+]
+
+Na @wireframe_active_automations[rysunku] przedstawiono makietę ekranu
+wyświetlającego automatyzacje zdefiniowane przez administratora systemu. Dla każdej
+automatyzacji prezentowana jest jej nazwa, wyzwalacze, opcjonalne warunki oraz
+akcje, które mają wywołać się po wystąpieniu zdarzenia wyzwalacza i spełnieniu
+opcjonalnych warunków.
+
+#align(center)[
+  #figure(caption: [Makieta ekranu z historią wykonań automatyzacji])[
+    #image("assets/gui_wireframes/automations_log.png")
+  ]<wireframe_automations_log>
+]
+
+Na @wireframe_automations_log[rysunku] przedstawiono makietę ekranu prezentującego
+dziennik zdarzeń ostatnio wykonanych automatyzacji.
+
+#align(center)[
+  #figure(caption: [Makieta ekranu z edytorem aktualnie działających aktualizacji])[
+    #image("assets/gui_wireframes/edit_automations.png")
+  ]<wireframe_edit_automations>
+]
+
+Na @wireframe_edit_automations[rysunku] przedstawiono makietę ekranu pozwalającego
+administratorowi systemu na edycję aktalnie działających automatyzacji w formie
+tekstowej. Poprawność zmodyfikowanych w postaci tesktowej automatyzacji można
+następnie zwalidować oraz zaaplikować wprowadzone zmiany.
+
 === Backend
 
 Oprogramowanie serwerowe to monolityczna platforma IoT do agregacji danych
@@ -1537,21 +1687,346 @@ wszystkich endpointów.
 }
 
 ==== Engine
-Komponent silnika automatyzacji. Odpowiada za walidację oraz
-kompilację reguł automatyzacji, a także aplikowanie skompilowanych reguł w
-indeksie. Indeks to struktura w pamięci którą w całości zarządza silnik. Jest
-to typ słownikowy mapujący wyzwalacz na skompilowaną automatyzację. Silnik
-nasłuchuje na kanale zdarzeń wszystkie dostarczane wiadomości, a następnie
-odpytuje indeks o automatyzacje, które mają być przez dane zdarzenie wyzwolone.
-Dla każdej wyzwolonej automatyzacji silnik sprawdza warunki wykonania: filtry
-wyzwalacza oraz dodatkowe warunki. Dopiero po spełnieniu wszysktich warunków,
-silnik uruchamia skompilowaną delegatę akcji w celu wykonania automatyzacji.
-Dla każdej wyzwolonej automatyzacji silnik rejestruje powodzenie sprawdzanych
-warunków a także wynik podjętej akcji. Dla każdej z wyzwolonych automatyzacji
-tworzony jest wpis w dzienniku, którego zapis jest oddelegowywany do komponentu
-_Ingestion_, poprzez wpis na odpowiedni kanał.
+Autorski komponent silnika automatyzacji _loris_, w którym
+wyszczególniono następujące bloki składające się na automatyzację:
 
-#todo[Diagram silnika automatyzacji]
++ *Wyzwalacz* -- Wyzwalacz to warunek początkowy podjęcia ewaluacji
+  automatyzacji. Każda automatyzacja może posiadać listę wyzwalaczy. Każdy z
+  wyzwalaczy określa rodzaj zdarzenia, które ma rozpocząć ewaluację, przy czym
+  elementy tej listy są niezależne od siebie. Po skompilowaniu reguł, dla
+  każdego wyzwalacza tworzony jest wpis w indeksie. Indeks to struktura w
+  pamięci którą w całości zarządza silnik. Jest to typ słownikowy mapujący
+  wyzwalacz na skompilowaną automatyzację.
++ *Warunek* -- Warunek to opcjonalny blok w regule, który umożliwia budowę
+  bardziej złożonych automatyzacji. Każda automatyzacja może posiadać listę
+  warunków. Semantyka warunków jest zbliżona do wyzwalaczy, natomiast różni je
+  moment ewaluacji -- sprawdzane są dopiero po wyzwoleniu automatyzacji.
+  Każdy z listy warunków musi zostać spełniony, aby automatyzacja została
+  ukończona wyzwoleniem akcji.
++ *Akcja* -- Akcja to rdzeń automatyzacji. Umożliwia wykonanie konkretnego
+  działania. Każda automatyzacja może posiadać listę akcji. Przy wyzwolonej
+  automatyzacji, która spełniła wszystkie dodatkowe warunki, każdy obiekt z
+  listy akcji zostaje wywołany. Rezultat każdej wywołanej akcji jest zapisywany
+  (akcje mogą zakończyć się niepowodzeniem z przyczyn niezależnych od silnika).
+
+Wyszczególniono dwa obszary odpowiedzialności
+silnika, które można podzielić ze względu na miejsce oraz czas działania.
+
+Pierwszym obszarem działania jest potok przetwarzania reguł. Potok jest
+wywoływany na żądanie przez inne serwisy (np. serwis API). Do jego zadań
+zaliczyć można walidację oraz kompilację reguł automatyzacji, a także
+aplikowanie skompilowanych reguł w indeksie. Potok silnika udostępniany jest
+przez interfejs _IAutomationPipeline_ tak jak pokazano na
+@engine_pipeline_class[diagramie].
+
+#mermaid-figure(
+  profile: diagrams,
+  caption: [Diagram klas potoku silnika],
+  height: 50%,
+  ```
+  classDiagram
+      class IAutomationPipeline {
+          <<interface>>
+          ValidateAsync()
+          ApplyAsync()
+      }
+
+      class AutomationPipeline {
+      }
+
+      class IAutomationIndex {
+         <<interface>>
+         Update()
+         TryGet()
+      }
+
+      class DbContext {
+      }
+
+      IAutomationPipeline <|.. AutomationPipeline : implements
+      AutomationPipeline --> IAutomationIndex : uses
+      AutomationPipeline --> DbContext : uses
+  ```,
+)<engine_pipeline_class>
+
+Walidacja oraz kompilacja reguł odbywa się za pomocą dedykowanych dla każdego z
+bloków interfejsów. Wyodrębniono wspólny schemat -- każdy blok jest
+reprezentowany przez obiekt danych DTO oraz dedykowany kompilator. Diagramy
+@trigger_class[]@condition_class[,] @action_class[oraz] przedstawiają klasy
+dla każdego z bloków. W diagramach wykorzystano konkretne klasy
+zaimplementowanych bloków dla zobrazowania wykorzystania. Szczegóły każdego z
+bloków opisano w @implementacja[rozdziale].
+
+#mermaid-figure(
+  profile: diagrams,
+  caption: [Diagram klas wyzwalaczy automatyzacji],
+  height: 90%,
+  ```
+  classDiagram
+  class ITriggerDto {
+    <<interface>>
+  }
+  class ITriggerCompiler {
+    <<interface>>
+    Compile()
+    ValidateAsync()
+  }
+  class SensorBlockBase {
+    <<record>>
+    GetSensorAsync()
+  }
+  class TriggerCompilerBase~TDto~ {
+    <<abstract>>
+  }
+  class TimeTriggerDto {
+    <<record>>
+  }
+  class TimeTriggerCompiler {
+  }
+  class SensorTriggerCompiler {
+  }
+  class SensorTriggerDto {
+    <<record>>
+  }
+  ITriggerCompiler <|.. TriggerCompilerBase : implements
+  ITriggerDto <|.. TimeTriggerDto : implements
+  ITriggerDto <|.. SensorTriggerDto : implements
+  SensorBlockBase <|-- SensorTriggerDto : inherits
+  TriggerCompilerBase <|-- TimeTriggerCompiler : inherits
+  TriggerCompilerBase <|-- SensorTriggerCompiler : inherits
+  TimeTriggerCompiler ..> TimeTriggerDto : compiles
+  SensorTriggerCompiler ..> SensorTriggerDto : compiles
+  ```,
+)<trigger_class>
+
+#mermaid-figure(
+  profile: diagrams,
+  caption: [Diagram klas warunków automatyzacji],
+  height: 90%,
+  ```
+  classDiagram
+  class IConditionDto {
+    <<interface>>
+  }
+  class IConditionCompiler {
+    <<interface>>
+    +Compile()
+    +ValidateAsync()
+  }
+  class SensorBlockBase {
+    <<record>>
+    +GetSensorAsync()
+  }
+  class ConditionCompilerBase~TDto~ {
+    <<abstract>>
+  }
+  class TimeConditionCompiler {
+  }
+  class TimeConditionDto {
+    <<record>>
+  }
+  class SensorConditionCompiler {
+  }
+  class SensorConditionDto {
+    <<record>>
+  }
+  IConditionCompiler <|.. ConditionCompilerBase : implements
+  IConditionDto <|.. TimeConditionDto : implements
+  IConditionDto <|.. SensorConditionDto : implements
+  SensorBlockBase <|-- SensorConditionDto : inherits
+  ConditionCompilerBase <|-- TimeConditionCompiler : inherits
+  ConditionCompilerBase <|-- SensorConditionCompiler : inherits
+  TimeConditionCompiler ..> TimeConditionDto : compiles
+  SensorConditionCompiler ..> SensorConditionDto : compiles
+  ```,
+)<condition_class>
+
+#mermaid-figure(
+  profile: diagrams,
+  caption: [Diagram klas akcji automatyzacji],
+  height: 90%,
+  ```
+  classDiagram
+  class IActionCompiler {
+    <<interface>>
+    Compile()
+    ValidateAsync()
+  }
+  class IActionDto {
+    <<interface>>
+  }
+  class FunctionBlockBase {
+    <<record>>
+    GetFunctionAsync()
+  }
+  class ActionCompilerBase~TDto~ {
+    <<abstract>>
+  }
+  class HttpRequestActionDto {
+    <<record>>
+  }
+  class HttpRequestActionCompiler {
+  }
+  class DeviceCallActionCompiler {
+  }
+  class DeviceCallActionDto {
+    <<record>>
+  }
+  IActionCompiler <|.. ActionCompilerBase : implements
+  IActionDto <|.. HttpRequestActionDto : implements
+  IActionDto <|.. DeviceCallActionDto : implements
+  FunctionBlockBase <|-- DeviceCallActionDto : inherits
+  ActionCompilerBase <|-- HttpRequestActionCompiler : inherits
+  ActionCompilerBase <|-- DeviceCallActionCompiler : inherits
+  HttpRequestActionCompiler ..> HttpRequestActionDto : compiles
+  DeviceCallActionCompiler ..> DeviceCallActionDto : compiles
+  ```,
+)<action_class>
+#pagebreak()
+
+Na każdym z poprzednich diagramów pojawiła się jedna z klas:
+_FunctionBlockBase_ albo _SensorBlockBase_. Klasy te zapewniają mechanizm do
+wykorzystania określonego czujnika lub funkcji urządzenia w automatyzacji.
+Dostarczają odpowiednich pól do klas DTO a także metody do pozyskania encji
+urządzenia oraz encji czujnika lub funkcji z bazy danych. Dzięki takiemu
+rozwiązaniu każdy z dedykowanych kompilatorów nie musi definiować własnej
+ścieżki walidacji danych o czujniku lub funkcji. Dodatkowo, potok przetwarzania
+reguł ma gotowy interfejs, po którym może śledzić które reguły odwołują się do
+konkretnych urządzeń.
+
+#mermaid-figure(
+  profile: diagrams,
+  caption: [Diagram klas bloków wykorzystujących czujnik lub funkcję urządzenia],
+  height: 70%,
+  ```
+  classDiagram
+      class ISensorBlock {
+          <<interface>>
+          GetSensorAsync()
+      }
+      class DeviceBlockBase {
+          <<record>>
+          string device
+      }
+      class IFunctionBlock {
+          <<interface>>
+          GetFunctionAsync()
+      }
+      class FunctionBlockBase {
+          <<record>>
+          string func
+      }
+      class SensorBlockBase {
+          <<record>>
+          string sensor
+      }
+      class IDeviceBlock {
+          <<interface>>
+          GetDeviceAsync()
+      }
+      IDeviceBlock <|.. ISensorBlock : implements
+      IDeviceBlock <|.. DeviceBlockBase : implements
+      IDeviceBlock <|.. IFunctionBlock : implements
+      ISensorBlock <|.. SensorBlockBase : implements
+      DeviceBlockBase <|-- FunctionBlockBase : inherits
+      DeviceBlockBase <|-- SensorBlockBase : inherits
+      IFunctionBlock <|.. FunctionBlockBase : implements
+  ```,
+)
+
+#pagebreak()
+Drugim obszarem działalności silnika jest przetwarzanie zdarzeń w tle oraz wywoływanie
+automatyzacji. W tym obszarze wykonuje on operacje w pętli przez cały czas
+działania programu. Na @engine_events_flow[diagramie] przedstawiono przepływ
+danych w opisywanym obszarze działania.  Silnik nasłuchuje na kanale zdarzeń
+wszystkie dostarczane wiadomości, a następnie odpytuje indeks o automatyzacje,
+które mają być przez dane zdarzenie wyzwolone. Dla każdej wyzwolonej
+automatyzacji silnik sprawdza dodatkowe warunki wykonania. Każdy z warunków do
+ewaluacji ma przekazywany stan systemu (_StateCache_). Dopiero po spełnieniu
+wszystkich warunków, silnik uruchamia akcje zdefiniowane w automatyzacji. Dla
+każdej wyzwolonej automatyzacji silnik rejestruje powodzenie sprawdzanych
+warunków a także wynik podjętej akcji. Dla każdej wyzwolonej automatyzacji
+tworzony jest wpis w dzienniku, którego zapis jest oddelegowywany do komponentu
+_Ingestion_ poprzez wpis na kanał _DbWriteChannel_. Na
+@engine_events_sequence[diagramie] przedstawiono sekwencje działania konsumenta
+_EventChannelConsumer_ pokazując kolejne kroki działania.
+
+#mermaid-figure(
+  profile: diagrams,
+  caption: [Diagram przepływu danych w komponencie _Engine_ -- Pętla zdarzeń],
+  site-config: (layout: "dagre"),
+  ```
+  flowchart LR
+      subgraph ingestion["Ingestion - [Component]"]
+          event_channel["<b>EventChannel</b><br/>Buforowany kanał"]
+          db_channel["<b>DbWriteChannel</b><br/>Buforowany kanał"]
+      end
+
+      subgraph engine["Engine — [Component]"]
+          direction LR
+          event_consumer["<b>EventChannelConsumer</b><br/>Serwis<br/> w tle"]
+          index[("<b>Index</b><br/>Indeks automatyzacji")]
+      end
+
+      cache[("<b>StateCache</b><br/>Stan w pamięci")]
+
+      event_channel -->|"1. Wiadomości zdarzeń"| event_consumer
+      event_consumer -->|"2. Zapytanie o automatyzacje (klucz: zdarzenie)"| index
+      index -->|"3. Wyzwolone automatyzacje"| event_consumer
+      cache -->|"4. Stan do warunków"| event_consumer
+      event_consumer -->|"5. Zapis wykonania automatyzacji"| db_channel
+
+      classDef datastore fill:#438DD5,color:#FFFFFF
+      classDef component fill:#DBEAFE
+      class index,cache datastore
+      class event_consumer component
+
+      db_channel@{shape: das}
+      event_channel@{shape: das}
+  ```,
+)<engine_events_flow>
+
+#mermaid-figure(
+  profile: diagrams,
+  caption: [Diagram sekwencji konsumenta _EventChannelConsumer_ w komponencie _Engine_],
+  ```
+  sequenceDiagram
+      participant event_consumer as EventChannelConsumer
+      participant event_channel@{ "type" : "queue" } as EventChannel
+      participant index@{ "type" : "database" } as AutomationIndex
+      participant cache@{ "type" : "database" } as StateCache
+      participant db_channel@{ "type" : "queue" } as DbWriteChannel
+
+      loop Dopóki działa aplikacja
+          event_consumer ->> event_channel: Odpytanie o nową wiadomość
+          event_channel -->> event_consumer: Nowe zdarzenie (IEventMessage)
+
+          event_consumer ->> index: Pobierz automatyzacje dla zdarzenia
+          index -->> event_consumer: skompilowane automatyzacje / brak
+
+          alt brak automatyzacji dla zdarzenia
+              Note over event_consumer: Porzucenie
+          else automatyzacje znalezione
+              loop Dla każdej wyzwolonej automatyzacji
+                  loop Dla każdego warunku
+                      event_consumer ->> cache: Odczyt stanu do ewaluacji warunku
+                      cache -->> event_consumer: stan
+                  end
+
+                  alt warunki niespełnione
+                      event_consumer ->> db_channel: AutomationLogWriteMessage (warunki, brak wyników akcji)
+                  else wszystkie warunki spełnione
+                      event_consumer ->> event_consumer: Wykonanie wszystkich akcji równolegle
+                      Note over event_consumer: Wyjątek akcji lub niepowodzenie<br/> są zapisywane
+                      event_consumer ->> db_channel: AutomationLogWriteMessage (warunki, wyniki akcji)
+                  end
+              end
+          end
+      end
+  ```,
+)<engine_events_sequence>
+
+
 
 ==== Downlink
 Komponent jest odpowiedzialny za kolejkowanie downlinków w
@@ -1873,7 +2348,6 @@ Rezultatem były przetestowane, gotowe do integracji podmoduły, z których
 wyszczególniono:
 
 ===== `loris`
-#todo("Jak zdążę Diagram przepływu loris")
 Podmoduł loris jest podstawą działania całego silnika. Łączy funkcjonalność
 wszystkich podmodułów i stanowi środowisko wykonawcze całego frameworku.
 
@@ -2053,6 +2527,41 @@ Działanie skryptu obejmuje m.in.:
   `docker-compose.yml`,
 - opcjonalne wstrzymanie standardowego serwisu `systemd`
   `serial-getty@.service` blokującego działanie UART.
+= Implementacja <implementacja>
+
+== Opis implementacji silnika frameworku do urządzeń brzegowych
+Główny silnik frameworku opiera się na przepływie danych między podmodułami.
+Aby sprawnie zaimplementować współbieżne procesowanie kolejek z wiadomościami
+postawiono na logiczny podział silnika na wątki wedle kierunku komunikacji.
+
+#todo("Diagram przepływu loris")
+
+W ten sposób silnik został podzielony na 5 wątków:
+- główny wątek programu,
+- wątek przetwarzania kolejki uplink,
+- wątek komunikacji uplink,
+- wątek przetwarzania kolejki downlink,
+- wątek komunikacji downlink.
+
+Komunikacja między poszczególnymi wątkami odbywa się za pomocą kolejek z
+wiadomościami (ang. _message queue_). W ten sposób wątek downlink, może
+oczekiwać aż w kolejce _downlink_q_ pojawi się wiadomość, którą należy
+przetworzyć. Jądro systemu Zephyr ma możliwość usypiania urządzenia jeżeli
+wszystkie wątki są bezczynne. Bezczynność wątków rozumiana jest jako brak
+aktualnie wykonywanej przez nie pracy, gdzie oczekiwanie na komunikat również się do
+tego zalicza. Pozwoliło to na wykorzystanie responsywnej i modularnej
+architektury, której wdrożenie cechuje się wysoką energooszczędnością urządzeń.
+
+Sensory wykonujące pomiary mogą mieć różne interwały wybudzeń, dlatego
+potrzebny jest sposób zaplanowania ich kolejności bez cyklicznego przeglądania
+całej kolejki sensorów. W tym celu zastosowano strukturę kopca minimalnego
+(ang. _min heap_), w której priorytetem jest czas najbliższego wybudzenia. Po
+wykonaniu odczytu przez sensor do kopca trafia jego kolejny termin wybudzenia.
+Następnie z korzenia kopca pobierany jest najwcześniejszy z zaplanowanych
+terminów, który wskazuje sensor do obsłużenia w następnej kolejności. Dzięki
+temu pomiary są wykonywane w prawidłowej kolejności czasowej, a koszt wyboru
+kolejnego sensora wynosi tylko $O(log n)$ zamiast $O(n)$ przy przeszukiwaniu
+całej listy.
 
 == Automatyzacje
 
@@ -2103,7 +2612,7 @@ obudowę do niego, która została przedstawiona na @obudowa_monitor[rysunku].
     #grid(
       columns: 2,
       gutter: 1em,
-      image("assets/placeholder.svg"), image("assets/placeholder.svg"),
+      image("assets/monitor_bez_pokrywy.webp"), image("assets/monitor.webp"),
     )
   ]<obudowa_monitor>
 ]
@@ -2409,13 +2918,34 @@ Do tego urządzenia również została zaprojektowana i wydrukowana obudowa
     #grid(
       columns: 2,
       gutter: 1em,
-      image("assets/placeholder.svg"), image("assets/placeholder.svg"),
+      image("assets/irygator_bez_pokrywy.webp"), image("assets/irygator.webp"),
     )
   ]<obudowa_irygatora>
 ]
 
 === Urządzenie 3 -- inteligentny paszownik
-#todo[Inteligentny paszownik]
+Schemat prototypu inteligentnego paszwonika został przedstawiony na
+@schemat_paszownika[rysunku].
+
+#align(center)[
+  #figure(caption: [Schemat elektroniczny inteligentnego paszownika])[
+    #image("assets/food_dispenser_schematic.pdf", height: 43%)
+  ]<schemat_paszownika>
+]
+
+Do urządzenia zaprojektowano układ elektroniczny wraz z obudową z elementami
+druku 3D przedstawioną na @paszownik[rysunku]. Pomiar wagi w urządzeniu został
+zrealizowany na podstawie tensometrów połączonych w mostek Wheatstone'a.
+
+#align(center)[
+  #figure(caption: [Paszownik z zewnątrz (po lewej); Układ elektroniczny (po prawej)])[
+    #grid(
+      columns: 2,
+      gutter: 1em,
+      image("assets/food_dispenser_1.png", height: 35%), image("assets/food_dispenser_2.png", height: 35%),
+    )
+  ]<paszownik>
+]
 
 == Bramka LoRaWAN
 Do przykładowego wdrożenia systemu wytworzono dwie identyczne bramki LoRaWAN.
@@ -2431,12 +2961,12 @@ Dla bramki zaprojektowano i wydrukowano obudowę 3D, którą przedstawiono na
 @obudowa_bramki[rysunku].
 
 #align(center)[
-  #figure(caption: [Bramka poza obudową (po lewej); bramka w obudowie (po
+  #figure(caption: [Bramka bez pokrywy (po lewej); bramka w pełnej obudowie (po
     prawej)])[
     #grid(
       columns: 2,
       gutter: 1em,
-      image("assets/placeholder.svg"), image("assets/placeholder.svg"),
+      image("assets/bramka_bez_pokrywy.webp"), image("assets/bramka.webp"),
     )
   ]<obudowa_bramki>
 ]
