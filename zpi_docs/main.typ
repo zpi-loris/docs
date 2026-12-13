@@ -3359,6 +3359,64 @@ został przedstawiony na @cli_subcommand_help[listingu].
     -h, --help  show this help message and exit
   ```
 ]<cli_subcommand_help>
+
+=== Klient webowy
+
+Klient webowy jest aplikacją typu SPA, której wynikiem budowania są statyczne pliki
+(HTML, JavaScript, CSS). Z tego powodu w środowisku produkcyjnym nie wymaga ona
+środowiska uruchomieniowego Node.js, a pliki mogą być serwowane przez dowolny
+serwer HTTP, na przykład nginx.
+
+==== Wdrożenie
+
+Do wdrożenia klienta webowego wymagane są:
+
+- Środowisko Node.js w wersji 26 lub wyższej wraz z menedżerem pakietów npm
+  (wymagane jedynie do zbudowania aplikacji, na serwer HTTP wystarczy skopiować
+  zbudowane pliki). Instrukcja instalacji znajduje się na stronie projektu
+  @nodejs_install.
+- Uruchomiony Backend platformy IoT (wdrożenie opisane w dalszej części
+  dokumentacji).
+- Serwer HTTP (tylko dla wdrożenia produkcyjnego).
+
+Aby wdrożyć klienta webowego na środowisku produkcyjnym należy w pierwszej
+kolejności zbudować statyczne pliki przy użyciu poleceń przedstawionych na
+@web_gui_prod_deploy[listingu]. Zbudowane pliki statyczne będą znajdować się w
+folderze `dist`, jego zawartość należy udostępnić za pomocą serwera HTTP
+(przykładową konfigurację dla serwera nginx opisano w oficjalnym przewodniku
+@nginx_beginners_guide).
+
+#figure(caption: [Budowanie wersji produkcyjnej interfejsu webowego])[
+  ```bash
+  git clone https://github.com/zpi-loris/loris.git
+  cd loris/web_gui
+  npm ci
+  npm run build
+  ```
+]<web_gui_prod_deploy>
+
+Aby uruchomić klienta webowego w trybie deweloperskim umożliwiającym automatyczne
+przeładowanie aplikacji, należy wykonać polecenia przedstawione na
+@web_gui_dev_deploy[listingu]. Aplikacja będzie serwowana lokalnie na porcie 5173.
+
+#figure(caption: [Uruchomienie klienta webowego w trybie deweloperskim])[
+  ```bash
+  git clone https://github.com/zpi-loris/loris.git
+  cd loris/web_gui
+  npm install
+  npm run dev
+  ```
+]<web_gui_dev_deploy>
+
+==== Konfiguracja
+
+Aby określić adres API serwera, do którego aplikacja webowa ma wysyłać
+zapytania, należy przed zbudowaniem aplikacji ustawić wartość zmiennej
+środowiskowej `VITE_API_BASE_URL`. W przypadku, w którym zmienna ta nie zostanie
+ustawiona, domyślnie tym adresem będzie `http://localhost:5158`. Zmienna
+środowiskowa jest dołączana do aplikacji na etapie budowania plików statycznych,
+dlatego zmiana adresu API wymaga ponownego zbudowania aplikacji.
+
 === Backend
 
 Oprogramowanie serwerowe przeznaczone na systemy produkcyjne powinno zostać
