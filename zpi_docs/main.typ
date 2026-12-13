@@ -2565,9 +2565,200 @@ całej listy.
 
 == Automatyzacje
 
-#todo[Opisać dostępne automatyzacje, sposób działania oraz obsługę przez
-  klienta CLI, Web GUI oraz backend, w szczególności różnice w formacie (JSON vs
-  YAML) oraz sposób transformacji]
+=== Dostępne automatyzacje
+
+Automatyzacja składa się z identyfikatora (`id`, UUID), nazwy (`name`) oraz
+trzech list bloków: wyzwalaczy (`triggers`), warunków (`conditions`) i akcji
+(`actions`). Wyzwalacze są od siebie niezależne -- zdarzenie pasujące do
+dowolnego z nich rozpoczyna ewaluację reguły. Akcje zostają wykonane tylko
+wtedy, gdy spełnione są wszystkie warunki. Urządzenia, czujniki i funkcje
+wskazywane są za pomocą nazw, przy czym urządzenie (określane nazwą przyjazną)
+musi mieć status `ACTIVE`. Dostępne typy bloków zestawiono w
+@tab_bloki_automatyzacji[tabeli].
+
+#figure(
+  caption: [Dostępne bloki automatyzacji],
+)[
+  #set par(justify: false)
+  #table(
+    columns: (1fr, 1fr, 2fr, 3fr),
+    align: (left, left, left, left),
+    table.header([*Rodzaj*], [*Typ*], [*Parametry*], [*Działanie*]),
+    [Wyzwalacz],
+    [`sensor`],
+    [`device`, `sensor` oraz opcjonalnie `above`, `below`, `value`, `crossed`,
+      `top-bottom`, `changed`],
+    [Reakcja na nowy odczyt czujnika],
+
+    [Wyzwalacz], [`time`], [`time`], [Uruchomienie o określonej godzinie],
+    [Warunek],
+    [`sensor`],
+    [`device`, `sensor` oraz `is`, `not` lub `above` i/lub `below`],
+    [Sprawdzenie ostatniego odczytu czujnika],
+
+    [Warunek], [`time`], [`after` i/lub `before`], [Sprawdzenie, czy bieżąca godzina mieści się w przedziale],
+    [Akcja],
+    [`device-call`],
+    [`device`, `function`, opcjonalnie `value`, `wake-after`],
+    [Wywołanie funkcji urządzenia końcowego],
+
+    [Akcja],
+    [`http`],
+    [`get`, `post`, `put`, `patch` lub `delete`; opcjonalnie `text` lub `json`,
+      `headers`],
+    [Wysłanie żądania HTTP(S)],
+  )
+]<tab_bloki_automatyzacji>
+
+==== Wyzwalacze
+
+Wyzwalacz `sensor` działa w jednym z czterech trybów, zależnie od podanych
+parametrów:
+- *nowy odczyt* -- bez dodatkowych parametrów; reakcja na każdy odczyt,
+- *wartość* -- `value`; odczyt jest równy podanej wartości,
+- *zakres* -- `above` i/lub `below`; odczyt spełnia warunek
+  $"above" <= x < "below"$,
+- *przekroczenie progu* -- `crossed`; wartość przekracza próg w górę lub, przy
+  `top-bottom: true`, w dół względem poprzedniego odczytu.
+
+Tryby zakresu i przekroczenia progu dotyczą wyłącznie czujników liczbowych.
+Parametr `changed: true` w trzech pierwszych trybach ogranicza wyzwolenie do
+odczytów różnych od poprzednich. Przekroczenie progu może zostać również
+zapisane jako osobny typ `sensor-crossed` z parametrami `value` i `topBottom`.
+
+Wyzwalacz `time` przyjmuje godzinę w postaci napisu `"HH:MM"` lub obiektu z
+polami `hour` i `minute` (domyślnie 0). Zdarzenia czasowe generowane są raz na
+minutę.
+
+==== Warunki
+
+Warunek `sensor` porównuje ostatni odczyt przechowywany w _StateCache_:
+`is` sprawdza równość, `not` -- różność, a `above` i `below` -- przynależność do
+przedziału domkniętego z lewej i otwartego z prawej strony. Jeżeli czujnik nie
+przesłał jeszcze żadnego odczytu, warunek nie jest spełniony.
+
+W warunku `time` granica `after` należy do przedziału, a `before` nie. Gdy
+`after` jest późniejsze niż `before`, przedział obejmuje północ. Wyzwalacze i
+warunki czasowe korzystają z czasu lokalnego serwera.
+
+==== Akcje
+
+Akcja `device-call` kolejkuje downlink _Call_. Typ parametru `value` musi być
+zgodny z typem argumentu funkcji, a dla funkcji typu `void` parametr należy
+pominąć. Opcjonalny parametr `wake-after` określa liczbę sekund do wymuszonego
+wybudzenia urządzenia.
+
+Akcja `http` umożliwia integrację z usługami zewnętrznymi, np. serwisem
+powiadomień. Treść żądania (`text` albo `json`) jest dołączana dla metod `post`,
+`put` i `patch`. Nagłówki definiuje się jako listę par `header` i `value`, których
+wartości mogą zawierać wyłącznie znaki ASCII. Żądanie ma limit czasu 5~s, a kod
+odpowiedzi spoza zakresu 2xx oznacza niepowodzenie akcji.
+
+Wszystkie akcje danej automatyzacji wykonywane są równolegle, dlatego reguła nie
+powinna zakładać kolejności ich zakończenia.
+
+=== Format reguł i jego transformacja
+
+Użytkownik zapisuje reguły w formacie YAML, który jest czytelniejszy przy ręcznej
+edycji, natomiast REST API przyjmuje i zwraca format JSON. Pliki i edytor
+zawierają listę automatyzacji. W YAML typ bloku jest kluczem, pod którym
+znajdują się parametry (@listing_reguly_yaml[listing]).
+
+#figure(caption: [Przykładowa automatyzacja w formacie YAML])[
+  ```yaml
+  - id: 7c1e4b2a-9d53-4f0a-b8e6-2a41c9d7f315
+    name: Przegrzanie gleby
+    triggers:
+      - sensor:
+          device: Plant monitor
+          sensor: Soil temp sensor
+          above: 30
+          changed: true
+    conditions:
+      - time:
+          after: "08:00"
+          before: "20:00"
+    actions:
+      - device-call:
+          device: Plant monitor
+          function: Beep for n msecs
+          value: 500
+      - http:
+          post: https://ntfy.sh/loris-demo
+          text: Temperatura gleby osiagnela 30 C
+  ```
+]<listing_reguly_yaml>
+
+W formacie JSON typ bloku trafia do pola `$type`, obok pozostałych parametrów
+(@listing_reguly_json[listing]). Pole to pełni rolę dyskryminatora, na podstawie
+którego biblioteka `System.Text.Json` wybiera właściwą klasę DTO.
+
+#figure(caption: [Ta sama automatyzacja w formacie JSON])[
+  ```json
+  [{
+    "id": "7c1e4b2a-9d53-4f0a-b8e6-2a41c9d7f315",
+    "name": "Przegrzanie gleby",
+    "triggers": [{
+      "$type": "sensor",
+      "device": "Plant monitor",
+      "sensor": "Soil temp sensor",
+      "above": 30,
+      "changed": true
+    }],
+    "conditions": [{
+      "$type": "time",
+      "after": "08:00",
+      "before": "20:00"
+    }],
+    "actions": [
+      {
+        "$type": "device-call",
+        "device": "Plant monitor",
+        "function": "Beep for n msecs",
+        "value": 500
+      },
+      {
+        "$type": "http",
+        "post": "https://ntfy.sh/loris-demo",
+        "text": "Temperatura gleby osiagnela 30 C"
+      }
+    ]
+  }]
+  ```
+]<listing_reguly_json>
+
+Transformacja odbywa się po stronie klientów, dzięki czemu Backend obsługuje
+tylko jedną reprezentację danych.
+
+=== Obsługa w kliencie CLI
+
+Polecenia `loris validate` oraz `loris apply` przyjmują jeden lub więcej plików
+YAML. Klient przekształca każdy blok do postaci z polem `$type`, łączy listy
+reguł ze wszystkich plików i wysyła je jako jeden dokument JSON odpowiednio na
+endpoint `/api/automations/validate` lub `/api/automations/apply`. Błędy zwrócone
+przez Backend są wypisywane wraz z nazwą reguły i wskazaniem błędnego pola.
+
+=== Obsługa w interfejsie webowym
+
+Aktualne reguły pobierane są z `/api/automations`, a następnie przekształcane z
+JSON na YAML z pominięciem pól o wartości `null`. Edytor CodeMirror na bieżąco
+sygnalizuje błędy składni YAML. Przed walidacją lub zapisem tekst jest ponownie
+konwertowany do formatu JSON. Poprawność merytoryczną reguł sprawdza wyłącznie
+Backend, a zwrócone przez niego błędy wyświetlane są pod edytorem.
+
+=== Obsługa w oprogramowaniu serwerowym
+
+Backend deserializuje dokument JSON do obiektów DTO, odrzucając przy tym reguły
+o powtarzających się identyfikatorach. Następnie każdy blok jest walidowany, m.in.
+pod kątem istnienia urządzeń oraz zgodności typów. Walidacja i aplikowanie reguł
+dostępne są tylko dla administratora.
+
+Operacja _apply_ zastępuje cały dotychczasowy zbiór automatyzacji -- reguły
+nieobecne w przesłanym dokumencie zostają usunięte. Jeżeli choć jedna reguła jest
+błędna, żadna zmiana nie jest wprowadzana. Poprawne reguły są kompilowane do
+delegatów, umieszczane w indeksie i zapisywane w bazie danych w kolumnach typu
+`jsonb`. Po ponownym uruchomieniu serwera są one odczytywane z bazy i
+kompilowane na nowo, a reguły, które przestały być poprawne, zostają pominięte.
 
 #pagebreak()
 = Demonstracja produktu programowego
