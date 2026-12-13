@@ -88,20 +88,20 @@
       upper(it.body)
     },
   )
+
   show heading.where(level: 2): it => block(above: 19.5pt, below: 11.5pt, sticky: true, {
     set par(first-line-indent: 0pt, justify: false)
     set text(size: 12pt, weight: 700)
     if it.numbering != none [#counter(heading).display(it.numbering)#h(1em)]
     it.body
   })
-  show heading.where(level: 3): it => block(above: 19.5pt, below: 11.5pt, sticky: true, {
-    set par(first-line-indent: 0pt, justify: false)
-    set text(size: 10pt, weight: 700)
-    if it.numbering != none [#counter(heading).display(it.numbering)#h(1em)]
-    it.body
-  })
 
-  // Run-in heading, equivalent of \paragraph
+  show heading.where(level: 3): it => {
+    block(above: 19pt, below: 0pt, height: 0pt)[]
+    text(weight: 700, it.body)
+    h(1em)
+  }
+
   show heading.where(level: 4): it => {
     block(above: 19pt, below: 0pt, height: 0pt)[]
     text(weight: 700, it.body)

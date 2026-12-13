@@ -4,8 +4,9 @@
     nadzoru \ upraw rolniczych  bazujących na technologii LoRa],
   acronym: "loris",
   edition: "2026",
-  project-logo: image("./assets/loris_logo.png", width: 2cm),
-  zpi-day-logo: image("./assets/ZPI-Day-cmyk.pdf", width: 2cm),
+  project-logo: image("assets/loris_logo.png", width: 2cm),
+  zpi-day-logo: image("assets/zpi-day-logo.png", width: 2cm),
+  affiliation: [Wydział Informatyki i Telekomunikacji, Politechnika Wrocławska],
   lang: "pl",
   abstract: [Jednym z głównych problemów nadzoru i automatyzacji upraw
     rolniczych jest ograniczona możliwość komunikacji oraz brak dostępu do
@@ -27,7 +28,7 @@
     "Jan Kubów",
     "Karol Wołkowski",
   ),
-  mentor: "Piotr Jóźwiak",
+  mentor: "dr inż. Piotr Jóźwiak",
 )
 #show link: underline
 
@@ -213,9 +214,9 @@ powiązana z monitorem roślin -- na podstawie mierzonych przez niego warunków
   ]
 ]
 
-Układ nie udostępnia żadnych danych, a jedynie zapewnia możliwość uruchomienia
-pompy perystaltycznej na określony czas. Do urządzenia, podobnie jak w przypadku
-monitora, również została zaprojektowana obudowa.
+Układ udostępnia tylko stan pompy i zapewnia jedynie możliwość uruchomienia jej
+na określony czas. Do urządzenia, podobnie jak w przypadku monitora, również
+została zaprojektowana obudowa.
 
 #align(center)[
   #figure(caption: [Irygotar bez pokrywy (po lewej); w pełnej obudowie (po prawej)])[
