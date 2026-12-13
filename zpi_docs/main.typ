@@ -1011,9 +1011,9 @@ urządzenie końcowe skomunikowało się w ostatnim czasie z serwerem. Użytkow
 dodać poszczególne sensory do dashboardu, aby widzieć jego odczyty w formie wykresu
 na ekranie głównym aplikacji.
 
-Ekran pozwala także administratorowi systemu rozłączyć urządzenie oraz uruchomić
-element wykonawczy urządzenia wraz z określeniem w razie konieczności argumentu
-wywołania.
+Z tego miejsca administrator systemu ma możliwość rozłączania urządzeń oraz
+uruchamiania elementów wykonawczych urządzeń wraz z określeniem argumentu wywołania
+(jeśli występuje).
 
 #align(center)[
   #figure(caption: [Makieta ekranu z dostosowywalnym dashboardem pokazującym wybrane wykresy odczytów sensorów])[
