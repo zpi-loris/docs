@@ -1544,15 +1544,15 @@ wyszczególniono następujące bloki składające się na automatyzację:
 
 + *Wyzwalacz* -- Wyzwalacz to warunek początkowy podjęcia ewaluacji
   automatyzacji. Każda automatyzacja może posiadać listę wyzwalaczy. Każdy z
-  wyzwalaczy określa rodzaj zdarzenia, poprzez który automatyzacja ma się
-  wywołać, przy czym elementy tej listy są niezależne od siebie. Po
-  skompilowaniu reguł, dla każdego wyzwalacza tworzony jest wpis w indeksie.
-  Indeks to struktura w pamięci którą w całości zarządza silnik. Jest to typ
-  słownikowy mapujący wyzwalacz na skompilowaną automatyzację.
+  wyzwalaczy określa rodzaj zdarzenia, które ma rozpocząć ewaluację, przy czym
+  elementy tej listy są niezależne od siebie. Po skompilowaniu reguł, dla
+  każdego wyzwalacza tworzony jest wpis w indeksie. Indeks to struktura w
+  pamięci którą w całości zarządza silnik. Jest to typ słownikowy mapujący
+  wyzwalacz na skompilowaną automatyzację.
 + *Warunek* -- Warunek to opcjonalny blok w regule, który umożliwia budowę
   bardziej złożonych automatyzacji. Każda automatyzacja może posiadać listę
-  warunków. Semantyka warunków jest zbliżona do wyzwalaczy, natomiast różnica
-  polega na tym, że warunki sprawdzane są dopiero po wyzwoleniu automatyzacji.
+  warunków. Semantyka warunków jest zbliżona do wyzwalaczy, natomiast różni je
+  moment ewaluacji -- sprawdzane są dopiero po wyzwoleniu automatyzacji.
   Każdy z listy warunków musi zostać spełniony, aby automatyzacja została
   ukończona wyzwoleniem akcji.
 + *Akcja* -- Akcja to rdzeń automatyzacji. Umożliwia wykonanie konkretnego
