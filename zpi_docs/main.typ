@@ -1245,7 +1245,7 @@ działania dla konsumenta został przedstawiony na
 oddelegowania zapisu do bazy danych poprzez odpowiednie wiadomości, oraz
 tworzenia zdarzeń opartych na sensorach. Zdarzenia zawierają ostatnią znaną
 wartość sensoru oraz nowo otrzymaną, dzięki czemu możliwe jest tworzenie reguł
-opartych na zmianach pomiędzy odczytami.
+automatyzacji opartych na zmianach pomiędzy odczytami.
 
 Ważnym do wskazania jest fakt, że w komponencie nie dochodzi do odczytu bazy
 danych. Przy weryfikacji stanu urządzeń oraz śledzeniu ostatnich znanych
@@ -1301,8 +1301,6 @@ obiekt _StateCache_.
 
   ```,
 )<ingestion_flow>
-
-#todo[Wypisz rodzaje wiadomości na kanałach]
 
 #mermaid-figure(
   profile: diagrams,
