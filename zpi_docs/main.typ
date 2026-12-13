@@ -1247,6 +1247,14 @@ tworzenia zdarzeń opartych na sensorach. Zdarzenia zawierają ostatnią znaną
 wartość sensoru oraz nowo otrzymaną, dzięki czemu możliwe jest tworzenie reguł
 automatyzacji opartych na zmianach pomiędzy odczytami.
 
+Wiadomości pojawiające się na kanale _DbWriteChannel_ zostają obsłużone przez
+konsumenta _DbWriteChannelConsumer_. Oczekuje się że przekazane na kanał
+wiadomości są już zwalidowane, dlatego w tym miejscu nie dochodzi do żadnej
+zaawansowanej logiki biznesowej. Rolą konsumenta jest ciągły zapis. Przy
+dostępie do bazy danych posłużono się obiektem _DbContext_ (Wyjaśnienie w
+sekcji o komponencie _API_), natomiast w celu zachowania czytelności obiekt ten
+został pominięty na diagramie.
+
 Ważnym do wskazania jest fakt, że w komponencie nie dochodzi do odczytu bazy
 danych. Przy weryfikacji stanu urządzeń oraz śledzeniu ostatnich znanych
 odczytów z sensorów wykorzystywany jest przechowywany w pamięci aplikacji
