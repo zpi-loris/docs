@@ -1961,7 +1961,7 @@ architektoniczne:
 #todo[]
 
 == Bramka LoRaWAN
-W ramach implementacji wsparcia bramek LoRaWAN wytworzono dwa obrazy Docker,
+W ramach implementacji bramek LoRaWAN wytworzono dwa obrazy Docker,
 plik Docker Compose służący do ich automatycznego i powtarzalnego wdrażania,
 skrypt Bash zapewniający odpowiednie przekazanie urządzeń do uruchamianych
 kontenerów oraz przykładową konfigurację dla pasma 868 MHz.
