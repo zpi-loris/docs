@@ -2888,18 +2888,18 @@ przebieg wdrożenia i uruchomienia aplikacji na serwerze Debian GNU/Linux 13 w
   stronie firmy Microsoft @dotnet_install.
 - Narzędzie CLI Entity Framework Core. Przy zainstalowanym środowisku .NET
   należy użyć komendy:
-  ```
-  bash dotnet tool install --global dotnet-ef
+  ```bash
+  dotnet tool install --global dotnet-ef
   ```
 - Docker
 
 Proces składa się z następujących kroków:
 
 1. Pobranie repozytorium _loris_ i przejście do odpowiedniego katalogu
-```bash
-git clone https://github.com/zpi-loris/loris loris
-cd loris/images/timescaledb
-```
+  ```bash
+  git clone https://github.com/zpi-loris/loris loris
+  cd loris/images/timescaledb
+  ```
 2. Weryfikacja konfiguracji docker-compose.yml. Przygotowany plik zawiera
   domyślne zmienne środowiskowe przeznaczone do przykładowej pracy. W
   zastosowaniach produkcyjnych rekomendowana jest modyfikacja danych
@@ -2908,69 +2908,74 @@ cd loris/images/timescaledb
   produkcyjnych.
 
 3. Uruchomienie serwisu bazodanowego za pomocą polecenia:
-```bash
-docker compose up -d
-```
+  ```bash
+  docker compose up -d
+  ```
 4. Przejście do katalogu oprogramowania serwerowego a następnie skonfigurowanie aplikacji:
-```bash
-cd loris/app/src/loris
-# konfiguracja pliku appsettings.Development.json opisana w dalszej części
-```
+  ```bash
+  cd loris/app/src/loris
+  # konfiguracja pliku appsettings.Development.json opisana w dalszej części
+  ```
 4. Zaaplikowanie migracji a następnie uruchomienie aplikacji:
-```bash
-dotnet ef database update
-dotnet run
-```
+  ```bash
+  dotnet ef database update
+  dotnet run
+  ```
 
-===== Konfiguracja aplikacji
+==== Konfiguracja aplikacji<konfiguracja_backend>
 
-Plik z przykładowymi ustawieniami znajduje się pod ścieżką
-`appsettings.Development.example.json`. *Po konfiguracji plik należy skopiować i
-zapisać pod nazwą `appsettings.Development.json`*.
-```json
-{
-  "Logging": {
-    "LogLevel": {
-      "Default": "Debug",
-      "Microsoft.EntityFrameworkCore": "Warning"
-    }
-  },
-  "Kestrel": {
-    "Endpoints": {
-      "Http": {
-        "Url": "http://0.0.0.0:5158"
+@appsettings przedstawia zawartość pliku z przykładowymi ustawieniami. Aby
+skonfigurować aplikację należy skopiować plik oraz zapisać go pod ścieżką
+`appsettings.Development.json` oraz uzepełnić pola według opisu.
+
+#figure(caption: [Zawartość pliku `appsettings.Development.Example.Json`])[
+
+  ```json
+  {
+    "Logging": {
+      "LogLevel": {
+        "Default": "Debug",
+        "Microsoft.EntityFrameworkCore": "Warning"
       }
-    }
-  },
-  "ConnectionStrings": {
-    "Timescale": ""
-  },
-  "Chirpstack": {
-    "Integration": {
-      "Host": "",
-      "Port": "",
-      "ApplicationId": "",
-      "ReconnectInterval": "",
-      "ConnectTimeout": ""
     },
-    "DeviceService": {
-      "Host": "",
-      "Port": "",
-      "ApiToken": "",
-      "Downlink": {
-        "RetryCount": 3
+    "Kestrel": {
+      "Endpoints": {
+        "Http": {
+          "Url": "http://0.0.0.0:5158"
+        }
       }
+    },
+    "ConnectionStrings": {
+      "Timescale": ""
+    },
+    "Chirpstack": {
+      "Integration": {
+        "Host": "",
+        "Port": "",
+        "ApplicationId": "",
+        "ReconnectInterval": "",
+        "ConnectTimeout": ""
+      },
+      "DeviceService": {
+        "Host": "",
+        "Port": "",
+        "ApiToken": "",
+        "Downlink": {
+          "RetryCount": 3
+        }
+      }
+    },
+    "JwtSettings": {
+      "Key": "this-is-a-demo-key-please-replace-with-a-long-random-secret-256-bit",
+      "Issuer": "https://loris.com",
+      "Audience": "https://loris-api.com",
+      "ExpiryMinutes": 15
     }
-  },
-  "JwtSettings": {
-    "Key": "this-is-a-demo-key-please-replace-with-a-long-random-secret-256-bit",
-    "Issuer": "https://loris.com",
-    "Audience": "https://loris-api.com",
-    "ExpiryMinutes": 15
   }
-}
-```
+  ```
+]<appsettings>
 
+Wyjaśnienie elementów konfiguracji:
 - *`Kestrel.Endpoints.Http.Url`* -- _Wymagany_ -- Określa adres i port na którym serwer webowy
   będzie nasłuchiwał zapytań HTTP. Adres `0.0.0.0` oznacza wszystkie adresy.
 - *`ConnectionStrings.Timescale`* -- _Wymagany_ -- Ciąg znaków uwierzytelniający połączenie z
