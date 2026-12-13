@@ -2534,8 +2534,6 @@ Główny silnik frameworku opiera się na przepływie danych między podmodułam
 Aby sprawnie zaimplementować współbieżne procesowanie kolejek z wiadomościami
 postawiono na logiczny podział silnika na wątki wedle kierunku komunikacji.
 
-#todo("Diagram przepływu loris")
-
 W ten sposób silnik został podzielony na 5 wątków:
 - główny wątek programu,
 - wątek przetwarzania kolejki uplink,
