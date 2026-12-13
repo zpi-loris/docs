@@ -103,6 +103,22 @@
   [Unix Domain Socket to punkt końcowy komunikacji
     służący do wymiany danych między procesami działającymi w tym samym systemie
     operacyjnym typu Unix lub Unix-podobnym.],
+
+  [*HAT*],
+  [z ang. _Hardware Attached on Top_ -- płytka rozszerzeń montowana bezpośrednio
+    na układzie, np. komputerze jednopłytkowym],
+
+  [*SPI*],
+  [z ang. _Serial Peripheral Interface_ -- synchroniczny interfejs komunikacji
+    szeregowej],
+
+  [*I2C*],
+  [z ang. _Inter-Integrated Circuit_ -- syncrhoniczna magistrala szeregowa do
+    komunikacji między układami scalonymi],
+
+  [*UART*],
+  [z ang. _Universal Asynchronous Receiver-Transmitter_ -- moduł sprzętowy do
+    szeregowej asynchronicznej wymiany danych między urządzeniami elektronicznymi],
 )
 
 = Cel i zakres przedsięwzięcia
@@ -218,6 +234,12 @@ składają się:
     [Oprogramowanie serwerowe, znajdujące się po niewidocznej dla użytkownika
       stronie stosu technologicznego, odpowiedzialne za wykonywanie logiki
       biznesowej aplikacji.],
+
+    [*EUI*],
+    [],
+    [z ang. _Extended Unique Identifier_ -- 64-bitowy (najczęściej zapisywany
+      jako 16 znaków szesnastkowych) unikalny identyfikator zgodny ze standardem
+      IEEE EUI-64],
   )
 ]
 
@@ -1700,11 +1722,11 @@ obudowę do niego, która została przedstawiona na @obudowa_monitor[rysunku].
 #align(center)[
   #figure(caption: [Urządzenie 1 bez pokrywy (po lewej); urządzenie 1 w pełnej
     obudowie (po prawej)])[
-    #columns(2)[
-      #image("assets/placeholder.svg")
-      #colbreak()
-      #image("assets/placeholder.svg")
-    ]
+    #grid(
+      columns: 2,
+      gutter: 1em,
+      image("assets/placeholder.svg"), image("assets/placeholder.svg"),
+    )
   ]<obudowa_monitor>
 ]
 
@@ -1930,7 +1952,7 @@ Wytworzenie oprogramowania składało się z następujących kroków#footnote[Cz
   ```c
   lr_start(&capabilities);
   ```
-11. Zbudowanie aplikacji i wgranie jej na mikrokontroler za pomocą komend w
+11. Zbudowanie aplikacji i wgranie jej na mikrokontroler za pomocą poleceń w
   powłoce:
   ```bash
   # w katalogu aplikacji
@@ -1971,11 +1993,11 @@ Do tego urządzenia również została zaprojektowana i wydrukowana obudowa
 #align(center)[
   #figure(caption: [Urządzenie 2 bez pokrywy (po lewej); urządzenie 2 w pełnej
     obudowie (po prawej)])[
-    #columns(2)[
-      #image("assets/placeholder.svg")
-      #colbreak()
-      #image("assets/placeholder.svg")
-    ]
+    #grid(
+      columns: 2,
+      gutter: 1em,
+      image("assets/placeholder.svg"), image("assets/placeholder.svg"),
+    )
   ]<obudowa_irygatora>
 ]
 
@@ -1983,8 +2005,92 @@ Do tego urządzenia również została zaprojektowana i wydrukowana obudowa
 #todo[Inteligentny paszownik]
 
 == Bramka LoRaWAN
-#todo[Przykładowa bramka na Rpi5 (nawet dwie) i obudowy do nich]
+Do przykładowego wdrożenia systemu wytworzono dwie identyczne bramki LoRaWAN.
+Każda bramka składa się z:
+- komputera jednopłytkowego Raspberry Pi 5,
+- modułu WM1302-SPI-EU868 firmy Seeed Studio opartego na układzie Semtech SX1302,
+- anteny LoRa dla pasma 868 MHz,
+- anteny GNSS,
+- HAT-a firmy Seeed Studio umożliwiającego podłączenie modułu WM1302 za pomocą
+  interfejsu SPI.
 
+Dla bramki zaprojektowano i wydrukowano obudowę 3D, którą przedstawiono na
+@obudowa_bramki[rysunku].
+
+#align(center)[
+  #figure(caption: [Bramka poza obudową (po lewej); bramka w obudowie (po
+    prawej)])[
+    #grid(
+      columns: 2,
+      gutter: 1em,
+      image("assets/placeholder.svg"), image("assets/placeholder.svg"),
+    )
+  ]<obudowa_bramki>
+]
+
+=== Wdrożenie
+Każdą bramkę wdraża się niezależnie. Proces ten składa się z następujących
+kroków dokonywanych na Raspberry Pi 5:
+1. Pobranie repozytorium _loris_ i przejście do odpowiedniego katalogu:
+  ```bash
+  git clone https://github.com/zpi-loris/loris loris
+  cd loris/images/gateway
+  ```
+2. Włączenie interfejsów SPI, I2C oraz UART za pomocą polecenia:
+  ```bash
+  sudo raspi-config
+  ```
+  Funkcje interfejsów:
+  - SPI -- komunikacja z SX1302,
+  - I2C -- odczyt z czujnika temperatury na płytce HAT,
+  - UART -- komunikacja z odbiornikiem GNSS na płytce HAT.
+3. Upewnienie się, że wszystkie potrzebne urządzenia są dostępne:
+  ```bash
+  ls -l /dev/spidev0.0 /dev/gpiochip0 /dev/i2c-1 /dev/ttyAMA0
+  ```
+4. Uruchomienie skryptu zapewniającego odpowiednie przekazanie urządzeń do
+  kontenerów Docker i wyłączającego blokujący UART serwis `systemd`:
+  ```bash
+  sudo ./setup-devices run
+  ```
+5. Dostosowanie konfiguracji w pliku `docker-compose.yml`. Należy odpowiednio
+  ustawić zmienną środowiskową `MQTT_BROKER_ADDR` na adres brokera MQTT Serwera
+  ChirpStack -- definiuje się ją dla kontenera `mqtt-forwarder` w bloku
+  `environment`. Przykładowa konfiguracja:
+  ```yaml
+  mqtt-forwarder:
+    build:
+      context: ./mqtt_forwarder/
+    depends_on:
+      - concentratord
+    volumes:
+      - chirpstack-ipc:/tmp/chirpstack
+    environment:
+      - MQTT_BROKER_ADDR=tcp://192.168.55.36:1883
+  ```
+6. Opcjonalne dostosowanie konfiguracji w ChirpStack Concentratord w pliku
+  `concentratord/concentratord.toml` -- repozytorium domyślnie zawiera
+  konfigurację dostosowaną pod pasmo 868 MHz.
+7. Uruchomienie oprogramowania bramki za pomocą polecenia:
+  ```bash
+  docker compose up -d
+  ```
+8. Odszukanie identyfikatora bramki (Gateway EUI) w logach uruchomionych serwisów:
+  ```bash
+  docker compose logs concentratord
+  ```
+  Identyfikator bramki składa się z 16 znaków w zapisie szesnastkowym i wygląda
+  w następujący sposób: `0019b125faa73ca9`.
+9. Dodanie bramki z uzyskanym identyfikatorem do Serwera ChirpStack za pomocą
+  interfejsu webowego (@dodanie_bramki[rysunek]):
+  #align(center)[
+    #figure(caption: [Dodanie nowej bramki do Serwera ChirpStack])[
+      #image("assets/dodanie_bramki_do_chirpstacka.png")
+    ]<dodanie_bramki>
+  ]
+
+Po dodaniu bramki do Serwera ChirpStack jest ona gotowa do pracy w systemie
+_loris_.
 
 // #TODO: opisać rozmaite wzorce projektowe tu wykorzystane np. komunikacja
 // między wątkami, semafory, protobuf jako protokół komunikacji projektowy (to
