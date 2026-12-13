@@ -2430,10 +2430,7 @@ architektoniczne:
   spójnych interfejsów wewnętrznych frameworku.
 
 #pagebreak()
-= Implementacja
-== Urządzenia brzegowe
-#todo[]
-
+= Implementacja <implementacja>
 == Bramka LoRaWAN
 W ramach implementacji bramek LoRaWAN wytworzono dwa obrazy Docker,
 plik Docker Compose służący do ich automatycznego i powtarzalnego wdrażania,
@@ -2527,7 +2524,6 @@ Działanie skryptu obejmuje m.in.:
   `docker-compose.yml`,
 - opcjonalne wstrzymanie standardowego serwisu `systemd`
   `serial-getty@.service` blokującego działanie UART.
-= Implementacja <implementacja>
 
 == Opis implementacji silnika frameworku do urządzeń brzegowych
 Główny silnik frameworku opiera się na przepływie danych między podmodułami.
