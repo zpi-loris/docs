@@ -1448,16 +1448,19 @@ wszystkich endpointów.
 
 #let spec = json("assets/api-spec.json")
 #let http-methods = ("get", "post", "put", "patch", "delete")
-// NOTE: NIE ŁAMAĆ WIERSZY BO SIĘ BRZYDKO RENDERUJE CHYBA ŻE WIESZ JAK NAPRAWIĆ
 #let controllers = (
-  auth: "Uwierzytelnia użytkownika oraz udostępnia token JWT",
-  devices: "Udostępnia endpointy do zarządzania urządzeniami, a także do pozyskania informacji na ich temat w systemie",
-  users: "Udostępnia endpointy do zarządzania użytkownikami przez administratora oraz do przeglądu listy użytkownikoów.",
-  automations: "Udostępnia endpointy do walidacji oraz zaaplikowania reguł automatyzacji, a także do wypisania aktywnych reguł oraz dziennika.",
-  sensors: "Udostępnia endpointy do danych analitycznych, z możliwością filtracji przez czas.",
-  functions: "Udostępnia endpointy do wywoływania funkcji na aktywnych urządzeniach",
+  auth: [Uwierzytelnia użytkownika oraz udostępnia token JWT],
+  devices: [Udostępnia endpointy do zarządzania urządzeniami, a także do
+    pozyskania informacji na ich temat w systemie],
+  users: [Udostępnia endpointy do zarządzania użytkownikami przez administratora
+    oraz do przeglądu listy użytkownikoów.],
+  automations: [Udostępnia endpointy do walidacji oraz zaaplikowania reguł
+    automatyzacji, a także do wypisania aktywnych reguł oraz dziennika.],
+  sensors: [Udostępnia endpointy do danych analitycznych, z możliwością
+    filtracji przez czas.],
+  functions: [Udostępnia endpointy do wywoływania funkcji na aktywnych
+    urządzeniach],
 )
-// NOTE: NIE ŁAMAĆ WIERSZY BO SIĘ BRZYDKO RENDERUJE CHYBA ŻE WIESZ JAK NAPRAWIĆ
 
 #let capitalize(s) = {
   if s.len() == 0 { return s }
