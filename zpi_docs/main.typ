@@ -119,6 +119,12 @@
   [*UART*],
   [z ang. _Universal Asynchronous Receiver-Transmitter_ -- moduł sprzętowy do
     szeregowej asynchronicznej wymiany danych między urządzeniami elektronicznymi],
+
+  [*DTO*],
+  [z ang. _Data Transfer Object_ -- W obiektowych językach programowania obiekt
+    przeznaczony tylko do enkapsulacji oraz przekazywania danych. Zazwyczaj nie
+    zawiera żadnych metod. W wiekszości implementacji traktowany jako obiekt
+    niemutowalny],
 )
 
 = Cel i zakres przedsięwzięcia
@@ -1561,8 +1567,227 @@ silnika, które możemy podzielić ze względu na miejsce oraz czas działania.
 Pierwszym obszarem działania jest potok przetwarzania reguł. Potok jest
 wywoływany na żądanie przez inne serwisy (np. serwis API). Do jego zadań
 zaliczyć można walidację oraz kompilację reguł automatyzacji, a także
-aplikowanie skompilowanych reguł w indeksie.
+aplikowanie skompilowanych reguł w indeksie. Potok silnika udostępniany jest
+przez interfejs _IAutomationPipeline_ tak jak pokazano na
+@engine_pipeline_class[diagramie].
 
+#mermaid-figure(
+  profile: diagrams,
+  caption: [Diagram klas potoku silnika],
+  ```
+  classDiagram
+      class IAutomationPipeline {
+          <<interface>>
+          ValidateAsync()
+          ApplyAsync()
+      }
+
+      class AutomationPipeline {
+      }
+
+      class IAutomationIndex {
+         <<interface>>
+         Update()
+         TryGet()
+      }
+
+      class DbContext {
+      }
+
+      IAutomationPipeline <|.. AutomationPipeline : implements
+      AutomationPipeline --> IAutomationIndex : uses
+      AutomationPipeline --> DbContext : uses
+  ```,
+)<engine_pipeline_class>
+
+Walidacja oraz kompilacja reguł odbywa się za pomocą dedykowanych dla każdego z
+bloków interfejsów. Wyodrębniono wspólny schemat -- każdy blok jest
+reprezentowany przez obiekt danych DTO oraz dedykowany kompilator. Diagramy
+@trigger_class[]@condition_class[, ] @action_class[oraz] przedstawiają klasy
+dla każdego z bloków. W diagramach wykorzystano konkretne klasy
+zaimplementowanych bloków dla zobrazowania wykorzystania. Szczegóły każdego z
+bloków opisano w @implementacja[rozdziale].
+
+#mermaid-figure(
+  profile: diagrams,
+  caption: [Diagram klas wyzwalaczy automatyzacji],
+  height: 90%,
+  ```
+  classDiagram
+  class ITriggerDto {
+    <<interface>>
+  }
+  class ITriggerCompiler {
+    <<interface>>
+    Compile()
+    ValidateAsync()
+  }
+  class SensorBlockBase {
+    <<record>>
+    GetSensorAsync()
+  }
+  class TriggerCompilerBase~TDto~ {
+    <<abstract>>
+  }
+  class TimeTriggerDto {
+    <<record>>
+  }
+  class TimeTriggerCompiler {
+  }
+  class SensorTriggerCompiler {
+  }
+  class SensorTriggerDto {
+    <<record>>
+  }
+  ITriggerCompiler <|.. TriggerCompilerBase : implements
+  ITriggerDto <|.. TimeTriggerDto : implements
+  ITriggerDto <|.. SensorTriggerDto : implements
+  SensorBlockBase <|-- SensorTriggerDto : inherits
+  TriggerCompilerBase <|-- TimeTriggerCompiler : inherits
+  TriggerCompilerBase <|-- SensorTriggerCompiler : inherits
+  TimeTriggerCompiler ..> TimeTriggerDto : compiles
+  SensorTriggerCompiler ..> SensorTriggerDto : compiles
+  SensorTriggerCompiler ..> TriggerType : uses
+  ```,
+)<trigger_class>
+
+#mermaid-figure(
+  profile: diagrams,
+  caption: [Diagram klas warunków automatyzacji],
+  height: 90%,
+  ```
+  classDiagram
+  class IConditionDto {
+    <<interface>>
+  }
+  class IConditionCompiler {
+    <<interface>>
+    +Compile()
+    +ValidateAsync()
+  }
+  class SensorBlockBase {
+    <<record>>
+    +GetSensorAsync()
+  }
+  class ConditionCompilerBase~TDto~ {
+    <<abstract>>
+  }
+  class TimeConditionCompiler {
+  }
+  class TimeConditionDto {
+    <<record>>
+  }
+  class SensorConditionCompiler {
+  }
+  class SensorConditionDto {
+    <<record>>
+  }
+  IConditionCompiler <|.. ConditionCompilerBase : implements
+  IConditionDto <|.. TimeConditionDto : implements
+  IConditionDto <|.. SensorConditionDto : implements
+  SensorBlockBase <|-- SensorConditionDto : inherits
+  ConditionCompilerBase <|-- TimeConditionCompiler : inherits
+  ConditionCompilerBase <|-- SensorConditionCompiler : inherits
+  TimeConditionCompiler ..> TimeConditionDto : compiles
+  SensorConditionCompiler ..> SensorConditionDto : compiles
+  SensorConditionCompiler ..> ConditionType : uses
+  ```,
+)<condition_class>
+
+#mermaid-figure(
+  profile: diagrams,
+  caption: [Diagram klas akcji automatyzacji],
+  height: 90%,
+  ```
+  classDiagram
+  class IActionCompiler {
+    <<interface>>
+    Compile()
+    ValidateAsync()
+  }
+  class IActionDto {
+    <<interface>>
+  }
+  class FunctionBlockBase {
+    <<record>>
+    GetFunctionAsync()
+  }
+  class ActionCompilerBase~TDto~ {
+    <<abstract>>
+  }
+  class HttpRequestActionDto {
+    <<record>>
+  }
+  class HttpRequestActionCompiler {
+  }
+  class DeviceCallActionCompiler {
+  }
+  class DeviceCallActionDto {
+    <<record>>
+  }
+  IActionCompiler <|.. ActionCompilerBase : implements
+  IActionDto <|.. HttpRequestActionDto : implements
+  IActionDto <|.. DeviceCallActionDto : implements
+  FunctionBlockBase <|-- DeviceCallActionDto : inherits
+  ActionCompilerBase <|-- HttpRequestActionCompiler : inherits
+  ActionCompilerBase <|-- DeviceCallActionCompiler : inherits
+  HttpRequestActionCompiler ..> HttpRequestActionDto : compiles
+  DeviceCallActionCompiler ..> DeviceCallActionDto : compiles
+  ```,
+)<action_class>
+#pagebreak()
+
+Na każdym z poprzednich diagramów pojawiła się jedna z klas:
+_FunctionBlockBase_ oraz _SensorBlockBase_. Klasy te zapewniają mechanizm do
+wykorzystania określonego czujnika lub funkcji urządzenia w automatyzacji.
+Dostarczają odpowiednich pól do klas DTO a także metody do pozyskania encji
+urządzenia oraz encji czujnika lub funkcji z bazy danych. Dzięki takiemu
+rozwiązaniu każdy z dedykowanych kompilatorów nie musi definiować własnej
+ścieżki walidacji danych o czujniku lub funkcji. Dodatkowo potok przetwarzania
+reguł ma gotowy interfejs po którym może śledzić które reguły odwołują się do
+konkretnych urządzeń.
+
+#mermaid-figure(
+  profile: diagrams,
+  caption: [Diagram klas bloków wykorzystujących czujnik lub funkcję urządzenia],
+  height: 70%,
+  ```
+  classDiagram
+      class ISensorBlock {
+          <<interface>>
+          GetSensorAsync()
+      }
+      class DeviceBlockBase {
+          <<record>>
+          string device
+      }
+      class IFunctionBlock {
+          <<interface>>
+          GetFunctionAsync()
+      }
+      class FunctionBlockBase {
+          <<record>>
+          string func
+      }
+      class SensorBlockBase {
+          <<record>>
+          string sensor
+      }
+      class IDeviceBlock {
+          <<interface>>
+          GetDeviceAsync()
+      }
+      IDeviceBlock <|.. ISensorBlock : implements
+      IDeviceBlock <|.. DeviceBlockBase : implements
+      IDeviceBlock <|.. IFunctionBlock : implements
+      ISensorBlock <|.. SensorBlockBase : implements
+      DeviceBlockBase <|-- FunctionBlockBase : inherits
+      DeviceBlockBase <|-- SensorBlockBase : inherits
+      IFunctionBlock <|.. FunctionBlockBase : implements
+  ```,
+)
+
+#pagebreak()
 Drugim obszarem działalności jest przetwarzanie zdarzeń w tle oraz wywoływanie
 automatyzacji. W tym obszarze silnik wykonuje operacje w pętli przez cały czas
 działania programu. Na @engine_events_flow[diagramie] przedstawiono przepływ
@@ -2059,7 +2284,7 @@ architektoniczne:
   spójnych interfejsów wewnętrznych frameworku.
 
 #pagebreak()
-= Implementacja
+= Implementacja <implementacja>
 
 == Automatyzacje
 
