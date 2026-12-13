@@ -1140,6 +1140,11 @@ uwagę skupiono na klasach niewystępujących w protokole.
   połączenie. Stan _rozłączony_ przeznaczony jest dla urządzenia które było
   połączone z systemem i zostało rozłączone. Stan ten utrzymuje się do momentu
   kolejnego nadania uplinku _Capabilities_.
+- *Zakolejkowane downlinki* -- Serwer ChirpStack każdorazowo przy
+  zakolejkowaniu udostępnia unikalne id ramki. Możliwe jest śledzenie
+  informacji na temat tego czy wiadomość została potwierdzona przez urządzenie
+  czy nie. Podstawowym mechanizmem powielania jest pomniejszanie licznika o
+  jeden przy każdym ponownym zakolejkowaniu downlinku.
 
 ==== Model konceptualny
 
@@ -1148,29 +1153,28 @@ zapewnić audytowalność systemu. Dziennik automatyzacji ma za zadanie śledzen
 akcji podejmowanych bez udziału użytkownika, aby umożliwić analizę
 przyczyn decyzji podejmowanych przez system.
 
-#let conceptual-source = "
-erDiagram
-    Uzytkownik[\"Użytkownik\"]
-    Urzadzenie[\"Urządzenie\"]
-    Funkcja[\"Funkcja\"]
-    Czujnik[\"Czujnik\"]
-    Odczyt[\"Odczyt\"]
-    Automatyzacja[\"Automatyzacja\"]
-    WpisDziennika[\"Wpis dziennika automatyzacji\"]
-
-    Urzadzenie ||--o{ Funkcja : \"udostępnia\"
-    Urzadzenie ||--o{ Czujnik : \"posiada\"
-    Czujnik ||--o{ Odczyt : \"rejestruje\"
-    Automatyzacja }o--o{ Funkcja : \"wywołuje\"
-    Automatyzacja }o--o{ Czujnik : \"monitoruje\"
-    Automatyzacja ||--o{ WpisDziennika : \"jest rejestrowana w\"
-"
-
 #mermaid-figure(
-  conceptual-source,
   profile: diagrams,
   caption: [Model konceptualny bazy danych],
   width: 75%,
+  ```
+  erDiagram
+      Uzytkownik["Użytkownik"]
+      Urzadzenie["Urządzenie"]
+      Funkcja["Funkcja"]
+      Czujnik["Czujnik"]
+      Odczyt["Odczyt"]
+      Automatyzacja["Automatyzacja"]
+      WpisDziennika["Wpis dziennika automatyzacji"]
+      ZakolejkowanyDownlink["Zakolejkowany downlink"]
+
+      Urzadzenie ||--o{ Funkcja : "udostępnia"
+      Urzadzenie ||--o{ Czujnik : "posiada"
+      Czujnik ||--o{ Odczyt : "rejestruje"
+      Automatyzacja }o--o{ Funkcja : "wywołuje"
+      Automatyzacja }o--o{ Czujnik : "monitoruje"
+      Automatyzacja ||--o{ WpisDziennika : "jest rejestrowana w"
+  ```,
 )
 
 #figure(
@@ -1186,6 +1190,10 @@ erDiagram
     [Automatyzacja], [nazwa, wyzwalacze, warunki, akcje],
     [Wpis dziennika automatyzacji],
     [czas, wyzwalacz, wykonana akcja, spełnione warunki, powodzenie, opis błędu (opcjonalny)],
+
+    [Zakolejkowany downlink],
+    [id ramki, licznik, czas zapisu, czas modyfikacji,
+      zserializowany downlink],
   ),
   caption: [Atrybuty encji modelu konceptualnego],
 )
@@ -1319,6 +1327,14 @@ erDiagram
         boolean succeed
         text? error
         jsonb met_conditions
+    }
+
+    enqueued_downlinks {
+        uuid queue_itemd_id PK
+        jsonb downlink
+        int counter
+        timestamptz created_at
+        timestamptz updated_at
     }
 
     devices ||--o{ functions : has
