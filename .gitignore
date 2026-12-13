@@ -1,2 +1,4 @@
 *.pdf
 !/zpi_report/assets/*.pdf
+!/zpi_docs/assets/*.pdf
+
