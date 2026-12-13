@@ -2117,7 +2117,7 @@ Wytworzenie oprogramowania składało się z następujących kroków#footnote[Cz
       sx1276: lora@0 {
         compatible = "semtech,sx1276";
         reg = <0>;
-  "feat(schematics): food dispenser schematic updated"
+
         reset-gpios = <&gpio0 21 GPIO_ACTIVE_LOW>;
 
         dio-gpios = <&gpio0 16 (GPIO_PULL_DOWN | GPIO_ACTIVE_HIGH)>,
