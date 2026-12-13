@@ -1574,6 +1574,7 @@ przez interfejs _IAutomationPipeline_ tak jak pokazano na
 #mermaid-figure(
   profile: diagrams,
   caption: [Diagram klas potoku silnika],
+  height: 50%,
   ```
   classDiagram
       class IAutomationPipeline {
