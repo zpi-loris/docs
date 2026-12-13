@@ -2866,6 +2866,115 @@ kroków dokonywanych na Raspberry Pi 5:
 Po dodaniu bramki do Serwera ChirpStack jest ona gotowa do pracy w systemie
 _loris_.
 
+== Platforma IoT
+=== Backend
+
+Oprogramowanie serwerowe przeznaczone na systemy produkcyjne powinno zostać
+odpowiednio przygotowane przed wdrożeniem. Zalecane są 2 ścieżki: Wykorzystanie
+skonteneryzowanej aplikacji lub uruchomienie jako serwis _SystemD_ na systemach
+GNU Linux. Niezależnie od metody zalecanym jest również zabezpieczenie
+aplikacji poprzez warstwę pośredniczącą w komunikacji TCP/IP jaką jest _reverse
+proxy_. Na stronie dokumentacji @asp_net_docs_publishing opisano proces
+hostowania aplikacji opartych na frameworku ASP.NET Core
+
+==== Wdrożenie
+
+Aplikacja umożliwia uruchomienie w 2 trybach określonych przez zmienne
+środowiskowe: `Development` oraz `Production`. Poniżej opisano przykładowy
+przebieg wdrożenia i uruchomienia aplikacji na serwerze Debian GNU/Linux 13 w
+środowisku `Development`. Wymagania systemu:
+
+- Dostępne środowisko .NET SDK w wersji 10. Opis instalacji dostępny jest na
+  stronie Microsoft @dotnet_install.
+- CLI EntityFrameworkCore. Przy zainstalowanym środowisku .NET nalezy użyć komendy:
+```bash
+dotnet tool install --global dotnet-ef
+```
+- Docker
+
+Proces składa się z następujących kroków:
+
+1. Pobranie repozytorium _loris_ i przejście do odpowiedniego katalogu
+```bash
+git clone https://github.com/zpi-loris/loris loris
+cd loris/images/timescaledb
+```
+2. Weryfikacja konfiguracji `docker-compose.yml`. Przygotowany plik ma
+  ustawione domyślne zmienne środowiskowe do przykładowej pracy. W
+  zastosowaniu produkcyjnym rekomendowana jest modyfikacja zmiennych dostępu
+  do bazy danych. *Należy nadmienić, że plik konfiguruje panel administratora
+  _pgAdmin 4_ z opcjami które nie nadają się do środowisk produkcyjnych*.
+
+3. Uruchomienie serwisu bazodanowego za pomocą polecenia:
+```bash
+docker compose up -d
+```
+4. Przejście do katalogu oprogramowania serwerowego a następnie skonfigurowanie aplikacji:
+```bash
+cd loris/app/src/loris
+# konfiguracja pliku appsettings.Development.json opisana w dalszej części
+```
+4. Zaaplikowanie migracji a następnie uruchomienie aplikacji:
+```bash
+dotnet ef database update
+dotnet run
+```
+
+===== Konfiguracja aplikacji
+
+Plik z przykładowymi ustawieniami znajduje się pod ścieżką
+`appsettings.Development.example.json`. Po konfiguracji plik należy skopiować i
+zapisać pod nazwą `appsettings.Development.json`.
+```json
+{
+  "Logging": {
+    "LogLevel": {
+      "Default": "Debug",
+      "Microsoft.EntityFrameworkCore": "Warning"
+    }
+  },
+  "Kestrel": {
+    "Endpoints": {
+      "Http": {
+        "Url": "http://0.0.0.0:5158"
+      }
+    }
+  },
+  "ConnectionStrings": {
+    "Timescale": ""
+  },
+  "Chirpstack": {
+    "Integration": {
+      "Host": "",
+      "Port": "",
+      "ApplicationId": "",
+      "ReconnectInterval": "",
+      "ConnectTimeout": ""
+    },
+    "DeviceService": {
+      "Host": "",
+      "Port": "",
+      "ApiToken": "",
+      "Downlink": {
+        "RetryCount": 3
+      }
+    }
+  },
+  "JwtSettings": {
+    "Key": "this-is-a-demo-key-please-replace-with-a-long-random-secret-256-bit",
+    "Issuer": "https://loris.com",
+    "Audience": "https://loris-api.com",
+    "ExpiryMinutes": 15
+  }
+}
+```
+
+
+
+
+
+
+
 // Add bibliography and create Bibiliography section
 
 #pagebreak()
