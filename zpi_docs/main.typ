@@ -113,7 +113,7 @@
     szeregowej],
 
   [*I2C*],
-  [z ang. _Inter-Integrated Circuit_ -- syncrhoniczna magistrala szeregowa do
+  [z ang. _Inter-Integrated Circuit_ -- synchroniczna magistrala szeregowa do
     komunikacji między układami scalonymi],
 
   [*UART*],
