@@ -86,6 +86,11 @@
   [Adres URL na którym API otrzymuje zapytania. Najczęściej
     przedstawiany bez prefixu składającego się z protokołu, domeny i portu],
 
+  [*JWT*],
+  [z ang. _JSON Web Token_ -- otwarty standard tworzenia podpisanych cyfrowo
+    tokenów służących do przekazywania danych uwierzytelniających między
+    klientem a serwerem],
+
   [*ORM*],
   [Mapowanie obiektowo relacyjne (od ang. Object-Relational Mapping),
     najczęściej rozumiany w kontekście narzędzia ORM wykorzystywanego w
@@ -956,7 +961,13 @@ C4Container
 )
 
 Klient webowy realizuje komunikację pomiędzy użytkownikiem i Backendem systemu
-poprzez przeglądarkowy interfejs graficzny.
+poprzez przeglądarkowy interfejs graficzny. Zakres funkcjonalności klienta webowego
+pokrywa się w znacznej części z klientem CLI, interfejs webowy dodaje jednak wizualną
+prezentację danych pomiarowych w postaci wykresów. Klient webowy nie zawiera logiki
+biznesowej. Wszystkie operacje, takie jak odczyt pomiarów sensorów czy konfiguracja
+systemu, są wysyłane jako żądania do interfejsu REST API Backendu systemu.
+Komunikacja odbywa się przez protokoły HTTP i TCP/IP, a uwierzytelnianie zapewnia
+użycie tokenów dostępu JWT dołączanych do każdego zapytania.
 
 ==== Makiety interfejsu webowego
 
