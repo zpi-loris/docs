@@ -124,6 +124,12 @@
   [*UART*],
   [z ang. _Universal Asynchronous Receiver-Transmitter_ -- moduł sprzętowy do
     szeregowej asynchronicznej wymiany danych między urządzeniami elektronicznymi],
+
+  [*DTO*],
+  [z ang. _Data Transfer Object_ -- W obiektowych językach programowania obiekt
+    przeznaczony tylko do enkapsulacji oraz przekazywania danych. Zazwyczaj nie
+    zawiera żadnych metod. W wiekszości implementacji traktowany jako obiekt
+    niemutowalny],
 )
 
 = Cel i zakres przedsięwzięcia
@@ -1677,21 +1683,346 @@ wszystkich endpointów.
 }
 
 ==== Engine
-Komponent silnika automatyzacji. Odpowiada za walidację oraz
-kompilację reguł automatyzacji, a także aplikowanie skompilowanych reguł w
-indeksie. Indeks to struktura w pamięci którą w całości zarządza silnik. Jest
-to typ słownikowy mapujący wyzwalacz na skompilowaną automatyzację. Silnik
-nasłuchuje na kanale zdarzeń wszystkie dostarczane wiadomości, a następnie
-odpytuje indeks o automatyzacje, które mają być przez dane zdarzenie wyzwolone.
-Dla każdej wyzwolonej automatyzacji silnik sprawdza warunki wykonania: filtry
-wyzwalacza oraz dodatkowe warunki. Dopiero po spełnieniu wszysktich warunków,
-silnik uruchamia skompilowaną delegatę akcji w celu wykonania automatyzacji.
-Dla każdej wyzwolonej automatyzacji silnik rejestruje powodzenie sprawdzanych
-warunków a także wynik podjętej akcji. Dla każdej z wyzwolonych automatyzacji
-tworzony jest wpis w dzienniku, którego zapis jest oddelegowywany do komponentu
-_Ingestion_, poprzez wpis na odpowiedni kanał.
+Autorski komponent silnika automatyzacji _loris_, w którym
+wyszczególniono następujące bloki składające się na automatyzację:
 
-#todo[Diagram silnika automatyzacji]
++ *Wyzwalacz* -- Wyzwalacz to warunek początkowy podjęcia ewaluacji
+  automatyzacji. Każda automatyzacja może posiadać listę wyzwalaczy. Każdy z
+  wyzwalaczy określa rodzaj zdarzenia, które ma rozpocząć ewaluację, przy czym
+  elementy tej listy są niezależne od siebie. Po skompilowaniu reguł, dla
+  każdego wyzwalacza tworzony jest wpis w indeksie. Indeks to struktura w
+  pamięci którą w całości zarządza silnik. Jest to typ słownikowy mapujący
+  wyzwalacz na skompilowaną automatyzację.
++ *Warunek* -- Warunek to opcjonalny blok w regule, który umożliwia budowę
+  bardziej złożonych automatyzacji. Każda automatyzacja może posiadać listę
+  warunków. Semantyka warunków jest zbliżona do wyzwalaczy, natomiast różni je
+  moment ewaluacji -- sprawdzane są dopiero po wyzwoleniu automatyzacji.
+  Każdy z listy warunków musi zostać spełniony, aby automatyzacja została
+  ukończona wyzwoleniem akcji.
++ *Akcja* -- Akcja to rdzeń automatyzacji. Umożliwia wykonanie konkretnego
+  działania. Każda automatyzacja może posiadać listę akcji. Przy wyzwolonej
+  automatyzacji, która spełniła wszystkie dodatkowe warunki, każdy obiekt z
+  listy akcji zostaje wywołany. Rezultat każdej wywołanej akcji jest zapisywany
+  (akcje mogą zakończyć się niepowodzeniem z przyczyn niezależnych od silnika).
+
+Wyszczególniono dwa obszary odpowiedzialności
+silnika, które można podzielić ze względu na miejsce oraz czas działania.
+
+Pierwszym obszarem działania jest potok przetwarzania reguł. Potok jest
+wywoływany na żądanie przez inne serwisy (np. serwis API). Do jego zadań
+zaliczyć można walidację oraz kompilację reguł automatyzacji, a także
+aplikowanie skompilowanych reguł w indeksie. Potok silnika udostępniany jest
+przez interfejs _IAutomationPipeline_ tak jak pokazano na
+@engine_pipeline_class[diagramie].
+
+#mermaid-figure(
+  profile: diagrams,
+  caption: [Diagram klas potoku silnika],
+  height: 50%,
+  ```
+  classDiagram
+      class IAutomationPipeline {
+          <<interface>>
+          ValidateAsync()
+          ApplyAsync()
+      }
+
+      class AutomationPipeline {
+      }
+
+      class IAutomationIndex {
+         <<interface>>
+         Update()
+         TryGet()
+      }
+
+      class DbContext {
+      }
+
+      IAutomationPipeline <|.. AutomationPipeline : implements
+      AutomationPipeline --> IAutomationIndex : uses
+      AutomationPipeline --> DbContext : uses
+  ```,
+)<engine_pipeline_class>
+
+Walidacja oraz kompilacja reguł odbywa się za pomocą dedykowanych dla każdego z
+bloków interfejsów. Wyodrębniono wspólny schemat -- każdy blok jest
+reprezentowany przez obiekt danych DTO oraz dedykowany kompilator. Diagramy
+@trigger_class[]@condition_class[,] @action_class[oraz] przedstawiają klasy
+dla każdego z bloków. W diagramach wykorzystano konkretne klasy
+zaimplementowanych bloków dla zobrazowania wykorzystania. Szczegóły każdego z
+bloków opisano w @implementacja[rozdziale].
+
+#mermaid-figure(
+  profile: diagrams,
+  caption: [Diagram klas wyzwalaczy automatyzacji],
+  height: 90%,
+  ```
+  classDiagram
+  class ITriggerDto {
+    <<interface>>
+  }
+  class ITriggerCompiler {
+    <<interface>>
+    Compile()
+    ValidateAsync()
+  }
+  class SensorBlockBase {
+    <<record>>
+    GetSensorAsync()
+  }
+  class TriggerCompilerBase~TDto~ {
+    <<abstract>>
+  }
+  class TimeTriggerDto {
+    <<record>>
+  }
+  class TimeTriggerCompiler {
+  }
+  class SensorTriggerCompiler {
+  }
+  class SensorTriggerDto {
+    <<record>>
+  }
+  ITriggerCompiler <|.. TriggerCompilerBase : implements
+  ITriggerDto <|.. TimeTriggerDto : implements
+  ITriggerDto <|.. SensorTriggerDto : implements
+  SensorBlockBase <|-- SensorTriggerDto : inherits
+  TriggerCompilerBase <|-- TimeTriggerCompiler : inherits
+  TriggerCompilerBase <|-- SensorTriggerCompiler : inherits
+  TimeTriggerCompiler ..> TimeTriggerDto : compiles
+  SensorTriggerCompiler ..> SensorTriggerDto : compiles
+  ```,
+)<trigger_class>
+
+#mermaid-figure(
+  profile: diagrams,
+  caption: [Diagram klas warunków automatyzacji],
+  height: 90%,
+  ```
+  classDiagram
+  class IConditionDto {
+    <<interface>>
+  }
+  class IConditionCompiler {
+    <<interface>>
+    +Compile()
+    +ValidateAsync()
+  }
+  class SensorBlockBase {
+    <<record>>
+    +GetSensorAsync()
+  }
+  class ConditionCompilerBase~TDto~ {
+    <<abstract>>
+  }
+  class TimeConditionCompiler {
+  }
+  class TimeConditionDto {
+    <<record>>
+  }
+  class SensorConditionCompiler {
+  }
+  class SensorConditionDto {
+    <<record>>
+  }
+  IConditionCompiler <|.. ConditionCompilerBase : implements
+  IConditionDto <|.. TimeConditionDto : implements
+  IConditionDto <|.. SensorConditionDto : implements
+  SensorBlockBase <|-- SensorConditionDto : inherits
+  ConditionCompilerBase <|-- TimeConditionCompiler : inherits
+  ConditionCompilerBase <|-- SensorConditionCompiler : inherits
+  TimeConditionCompiler ..> TimeConditionDto : compiles
+  SensorConditionCompiler ..> SensorConditionDto : compiles
+  ```,
+)<condition_class>
+
+#mermaid-figure(
+  profile: diagrams,
+  caption: [Diagram klas akcji automatyzacji],
+  height: 90%,
+  ```
+  classDiagram
+  class IActionCompiler {
+    <<interface>>
+    Compile()
+    ValidateAsync()
+  }
+  class IActionDto {
+    <<interface>>
+  }
+  class FunctionBlockBase {
+    <<record>>
+    GetFunctionAsync()
+  }
+  class ActionCompilerBase~TDto~ {
+    <<abstract>>
+  }
+  class HttpRequestActionDto {
+    <<record>>
+  }
+  class HttpRequestActionCompiler {
+  }
+  class DeviceCallActionCompiler {
+  }
+  class DeviceCallActionDto {
+    <<record>>
+  }
+  IActionCompiler <|.. ActionCompilerBase : implements
+  IActionDto <|.. HttpRequestActionDto : implements
+  IActionDto <|.. DeviceCallActionDto : implements
+  FunctionBlockBase <|-- DeviceCallActionDto : inherits
+  ActionCompilerBase <|-- HttpRequestActionCompiler : inherits
+  ActionCompilerBase <|-- DeviceCallActionCompiler : inherits
+  HttpRequestActionCompiler ..> HttpRequestActionDto : compiles
+  DeviceCallActionCompiler ..> DeviceCallActionDto : compiles
+  ```,
+)<action_class>
+#pagebreak()
+
+Na każdym z poprzednich diagramów pojawiła się jedna z klas:
+_FunctionBlockBase_ albo _SensorBlockBase_. Klasy te zapewniają mechanizm do
+wykorzystania określonego czujnika lub funkcji urządzenia w automatyzacji.
+Dostarczają odpowiednich pól do klas DTO a także metody do pozyskania encji
+urządzenia oraz encji czujnika lub funkcji z bazy danych. Dzięki takiemu
+rozwiązaniu każdy z dedykowanych kompilatorów nie musi definiować własnej
+ścieżki walidacji danych o czujniku lub funkcji. Dodatkowo, potok przetwarzania
+reguł ma gotowy interfejs, po którym może śledzić które reguły odwołują się do
+konkretnych urządzeń.
+
+#mermaid-figure(
+  profile: diagrams,
+  caption: [Diagram klas bloków wykorzystujących czujnik lub funkcję urządzenia],
+  height: 70%,
+  ```
+  classDiagram
+      class ISensorBlock {
+          <<interface>>
+          GetSensorAsync()
+      }
+      class DeviceBlockBase {
+          <<record>>
+          string device
+      }
+      class IFunctionBlock {
+          <<interface>>
+          GetFunctionAsync()
+      }
+      class FunctionBlockBase {
+          <<record>>
+          string func
+      }
+      class SensorBlockBase {
+          <<record>>
+          string sensor
+      }
+      class IDeviceBlock {
+          <<interface>>
+          GetDeviceAsync()
+      }
+      IDeviceBlock <|.. ISensorBlock : implements
+      IDeviceBlock <|.. DeviceBlockBase : implements
+      IDeviceBlock <|.. IFunctionBlock : implements
+      ISensorBlock <|.. SensorBlockBase : implements
+      DeviceBlockBase <|-- FunctionBlockBase : inherits
+      DeviceBlockBase <|-- SensorBlockBase : inherits
+      IFunctionBlock <|.. FunctionBlockBase : implements
+  ```,
+)
+
+#pagebreak()
+Drugim obszarem działalności silnika jest przetwarzanie zdarzeń w tle oraz wywoływanie
+automatyzacji. W tym obszarze wykonuje on operacje w pętli przez cały czas
+działania programu. Na @engine_events_flow[diagramie] przedstawiono przepływ
+danych w opisywanym obszarze działania.  Silnik nasłuchuje na kanale zdarzeń
+wszystkie dostarczane wiadomości, a następnie odpytuje indeks o automatyzacje,
+które mają być przez dane zdarzenie wyzwolone. Dla każdej wyzwolonej
+automatyzacji silnik sprawdza dodatkowe warunki wykonania. Każdy z warunków do
+ewaluacji ma przekazywany stan systemu (_StateCache_). Dopiero po spełnieniu
+wszystkich warunków, silnik uruchamia akcje zdefiniowane w automatyzacji. Dla
+każdej wyzwolonej automatyzacji silnik rejestruje powodzenie sprawdzanych
+warunków a także wynik podjętej akcji. Dla każdej wyzwolonej automatyzacji
+tworzony jest wpis w dzienniku, którego zapis jest oddelegowywany do komponentu
+_Ingestion_ poprzez wpis na kanał _DbWriteChannel_. Na
+@engine_events_sequence[diagramie] przedstawiono sekwencje działania konsumenta
+_EventChannelConsumer_ pokazując kolejne kroki działania.
+
+#mermaid-figure(
+  profile: diagrams,
+  caption: [Diagram przepływu danych w komponencie _Engine_ -- Pętla zdarzeń],
+  site-config: (layout: "dagre"),
+  ```
+  flowchart LR
+      subgraph ingestion["Ingestion - [Component]"]
+          event_channel["<b>EventChannel</b><br/>Buforowany kanał"]
+          db_channel["<b>DbWriteChannel</b><br/>Buforowany kanał"]
+      end
+
+      subgraph engine["Engine — [Component]"]
+          direction LR
+          event_consumer["<b>EventChannelConsumer</b><br/>Serwis<br/> w tle"]
+          index[("<b>Index</b><br/>Indeks automatyzacji")]
+      end
+
+      cache[("<b>StateCache</b><br/>Stan w pamięci")]
+
+      event_channel -->|"1. Wiadomości zdarzeń"| event_consumer
+      event_consumer -->|"2. Zapytanie o automatyzacje (klucz: zdarzenie)"| index
+      index -->|"3. Wyzwolone automatyzacje"| event_consumer
+      cache -->|"4. Stan do warunków"| event_consumer
+      event_consumer -->|"5. Zapis wykonania automatyzacji"| db_channel
+
+      classDef datastore fill:#438DD5,color:#FFFFFF
+      classDef component fill:#DBEAFE
+      class index,cache datastore
+      class event_consumer component
+
+      db_channel@{shape: das}
+      event_channel@{shape: das}
+  ```,
+)<engine_events_flow>
+
+#mermaid-figure(
+  profile: diagrams,
+  caption: [Diagram sekwencji konsumenta _EventChannelConsumer_ w komponencie _Engine_],
+  ```
+  sequenceDiagram
+      participant event_consumer as EventChannelConsumer
+      participant event_channel@{ "type" : "queue" } as EventChannel
+      participant index@{ "type" : "database" } as AutomationIndex
+      participant cache@{ "type" : "database" } as StateCache
+      participant db_channel@{ "type" : "queue" } as DbWriteChannel
+
+      loop Dopóki działa aplikacja
+          event_consumer ->> event_channel: Odpytanie o nową wiadomość
+          event_channel -->> event_consumer: Nowe zdarzenie (IEventMessage)
+
+          event_consumer ->> index: Pobierz automatyzacje dla zdarzenia
+          index -->> event_consumer: skompilowane automatyzacje / brak
+
+          alt brak automatyzacji dla zdarzenia
+              Note over event_consumer: Porzucenie
+          else automatyzacje znalezione
+              loop Dla każdej wyzwolonej automatyzacji
+                  loop Dla każdego warunku
+                      event_consumer ->> cache: Odczyt stanu do ewaluacji warunku
+                      cache -->> event_consumer: stan
+                  end
+
+                  alt warunki niespełnione
+                      event_consumer ->> db_channel: AutomationLogWriteMessage (warunki, brak wyników akcji)
+                  else wszystkie warunki spełnione
+                      event_consumer ->> event_consumer: Wykonanie wszystkich akcji równolegle
+                      Note over event_consumer: Wyjątek akcji lub niepowodzenie<br/> są zapisywane
+                      event_consumer ->> db_channel: AutomationLogWriteMessage (warunki, wyniki akcji)
+                  end
+              end
+          end
+      end
+  ```,
+)<engine_events_sequence>
+
+
 
 ==== Downlink
 Komponent jest odpowiedzialny za kolejkowanie downlinków w
@@ -2096,7 +2427,7 @@ architektoniczne:
   spójnych interfejsów wewnętrznych frameworku.
 
 #pagebreak()
-= Implementacja
+= Implementacja <implementacja>
 
 == Automatyzacje
 
