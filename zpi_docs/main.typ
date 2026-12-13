@@ -1971,19 +1971,21 @@ Komunikacja między poszczególnymi wątkami odbywa się za pomocą kolejek z
 wiadomościami (ang. _message queue_). W ten sposób wątek downlink, może
 oczekiwać aż w kolejce _downlink_q_ pojawi się wiadomość, którą należy
 przetworzyć. Jądro systemu Zephyr ma możliwość usypiania urządzenia jeżeli
-wszystkie wątki są nieaktywne. Nieaktywność wątków rozumiana jest jako brak
-aktualnie wykonywanej przez nie pracy, gdzie oczekiwanie na komunikat się do
+wszystkie wątki są bezczynne. Bezczynność wątków rozumiana jest jako brak
+aktualnie wykonywanej przez nie pracy, gdzie oczekiwanie na komunikat również się do
 tego zalicza. Pozwoliło to na wykorzystanie responsywnej i modularnej
 architektury, której wdrożenie cechuje się wysoką energooszczędnością urządzeń.
 
-Sensory wykonujące pomiary mogą mieć różne interwały wybudzenia, co narodziło
-pytanie jak zaplanować kolejność ich wybudzeń bez zbędnego odpytywania kolejki
-z sensorami. Aby rozwiązać ten problem kolejność wybudzeń oparto na strukturze
-kopca (ang. _min heap_). W ten sposób do kopca dla każdego sensora po wykonanym
-odczycie, dodawany jest kolejny czas jego wybudzenia. Zaraz po tym, pobierany
-jest kolejny czas wybudzenia urządzenia, na podstawie elementu znajdującego się
-w korzeniu kopca. Dzięki temu program gwarantuje poprawność wybudzeń i
-kolejności wykonanych pomiarów bez zbędnego odpytywania kolejki sensorów.
+Sensory wykonujące pomiary mogą mieć różne interwały wybudzeń, dlatego
+potrzebny jest sposób zaplanowania ich kolejności bez cyklicznego przeglądania
+całej kolejki sensorów. W tym celu zastosowano strukturę kopca minimalnego
+(ang. _min heap_), w której priorytetem jest czas najbliższego wybudzenia. Po
+wykonaniu odczytu przez sensor do kopca trafia jego kolejny termin wybudzenia.
+Następnie z korzenia kopca pobierany jest najwcześniejszy z zaplanowanych
+terminów, który wskazuje sensor do obsłużenia w następnej kolejności. Dzięki
+temu pomiary są wykonywane w prawidłowej kolejności czasowej, a koszt wyboru
+kolejnego sensora wynosi tylko $O(log n)$ zamiast $O(n)$ przy przeszukiwaniu
+całej listy.
 
 == Automatyzacje
 
