@@ -3035,6 +3035,150 @@ kroków dokonywanych na Raspberry Pi 5:
 Po dodaniu bramki do Serwera ChirpStack jest ona gotowa do pracy w systemie
 _loris_.
 
+== Platforma IoT
+=== Backend
+
+Oprogramowanie serwerowe przeznaczone na systemy produkcyjne powinno zostać
+odpowiednio przygotowane przed wdrożeniem. Zalecane są dwie ścieżki:
+wykorzystanie skonteneryzowanej aplikacji lub uruchomienie jej jako usługi
+_systemd_ w systemach GNU/Linux. Niezależnie od metody zaleca się również
+zabezpieczenie aplikacji poprzez warstwę pośredniczącą w komunikacji TCP/IP,
+jaką jest _reverse proxy_. W dokumentacji frameworku ASP.NET Core opisano 
+proces wdrażania opartych na nim aplikacji @asp_net_docs_publishing.
+
+==== Wdrożenie
+
+Aplikacja umożliwia uruchomienie w dwóch trybach określonych przez zmienne
+środowiskowe: `Development` oraz `Production`. Poniżej opisano przykładowy
+przebieg wdrożenia i uruchomienia aplikacji na serwerze Debian GNU/Linux 13 w
+środowisku `Development`. Wymagania systemowe:
+
+- Dostępne środowisko .NET SDK w wersji 10. Opis instalacji znajduje się na
+  stronie firmy Microsoft @dotnet_install.
+- Narzędzie CLI Entity Framework Core. Przy zainstalowanym środowisku .NET
+  należy użyć komendy:
+  ```bash
+  dotnet tool install --global dotnet-ef
+  ```
+- Docker
+
+Proces składa się z następujących kroków:
+
+1. Pobranie repozytorium _loris_ i przejście do odpowiedniego katalogu
+  ```bash
+  git clone https://github.com/zpi-loris/loris loris
+  cd loris/images/timescaledb
+  ```
+2. Weryfikacja konfiguracji docker-compose.yml. Przygotowany plik zawiera
+  domyślne zmienne środowiskowe przeznaczone do przykładowej pracy. W
+  zastosowaniach produkcyjnych rekomendowana jest modyfikacja danych
+  dostępowych do bazy danych. Należy nadmienić, że plik konfiguruje panel
+  administratora pgAdmin 4 z opcjami, które nie nadają się do środowisk
+  produkcyjnych.
+
+3. Uruchomienie serwisu bazodanowego za pomocą polecenia:
+  ```bash
+  docker compose up -d
+  ```
+4. Przejście do katalogu oprogramowania serwerowego a następnie skonfigurowanie aplikacji:
+  ```bash
+  cd loris/app/src/loris
+  # konfiguracja pliku appsettings.Development.json opisana w dalszej części
+  ```
+4. Zaaplikowanie migracji a następnie uruchomienie aplikacji:
+  ```bash
+  dotnet ef database update
+  dotnet run
+  ```
+
+==== Konfiguracja aplikacji<konfiguracja_backend>
+
+@appsettings przedstawia zawartość pliku z przykładowymi ustawieniami. Aby
+skonfigurować aplikację należy skopiować plik oraz zapisać go pod ścieżką
+`appsettings.Development.json` oraz uzepełnić pola według opisu.
+
+#figure(caption: [Zawartość pliku `appsettings.Development.Example.Json`])[
+
+  ```json
+  {
+    "Logging": {
+      "LogLevel": {
+        "Default": "Debug",
+        "Microsoft.EntityFrameworkCore": "Warning"
+      }
+    },
+    "Kestrel": {
+      "Endpoints": {
+        "Http": {
+          "Url": "http://0.0.0.0:5158"
+        }
+      }
+    },
+    "ConnectionStrings": {
+      "Timescale": ""
+    },
+    "Chirpstack": {
+      "Integration": {
+        "Host": "",
+        "Port": "",
+        "ApplicationId": "",
+        "ReconnectInterval": "",
+        "ConnectTimeout": ""
+      },
+      "DeviceService": {
+        "Host": "",
+        "Port": "",
+        "ApiToken": "",
+        "Downlink": {
+          "RetryCount": 3
+        }
+      }
+    },
+    "JwtSettings": {
+      "Key": "this-is-a-demo-key-please-replace-with-a-long-random-secret-256-bit",
+      "Issuer": "https://loris.com",
+      "Audience": "https://loris-api.com",
+      "ExpiryMinutes": 15
+    }
+  }
+  ```
+]<appsettings>
+
+Wyjaśnienie elementów konfiguracji:
+- *`Kestrel.Endpoints.Http.Url`* -- _Wymagany_ -- Określa adres i port na którym serwer webowy
+  będzie nasłuchiwał zapytań HTTP. Adres `0.0.0.0` oznacza wszystkie adresy.
+- *`ConnectionStrings.Timescale`* -- _Wymagany_ -- Ciąg znaków uwierzytelniający połączenie z
+  bazą danych. Dla przykładowej konfiguracji bazy danych z pliku
+  `docker-compose.yml` jest równy:
+  `Host=localhost;Port=6543;Database=loris;Username=postgres;Password=password`
+- *`ChirpStack`*
+  - *`Integration`*
+    - *`Host`* -- _Wymagany_ -- Adres brokera MQTT Serwera ChirpStack.
+    - *`Port`* -- (_1883_) -- Port brokera MQTT Serwera ChirpStack.
+    - *`ApplicationId`* -- Id aplikacji ChirpStack dla zaawansowanych wdrożeń.
+    - *`ReconnectInterval`* -- (_5_) -- Czas (w sekundach) oczekiwania na.
+      ponowną próbę połączenia do brokera w przypadku niepowodzenia.
+    - *`ConnectTimeout`* -- (_5_) -- Limit czasu (w sekundach) łączenia do brokera. Po upłynięciu próba zostanie przerwana, i ponowiona po _ReconnectInterval_ s.
+  - *`DeviceService`*
+    - *`Host`* -- _Wymagany_ -- Adres IP lub domena, pod którą dostępne jest API
+      Serwera ChirpStack.
+    - *`ApiToken`* -- _Wymagany_ -- Token API służący do autoryzacji operacji na
+      Tenancie ChirpStack. Można go uzyskać z CLI lub interfejsu webowego ChirpStack.
+    - *`Port`* -- (_8080_) -- Port API Serwera ChirpStack.
+    - *`Downlink`*
+      - *`RetryCount`* -- (_3_) -- Liczba ponownych prób wysłania niepotwierdzonej
+        wiadomości downlink.
+- *`JwtSettings`* -- Wartości z pliku `appsettings.Development.example.json` są
+  gotowe do użycia w omawianym środowisku.
+  - *`Key`* -- _Wymagany_ -- Klucz tajny o długości co najmniej 256 bitów. W
+    środowisku deweloperskim wczytywany z appsettings, na produkcji zostanie
+    zastąpiony bezpieczniejszym rozwiązaniem.
+  - *`Issuer`* -- _Wymagany_ -- Wystawca tokenu JWT (claim `iss` z RFC 7519).
+  - *`Audience`* -- _Wymagany_ -- Odbiorcy, dla których przeznaczony jest token JWT
+    (claim `aud` z RFC 7519).
+  - *`ExpiryMinutes`* -- _Wymagany_ -- Czas ważności tokenu (w minutach). Ze względów
+    bezpieczeństwa powinien być krótki.
+
 // Add bibliography and create Bibiliography section
 
 #pagebreak()
