@@ -1549,11 +1549,6 @@ a następnie podjęciu decyzji o zignorowaniu lub ponowieniu. Na
   ```,
 )<sequence_retry>
 
-=== Automatyzacje
-
-#todo[Opisać dostępne automatyzacje, sposób działania oraz obsługę przez
-  klienta CLI, Web GUI oraz backend, w szczególności różnice w formacie (JSON vs
-  YAML) oraz sposób transformacji]
 
 #pagebreak()
 == Serwer ChirpStack
@@ -1908,6 +1903,12 @@ architektoniczne:
 
 #pagebreak()
 = Implementacja
+
+== Automatyzacje
+
+#todo[Opisać dostępne automatyzacje, sposób działania oraz obsługę przez
+  klienta CLI, Web GUI oraz backend, w szczególności różnice w formacie (JSON vs
+  YAML) oraz sposób transformacji]
 
 #pagebreak()
 = Demonstracja produktu programowego
