@@ -1232,26 +1232,26 @@ wiadomości _ack_.
 ==== Ingestion
 Komponent odpowiedzialny za przetwarzanie danych w tle. Jest to krytyczny
 element wysokiej wydajności w architekturze aplikacji. Jego rola obejmuje
-obsługę uplinków, oraz zapis danych produkowanych w czasie rzeczywistym.
+obsługę uplinków oraz zapis danych produkowanych w czasie rzeczywistym.
 Podstawą działania komponentu jest wykorzystanie buforowanych kanałów
 asynchronicznych dostępnych w .NET.
 
 @ingestion_flow przedstawia potok przetwarzania danych w komponencie. Źródłem
 danych w potoku jest komponent _Integration_ który kolejkuje na kanale
-_DeviceChannel_ odebrane uplinki. Pierwszy a zarazem najważniejszy konsument w
+_DeviceChannel_ odebrane uplinki. Pierwszy, a zarazem najważniejszy konsument w
 potoku -- _DeviceChannelConsumer_ -- wykonuje główną logikę biznesową. Przebieg
 działania dla konsumenta został przedstawiony na
 @dev_consumer_sequence[diagramie]. W ogólności jego rola sprowadza się do
 oddelegowania zapisu do bazy danych poprzez odpowiednie wiadomości, oraz
 tworzenia zdarzeń opartych na sensorach. Zdarzenia zawierają ostatnią znaną
-wartość sensoru oraz nowo otrzymaną, dzięki czemu możliwe jest tworzenie reguł
+wartość sensora oraz nowo otrzymaną, dzięki czemu możliwe jest tworzenie reguł
 automatyzacji opartych na zmianach pomiędzy odczytami.
 
 Wiadomości pojawiające się na kanale _DbWriteChannel_ zostają obsłużone przez
-konsumenta _DbWriteChannelConsumer_. Oczekuje się że przekazane na kanał
+konsumenta _DbWriteChannelConsumer_. Oczekuje się, że przekazane na kanał
 wiadomości są już zwalidowane, dlatego w tym miejscu nie dochodzi do żadnej
 zaawansowanej logiki biznesowej. Rolą konsumenta jest ciągły zapis. Przy
-dostępie do bazy danych posłużono się obiektem _DbContext_ (Wyjaśnienie w
+dostępie do bazy danych posłużono się obiektem _DbContext_ (wyjaśnienie w
 sekcji o komponencie _API_), natomiast w celu zachowania czytelności obiekt ten
 został pominięty na diagramie.
 
@@ -1273,10 +1273,10 @@ obiekt _StateCache_.
           direction LR
 
           dev_channel["<b>DeviceChannel</b><br/>Buforowany kanał"]
-          dev_consumer["<b>DeviceChannelConsumer</b><br/>Serwis w tle"]
+          dev_consumer["<b>DeviceChannelConsumer</b><br/>Serwis<br/> w tle"]
 
           db_channel["<b>DbWriteChannel</b><br/>Buforowany kanał"]
-          db_consumer["<b>DbWriteChannelConsumer</b><br/>Serwis w tle"]
+          db_consumer["<b>DbWriteChannelConsumer</b><br/>Serwis<br/> w tle"]
 
           event_channel["<b>EventChannel</b><br/>Buforowany kanał"]
       end
