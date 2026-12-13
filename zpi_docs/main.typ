@@ -913,6 +913,139 @@ HTTP i warstwie transportowej UDS. Dostęp do gniazda jest kontrolowany przez
 uprawnienia systemu plików, dlatego przesyłane żądania nie wymagają dodatkowej
 autoryzacji na poziomie aplikacji.
 
+=== Klient webowy
+
+#let platform-container-source = ```mermaid
+C4Container
+    Person(user, "Użytkownik", "Operator / administrator korzystający z danych i zarządzający urządzeniami")
+
+    System_Boundary(b1, "Platforma IoT") {
+        Container_Ext(cli, "Klient CLI", "Python", "Zapewnia funkcjonalności zarządzania systemem za pomocą wiersza poleceń.")
+        Container(gui, "Klient webowy", "Typescript, React", "Zapewnia funkcjonalności zarządzania systemem oraz odczytu danych z sensorów przeglądarki webowej.")
+        Container_Ext(backend, "Backend", "C#, ASP.NET Core", "Wykonuje logikę biznesową platformy oraz udostępnia interfejs API")
+        ContainerDb_Ext(db, "Baza danych", "PostgreSQL, TimescaleDB", "Zapisuje dane z urządzeń i użytkowników oraz reguły automatyzacji")
+    }
+
+    System_Boundary(b2, "Warstwa LoRaWAN") {
+        System_Ext(chirpstack, "ChirpStack", "Serwer ChirpStack")
+    }
+
+    Rel(user, cli, "Przegląda i konfiguruje system, wysyła polecenia")
+    UpdateRelStyle(user, cli, $offsetY="100", $offsetX="90")
+
+    Rel(user, gui, "Przegląda odczyty z sensorów, konfiguruje system i wysyła polecenia")
+    UpdateRelStyle(user, gui, $offsetX="100", $offsetY="20")
+
+    Rel(gui, backend, "Wykorzystuje API", "TCP/IP" )
+    Rel(cli, backend, "Wykorzystuje API", "Unix socket IPC")
+
+    Rel(backend, chirpstack, "Nasłuchuje danych (uplink), kolejkuje polecenia (downlink)", "MQTT / gRPC API")
+    UpdateRelStyle(backend, chirpstack, $offsetX="100", $offsetY="-20")
+
+    Rel(backend, db, "Zapisuje dane, wysyła zapytania", "TCP/IP")
+
+
+    UpdateLayoutConfig($c4ShapeInRow="2", $c4BoundaryInRow="1")
+```
+
+#mermaid-figure(
+  platform-container-source,
+  profile: diagrams,
+  caption: [Diagram kontenerów platformy IoT -- Klient webowy],
+  width: 75%,
+)
+
+Klient webowy realizuje komunikację pomiędzy użytkownikiem i Backendem systemu
+poprzez przeglądarkowy interfejs graficzny.
+
+==== Makiety interfejsu webowego
+
+#align(center)[
+  #figure(caption: [Makieta ekranu z urządzeniami końcowymi oczekującymi na akceptację])[
+    #image("assets/gui_wireframes/pending_devices.png")
+  ]<wireframe_pending_devices>
+]
+
+Na @wireframe_pending_devices[rysunku] przedstawiona została makieta ekranu
+odpowiedzialnego za zarządzanie urządzeniami końcowymi oczekującymi na akceptację.
+Użytkownik ma podgląd do informacji o odkrytych urządzeniach, w tym ich
+identyfikatorze sprzętowym, nadanej nazwie oraz udostępnianych sensorach i
+aktuatorach. Administrator systemu ma również możliwość zignorowania urządzenia,
+tak aby nie wyświetlało się na liście odkrytych urządzeń, oraz jego zaakceptowania.
+
+#align(center)[
+  #figure(caption: [Makieta okna modalnego z akceptacją oczekującego urządzenia końcowego])[
+    #image("assets/gui_wireframes/accept_pending_device.png")
+  ]<wireframe_accept_pending_device>
+]
+
+@wireframe_accept_pending_device[Rysunek] przedstawia makietę okna modalnego
+wyświetlanego po wybraniu opcji akceptacji urządzenia końcowego. Administrator systemu
+ma na tym etapie możliwość określenia własnej nazwy urządzenia, pod którą urządzenie
+będzie identyfikowane na kolejnych ekranach i w ramach definiowanych automatyzacji.
+Istnieje również możliwość pozostawienia dotychczasowej nazwy urządzenia końcowego
+poprzez pozostawienie pustego pola tesktowego.
+
+#align(center)[
+  #figure(caption: [Makieta ekranu z wykresami odczytów sensorów i aktuatorami dla aktywnych urządzeń końcowych])[
+    #image("assets/gui_wireframes/active_devices.png")
+  ]<wireframe_active_devices>
+]
+
+Na @wireframe_active_devices[rysunku] przedstawiono makietę ekranu umożliwiającego
+monitorowanie aktualnych wartości zwracanych przez poszczególne sensory urządzeń
+końcowych. Prezentuje również pomiary z danego przedziału czasowego w formie
+wykresów otrzymanych wartości w czasie. Dodatkowo widnieje informacja, czy dane
+urządzenie końcowe skomunikowało się w ostatnim czasie z serwerem. Użytkownik może
+dodać poszczególne sensory do dashboardu, aby widzieć jego odczyty w formie wykresu
+na ekranie głównym aplikacji.
+
+Ekran pozwala także administratorowi systemu rozłączyć urządzenie oraz uruchomić
+element wykonawczy urządzenia wraz z określeniem w razie konieczności argumentu
+wywołania.
+
+#align(center)[
+  #figure(caption: [Makieta ekranu z dostosowywalnym dashboardem pokazującym wybrane wykresy odczytów sensorów])[
+    #image("assets/gui_wireframes/dashboard.png")
+  ]<wireframe_dashboard>
+]
+
+Na @wireframe_dashboard[rysunku] przedstawiono makietę ekranu głównego (dashboardu)
+aplikacji webowej pozwalącego użytkownikowi śledzenie na wykresie odczytów dla
+wybranych przez użytkownika sensorów urządzeń końcowych.
+
+#align(center)[
+  #figure(caption: [Makieta ekranu z listą aktualnie działających automatyzacji])[
+    #image("assets/gui_wireframes/active_automations.png")
+  ]<wireframe_active_automations>
+]
+
+Na @wireframe_active_automations[rysunku] przedstawiono makietę ekranu
+wyświetlającego automatyzacje zdefiniowane przez administratora systemu. Dla każdej
+automatyzacji prezentowana jest jej nazwa, wyzwalacze, opcjonalne warunki oraz
+akcje, które mają wywołać się po wystąpieniu zdarzenia wyzwalacza i spełnieniu
+opcjonalnych warunków.
+
+#align(center)[
+  #figure(caption: [Makieta ekranu z historią wykonań automatyzacji])[
+    #image("assets/gui_wireframes/automations_log.png")
+  ]<wireframe_automations_log>
+]
+
+Na @wireframe_automations_log[rysunku] przedstawiono makietę ekranu prezentującego
+dziennik zdarzeń ostatnio wykonanych automatyzacji.
+
+#align(center)[
+  #figure(caption: [Makieta ekranu z edytorem aktualnie działających aktualizacji])[
+    #image("assets/gui_wireframes/edit_automations.png")
+  ]<wireframe_edit_automations>
+]
+
+Na @wireframe_edit_automations[rysunku] przedstawiono makietę ekranu pozwalającego
+administratorowi systemu na edycję aktalnie działających automatyzacji w formie
+tekstowej. Poprawność zmodyfikowanych w postaci tesktowej automatyzacji można
+następnie zwalidować oraz zaaplikować wprowadzone zmiany.
+
 === Backend
 
 Oprogramowanie serwerowe to monolityczna platforma IoT do agregacji danych
