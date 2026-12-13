@@ -125,6 +125,10 @@
   [z ang. _Universal Asynchronous Receiver-Transmitter_ -- moduł sprzętowy do
     szeregowej asynchronicznej wymiany danych między urządzeniami elektronicznymi],
 
+  [*GPIO*],
+  [z ang. _General Purpose Input/Output_ -- uniwersalne piny cyfrowe
+    wejścia/wyjścia],
+    
   [*DTO*],
   [z ang. _Data Transfer Object_ -- W obiektowych językach programowania obiekt
     przeznaczony tylko do enkapsulacji oraz przekazywania danych. Zazwyczaj nie
@@ -2344,7 +2348,6 @@ Rezultatem były przetestowane, gotowe do integracji podmoduły, z których
 wyszczególniono:
 
 ===== `loris`
-#todo("Jak zdążę Diagram przepływu loris")
 Podmoduł loris jest podstawą działania całego silnika. Łączy funkcjonalność
 wszystkich podmodułów i stanowi środowisko wykonawcze całego frameworku.
 
@@ -2427,7 +2430,138 @@ architektoniczne:
   spójnych interfejsów wewnętrznych frameworku.
 
 #pagebreak()
+= Implementacja
+== Urządzenia brzegowe
+#todo[]
+
+== Bramka LoRaWAN
+W ramach implementacji bramek LoRaWAN wytworzono dwa obrazy Docker,
+plik Docker Compose służący do ich automatycznego i powtarzalnego wdrażania,
+skrypt Bash zapewniający odpowiednie przekazanie urządzeń do uruchamianych
+kontenerów oraz przykładową konfigurację dla pasma 868 MHz.
+
+=== Docker
+Wytworzono obrazy:
+- aplikacji ChirpStack Concentratord,
+- aplikacji ChirpStack MQTT Forwarder wraz z systemem dynamicznej konfiguracji
+  na podstawie przekazanych do kontenera zmiennych środowiskowych.
+
+Wdrożenie może być konfigurowane dynamicznie za pomocą zmiennych środowiskowych:
+1. `MQTT_BROKER_ADDR` -- adres brokera MQTT Serwera ChirpStack,
+2. `MQTT_USERNAME` -- użytkownik połączenia MQTT,
+3. `MQTT_PASSWORD` -- hasło połączenia MQTT.
+
+Plik Docker Compose zawiera konfigurację wdrożeniową obu obrazów. Jego zawartość
+przedstawia @compose_bramki[listing].
+#figure(caption: [Zawartość pliku `docker-compose.yml`])[
+  ```yml
+  name: gateway-chirpstack-stack
+  services:
+    init-ipc-permissions:
+      image: busybox
+      command: ["chown", "-R", "1000:1000", "/tmp/chirpstack"]
+      volumes:
+        - chirpstack-ipc:/tmp/chirpstack
+      restart: "no"
+
+    concentratord:
+      build:
+        context: ./concentratord/
+      devices:
+        - "/dev/gpiochip0:/dev/gpiochip0"
+        - "/dev/spidev0.0:/dev/spidev0.0"
+        - "/dev/i2c-1:/dev/i2c-1"
+        - "/dev/ttyAMA0:/dev/ttyAMA0"
+      volumes:
+        - chirpstack-ipc:/tmp/chirpstack
+      group_add:
+        - "${DIALOUT_GID:-20}"
+        - "${GPIO_GID:-986}"
+        - "${I2C_GID:-987}"
+        - "${SPI_GID:-989}"
+      depends_on:
+        init-ipc-permissions:
+          condition: service_completed_successfully
+
+    mqtt-forwarder:
+      build:
+        context: ./mqtt_forwarder/
+      depends_on:
+        - concentratord
+      volumes:
+        - chirpstack-ipc:/tmp/chirpstack
+      environment:
+        - MQTT_BROKER_ADDR=tcp://192.168.1.10:1883
+
+  volumes:
+    chirpstack-ipc:
+  ```
+]<compose_bramki>
+
+
+Ponieważ komunikacja kontenerów oparta jest na IPC, wykorzystano również lekki
+obraz `busybox` do jej inicjalizacji poprzez nadanie odpowiednich uprawnień
+systemowi plików we współdzielonym wolumenie.
+
+Do kontenera `concentratord` przekazywane są następujące urządzenia:
+- `/dev/gpiochip0` -- kontroler GPIO wykorzystywany do zarządzania układem
+  Semtech SX130x,
+- `/dev/spidev0.0` -- kontroler SPI wykorzystywany do komunikacji z układem
+  Semtech SX130x,
+- `/dev/i2c-1` -- kontroler I2C wykorzystywany do odczytów z czujnika
+  temperatury na płytce HAT,
+- `/dev/ttyAMA0` -- urządzenie wykorzystywane do komunikacji z odbiornikiem GNSS
+  na płytce HAT za pomocą UART.
+
+=== Skrypt inicjalizujący urządzenia
+Ponieważ wytworzone obrazy polegają na odpowiednim przekazaniu do nich
+fizycznych urządzeń, wykonano skrypt w języku Bash do inicjalizacji i
+zapewnienia właściwych uprawnień interfejsów sprzętowych.
+
+Działanie skryptu obejmuje m.in.:
+- weryfikację dostępności urządzeń,
+- wdrożenie koniecznych reguł `udev`,
+- przypisanie urządzeniom odpowiednich grup, zgodnych z regułami `udev`,
+- przygotowanie pliku `.env` zawierającego prawidłowo przypisane zmienne
+  środowiskowe z identyfikatorami grup urządzeń, które są wykorzystywane w pliku
+  `docker-compose.yml`,
+- opcjonalne wstrzymanie standardowego serwisu `systemd`
+  `serial-getty@.service` blokującego działanie UART.
 = Implementacja <implementacja>
+
+== Opis implementacji silnika frameworku do urządzeń brzegowych
+Główny silnik frameworku opiera się na przepływie danych między podmodułami.
+Aby sprawnie zaimplementować współbieżne procesowanie kolejek z wiadomościami
+postawiono na logiczny podział silnika na wątki wedle kierunku komunikacji.
+
+#todo("Diagram przepływu loris")
+
+W ten sposób silnik został podzielony na 5 wątków:
+- główny wątek programu,
+- wątek przetwarzania kolejki uplink,
+- wątek komunikacji uplink,
+- wątek przetwarzania kolejki downlink,
+- wątek komunikacji downlink.
+
+Komunikacja między poszczególnymi wątkami odbywa się za pomocą kolejek z
+wiadomościami (ang. _message queue_). W ten sposób wątek downlink, może
+oczekiwać aż w kolejce _downlink_q_ pojawi się wiadomość, którą należy
+przetworzyć. Jądro systemu Zephyr ma możliwość usypiania urządzenia jeżeli
+wszystkie wątki są bezczynne. Bezczynność wątków rozumiana jest jako brak
+aktualnie wykonywanej przez nie pracy, gdzie oczekiwanie na komunikat również się do
+tego zalicza. Pozwoliło to na wykorzystanie responsywnej i modularnej
+architektury, której wdrożenie cechuje się wysoką energooszczędnością urządzeń.
+
+Sensory wykonujące pomiary mogą mieć różne interwały wybudzeń, dlatego
+potrzebny jest sposób zaplanowania ich kolejności bez cyklicznego przeglądania
+całej kolejki sensorów. W tym celu zastosowano strukturę kopca minimalnego
+(ang. _min heap_), w której priorytetem jest czas najbliższego wybudzenia. Po
+wykonaniu odczytu przez sensor do kopca trafia jego kolejny termin wybudzenia.
+Następnie z korzenia kopca pobierany jest najwcześniejszy z zaplanowanych
+terminów, który wskazuje sensor do obsłużenia w następnej kolejności. Dzięki
+temu pomiary są wykonywane w prawidłowej kolejności czasowej, a koszt wyboru
+kolejnego sensora wynosi tylko $O(log n)$ zamiast $O(n)$ przy przeszukiwaniu
+całej listy.
 
 == Automatyzacje
 
@@ -2498,220 +2632,255 @@ Wytworzenie oprogramowania składało się z następujących kroków#footnote[Cz
 1. Pobranie RTOS Zephyr zgodnie z dokumentacją systemu @zephyr_getting_started,
 2. Utworzenie nowej aplikacji Zephyr,
 3. Pobranie repozytorium systemu _loris_,
-4. Dołączenie modułu `loris` do aplikacji za pomocą poniższego pliku
-  `CMakeLists.txt`:
-  ```cmake
-  cmake_minimum_required(VERSION 3.28.0)
+4. Dołączenie modułu `loris` do aplikacji za pomocą pliku `CMakeLists.txt`
+  przedstawionego na @monitor_cmake[listingu].
+  #figure(caption: [Zawartość pliku `CMakeLists.txt` dołączającego moduł `loris`.])[
+    ```cmake
+    cmake_minimum_required(VERSION 3.28.0)
 
-  list(APPEND EXTRA_ZEPHYR_MODULES
-    # ścieżka do modułu libloris w pobranym repozytorium
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../modules/libloris/
-  )
+    list(APPEND EXTRA_ZEPHYR_MODULES
+      # ścieżka do modułu libloris w pobranym repozytorium
+      ${CMAKE_CURRENT_SOURCE_DIR}/../../modules/libloris/ 
+    )
 
-  find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
+    find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 
-  project(
-    plant_monitor
-    VERSION 1.0
-    DESCRIPTION "Plant monitor"
-    LANGUAGES C
-  )
+    project(
+      plant_monitor
+      VERSION 1.0
+      DESCRIPTION "Plant monitor"
+      LANGUAGES C
+    )
 
-  target_sources(app PRIVATE src/main.c)
-  ```
-5. Włączenie modułu za pomocą pliku konfiguracji `prj.conf`:
-  ```ini
-  CONFIG_LORIS=y
-  CONFIG_LORIS_RECONNECT_INTERVAL=10
-  CONFIG_LORA=y
-  CONFIG_LORAWAN=y
-  CONFIG_LORAWAN_SYSTEM_MAX_RX_ERROR=100
-  CONFIG_LORAWAN_REGION_EU868=y
-  CONFIG_MIN_HEAP=y
-  CONFIG_ZMS=y
-  CONFIG_FLASH=y
-  CONFIG_FLASH_MAP=y
-  CONFIG_MAIN_STACK_SIZE=16384
-  CONFIG_IDLE_STACK_SIZE=2048
-  CONFIG_ISR_STACK_SIZE=2048
+    target_sources(app PRIVATE src/main.c)
+    ```
+  ]<monitor_cmake>
 
-  CONFIG_PM=y
-  CONFIG_PM_DEVICE=y
-  CONFIG_PM_LOG_LEVEL_DBG=y
-  CONFIG_COUNTER=y
+5. Włączenie wymaganych modułów za pomocą pliku konfiguracji `prj.conf`
+  przedstawionego na @monitor_conf[listingu].
+  #figure(caption: [Fragment pliku `pjr.conf` odpowiedzialny za włączenie modułu
+    `loris` oraz modułów do obsługi brzęczka i sondy.])[
 
-  # włączenie modułów potrzebnych do obsługi brzęczka i sondy
-  CONFIG_BUZZER=y
-  CONFIG_BUZZER_GPIO=y
+    ```ini
+    CONFIG_LORIS=y
+    CONFIG_LORIS_RECONNECT_INTERVAL=10
+    CONFIG_LORA=y
+    CONFIG_LORAWAN=y
+    CONFIG_LORAWAN_SYSTEM_MAX_RX_ERROR=100
+    CONFIG_LORAWAN_REGION_EU868=y
+    CONFIG_MIN_HEAP=y
+    CONFIG_ZMS=y
+    CONFIG_FLASH=y
+    CONFIG_FLASH_MAP=y
+    CONFIG_MAIN_STACK_SIZE=16384
+    CONFIG_IDLE_STACK_SIZE=2048
+    CONFIG_ISR_STACK_SIZE=2048
 
-  CONFIG_SENSOR=y
-  CONFIG_W1=y
-  CONFIG_W1_NET=y
+    CONFIG_PM=y
+    CONFIG_PM_DEVICE=y
+    CONFIG_PM_LOG_LEVEL_DBG=y
+    CONFIG_COUNTER=y
 
-  # reszta ustawień, specyficzna dla danego urządzenia
-  # ...
-  ```
+    # włączenie modułów potrzebnych do obsługi brzęczka i sondy
+    CONFIG_BUZZER=y
+    CONFIG_BUZZER_GPIO=y
+
+    CONFIG_SENSOR=y
+    CONFIG_W1=y
+    CONFIG_W1_NET=y
+
+    # reszta ustawień, specyficzna dla danego urządzenia
+    # ...
+    ```
+  ]<monitor_conf>
+
 6. Zdefiniowanie konfiguracji sprzętowej urządzenia -- zwłaszcza modułu LoRa --
-  w pliku `app.overlay`:
-  ```c
-  &spi3 {
-    status = "okay";
-    cs-gpios = <&gpio0 5 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
-
-    sx1276: lora@0 {
-      compatible = "semtech,sx1276";
-      reg = <0>;
-
-      reset-gpios = <&gpio0 21 GPIO_ACTIVE_LOW>;
-
-      dio-gpios = <&gpio0 16 (GPIO_PULL_DOWN | GPIO_ACTIVE_HIGH)>,
-        <&gpio0 17 (GPIO_PULL_DOWN | GPIO_ACTIVE_HIGH)>;
-      spi-max-frequency = <1000000>;
-      power-amplifier-output = "pa-boost";
-    };
-  };
-
-  // przykład konfiguracji brzęczka oraz sondy temperatury
-  / {
-    aliases {
-      lora0 = &sx1276;
-      soil-temp-sensor = &soil_ds18b20;
-      buzzer = &buzzer;
-    };
-
-    buzzer: buzzer {
-      compatible = "gpio-buzzer";
-      gpios = <&gpio1 0 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
-    };
-
-    w1_bus: w1-bus {
-      compatible = "zephyr,w1-gpio";
-      gpios = <&gpio1 1 (GPIO_ACTIVE_HIGH | GPIO_OPEN_DRAIN)>;
+  w pliku `app.overlay`. Wybrany fragment pliku zawiera @monitor_dto[listing].
+  #figure(caption: [Fragment pliku `app.overlay` definiujące potrzebną
+    konfigurację sprzętową.])[
+    ```c
+    &spi3 {
       status = "okay";
+      cs-gpios = <&gpio0 5 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
 
-      soil_ds18b20: soil_ds18b20 {
-        compatible = "maxim,ds18b20";
-        family-code = <0x28>;
-        resolution = <12>;
-        status = "okay";
+      sx1276: lora@0 {
+        compatible = "semtech,sx1276";
+        reg = <0>;
+
+        reset-gpios = <&gpio0 21 GPIO_ACTIVE_LOW>;
+
+        dio-gpios = <&gpio0 16 (GPIO_PULL_DOWN | GPIO_ACTIVE_HIGH)>,
+          <&gpio0 17 (GPIO_PULL_DOWN | GPIO_ACTIVE_HIGH)>;
+        spi-max-frequency = <1000000>;
+        power-amplifier-output = "pa-boost";
       };
     };
-  };
 
-  // reszta konfiguracji sprzętowej układu
-  // ...
-  ```
+    // przykład konfiguracji brzęczka oraz sondy temperatury
+    / {
+      aliases {
+        lora0 = &sx1276;
+        soil-temp-sensor = &soil_ds18b20;
+        buzzer = &buzzer;
+      };
+
+      buzzer: buzzer {
+        compatible = "gpio-buzzer";
+        gpios = <&gpio1 0 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+      };
+
+      w1_bus: w1-bus {
+        compatible = "zephyr,w1-gpio";
+        gpios = <&gpio1 1 (GPIO_ACTIVE_HIGH | GPIO_OPEN_DRAIN)>;
+        status = "okay";
+
+        soil_ds18b20: soil_ds18b20 {
+          compatible = "maxim,ds18b20";
+          family-code = <0x28>;
+          resolution = <12>;
+          status = "okay";
+        };
+      };
+    };
+
+    // reszta konfiguracji sprzętowej układu
+    // ...
+    ```
+  ]<monitor_dto>
+
 7. Zdefiniowanie funkcji obsługujących czujniki oraz funkcje w pliku
-  `src/main.c`. Przykład obsługi sondy temperatury:
-  ```c
-  static const struct device* soil_temp_sensor =
-    DEVICE_DT_GET(DT_ALIAS(soil_temp_sensor));
+  `src/main.c`. Przykład obsługi sondy temperatury przedstawia
+  @monitor_sonda[listing].
+  #figure(caption: [Funkcje obsługujące sondę temperatury w pliku
+    `src/main.c`.])[
+    ```c
+    static const struct device* soil_temp_sensor =
+      DEVICE_DT_GET(DT_ALIAS(soil_temp_sensor));
 
-  bool read_temp(const struct device* dev, struct sensor_value* out) {
-    if (sensor_sample_fetch_chan(dev, SENSOR_CHAN_AMBIENT_TEMP) != 0) {
-      return false;
+    bool read_temp(const struct device* dev, struct sensor_value* out) {
+      if (sensor_sample_fetch_chan(dev, SENSOR_CHAN_AMBIENT_TEMP) != 0) {
+        return false;
+      }
+
+      if (sensor_channel_get(dev, SENSOR_CHAN_AMBIENT_TEMP, out) != 0) {
+        return false;
+      }
+
+      return true;
     }
 
-    if (sensor_channel_get(dev, SENSOR_CHAN_AMBIENT_TEMP, out) != 0) {
-      return false;
-    }
+    result_t report_soil_temp(report_t* out, sensor_t* sensor) {
+      set_info_led(0, 80, 0);
 
-    return true;
-  }
+      struct sensor_value sensor_value;
+      float value;
+      if (!read_temp(soil_temp_sensor, &sensor_value)) {
+        set_info_led(0, 0, 0);
+        return ERROR;
+      }
+      value = sensor_value_to_float(&sensor_value);
 
-  result_t report_soil_temp(report_t* out, sensor_t* sensor) {
-    set_info_led(0, 80, 0);
-
-    struct sensor_value sensor_value;
-    float value;
-    if (!read_temp(soil_temp_sensor, &sensor_value)) {
+      *out = (report_t){ .sensor_id = sensor->id,
+                         .which_value = REPORT_VALUE_FLOAT,
+                         .value.float_val = value };
       set_info_led(0, 0, 0);
-      return ERROR;
+      return OK;
     }
-    value = sensor_value_to_float(&sensor_value);
+    ```
+  ]<monitor_sonda>
 
-    *out = (report_t){ .sensor_id = sensor->id,
-                       .which_value = REPORT_VALUE_FLOAT,
-                       .value.float_val = value };
-    set_info_led(0, 0, 0);
-    return OK;
-  }
-  ```
+  Przykład obsługi brzęczka został przedstawiony na  @monitor_brzeczek[listingu].
+  #figure(caption: [Funkcje obsługujące brzęczek w pliku `src/main.c`])[
+    ```c
+    static const struct device* buzzer = DEVICE_DT_GET(DT_ALIAS(buzzer));
 
-  Przykład obsługi brzęczka:
-  ```c
-  static const struct device* buzzer = DEVICE_DT_GET(DT_ALIAS(buzzer));
+    result_t function_buzz_beep(void* v_msecs) {
+      int32_t msecs = *(int32_t*)v_msecs;
+      if (msecs < 0) {
+        LOG_WRN("Invalid beep time: %d - smaller than 0", msecs);
+        return ERROR;
+      }
 
-  result_t function_buzz_beep(void* v_msecs) {
-    int32_t msecs = *(int32_t*)v_msecs;
-    if (msecs < 0) {
-      LOG_WRN("Invalid beep time: %d - smaller than 0", msecs);
-      return ERROR;
+      buzzer_beep(buzzer, msecs);
+      k_sleep(K_MSEC(msecs));
+      return OK;
     }
+    ```
+  ]<monitor_brzeczek>
 
-    buzzer_beep(buzzer, msecs);
-    k_sleep(K_MSEC(msecs));
-    return OK;
-  }
-  ```
 8. Konfiguracja i dołączenie do sieci LoRaWAN w pętli głównej w pliku
-  `src/main.c`:
-  ```c
-  uint8_t dev_eui[] = LORAWAN_DEV_EUI;
-  uint8_t join_eui[] = LORAWAN_JOIN_EUI;
-  uint8_t app_key[] = LORAWAN_APP_KEY;
+  `src/main.c`. Proces ten został przedstawiony na @monitor_lora[listingu].
+  #figure(caption: [Proces konfiguracji i dołączenia do sieci LoRaWAN na
+    urządzeniu brzegowym])[
+    ```c
+    uint8_t dev_eui[] = LORAWAN_DEV_EUI;
+    uint8_t join_eui[] = LORAWAN_JOIN_EUI;
+    uint8_t app_key[] = LORAWAN_APP_KEY;
 
-  lr_lw_join_otaa_config_t cfg = {
-    .dev_eui = dev_eui,
-    .join_eui = join_eui,
-    .app_key = app_key,
-    .nwk_key = app_key,
-  };
+    lr_lw_join_otaa_config_t cfg = {
+      .dev_eui = dev_eui,
+      .join_eui = join_eui,
+      .app_key = app_key,
+      .nwk_key = app_key,
+    };
 
-  while (lr_lw_join_otaa(&cfg, LORAWAN_REGION_EU868) != LR_LW_OK) {
-    k_sleep(K_SECONDS(REJOIN_RETRY_SECONDS));
-  }
+    while (lr_lw_join_otaa(&cfg, LORAWAN_REGION_EU868) != LR_LW_OK) {
+      k_sleep(K_SECONDS(REJOIN_RETRY_SECONDS));
+    }
 
-  if (lr_lw_set_datarate(LORAWAN_DR_5) != LR_LW_OK) {
-    LOG_ERR("Failed to set datarate!");
-  }
-  ```
+    if (lr_lw_set_datarate(LORAWAN_DR_5) != LR_LW_OK) {
+      LOG_ERR("Failed to set datarate!");
+    }
+    ```
+  ]<monitor_lora>
+
 9. Inicjalizacja frameworku i podpięcie czujników oraz funkcji w pętli głównej w
-  pliku `src/main.c`; przykład dla brzęczka i sondy:
-  ```c
-  capabilities_t capabilities;
+  pliku `src/main.c`. Przykład dla brzęczka i sondy zawiera
+  @monitor_capabilities[listing].
+  #figure(caption: [Proces inicjializacji frameworku i dodania brzęczka oraz
+    sondy])[
+    ```c
+    capabilities_t capabilities;
 
-  capabilities_init(&capabilities, "plant-monitor", DEVICE_CLASS_A);
-  capabilities_add_sensor(
-      &capabilities,
-      "Soil temp sensor",
-      "Measures the temperature of the soil",
-      SENSOR_VALUE_TYPE_FLOAT,
-      SENSOR_SEMANTICS_TEMPERATURE,
-      "C",
-      &report_soil_temp,
-      60
-  );
+    capabilities_init(&capabilities, "plant-monitor", DEVICE_CLASS_A);
+    capabilities_add_sensor(
+        &capabilities,
+        "Soil temp sensor",
+        "Measures the temperature of the soil",
+        SENSOR_VALUE_TYPE_FLOAT,
+        SENSOR_SEMANTICS_TEMPERATURE,
+        "C",
+        &report_soil_temp,
+        60
+    );
 
-  capabilities_add_function(
-      &capabilities,
-      "Beep for n msecs",
-      "Buzzer beep",
-      FUNC_ARG_TYPE_INT,
-      &function_buzz_beep
-  );
-  ```
-10. Wywołanie głównej pętli frameworku w pętli głównej w pliku `src/main.c`:
-  ```c
-  lr_start(&capabilities);
-  ```
+    capabilities_add_function(
+        &capabilities,
+        "Beep for n msecs",
+        "Buzzer beep",
+        FUNC_ARG_TYPE_INT,
+        &function_buzz_beep
+    );
+    ```
+  ]<monitor_capabilities>
+10. Wywołanie głównej pętli frameworku w pętli głównej w pliku `src/main.c`.
+  Odpowiedzialny za to fragment kodu przedstawiony został na
+  @monitor_main_loop[listingu].
+  #figure(caption: [Wywołanie głównej pętli frameworku na urządzeniu
+    brzegowym])[
+    ```c
+    lr_start(&capabilities);
+    ```
+  ]<monitor_main_loop>
 11. Zbudowanie aplikacji i wgranie jej na mikrokontroler za pomocą poleceń w
-  powłoce:
-  ```bash
-  # w katalogu aplikacji
-  west build -p always -b "doit_esp32_devkit_v1/esp32/procpu"
-  west flash
-  ```
+  powłoce. Polecenia w odpowiedniej kolejności zawiera @monitor_flash[listing].
+  #figure(caption: [Zbudowanie i wgranie aplikacji na urządzenie brzegowe])[
+    ```bash
+    # w katalogu aplikacji
+    west build -p always -b "doit_esp32_devkit_v1/esp32/procpu" 
+    west flash
+    ```
+  ]<monitor_flash>
 
 Po udanym wgraniu skompilowanego oprogramowania na mikrokontroler urządzenie
 jest gotowe do pracy w systemie _loris_.
@@ -3005,6 +3174,150 @@ został przedstawiony na @cli_subcommand_help[listingu].
     -h, --help  show this help message and exit
   ```
 ]<cli_subcommand_help>
+=== Backend
+
+Oprogramowanie serwerowe przeznaczone na systemy produkcyjne powinno zostać
+odpowiednio przygotowane przed wdrożeniem. Zalecane są dwie ścieżki:
+wykorzystanie skonteneryzowanej aplikacji lub uruchomienie jej jako usługi
+_systemd_ w systemach GNU/Linux. Niezależnie od metody zaleca się również
+zabezpieczenie aplikacji poprzez warstwę pośredniczącą w komunikacji TCP/IP,
+jaką jest _reverse proxy_. W dokumentacji frameworku ASP.NET Core opisano 
+proces wdrażania opartych na nim aplikacji @asp_net_docs_publishing.
+
+==== Wdrożenie
+
+Aplikacja umożliwia uruchomienie w dwóch trybach określonych przez zmienne
+środowiskowe: `Development` oraz `Production`. Poniżej opisano przykładowy
+przebieg wdrożenia i uruchomienia aplikacji na serwerze Debian GNU/Linux 13 w
+środowisku `Development`. Wymagania systemowe:
+
+- Dostępne środowisko .NET SDK w wersji 10. Opis instalacji znajduje się na
+  stronie firmy Microsoft @dotnet_install.
+- Narzędzie CLI Entity Framework Core. Przy zainstalowanym środowisku .NET
+  należy użyć komendy:
+  ```bash
+  dotnet tool install --global dotnet-ef
+  ```
+- Docker
+
+Proces składa się z następujących kroków:
+
+1. Pobranie repozytorium _loris_ i przejście do odpowiedniego katalogu
+  ```bash
+  git clone https://github.com/zpi-loris/loris loris
+  cd loris/images/timescaledb
+  ```
+2. Weryfikacja konfiguracji docker-compose.yml. Przygotowany plik zawiera
+  domyślne zmienne środowiskowe przeznaczone do przykładowej pracy. W
+  zastosowaniach produkcyjnych rekomendowana jest modyfikacja danych
+  dostępowych do bazy danych. Należy nadmienić, że plik konfiguruje panel
+  administratora pgAdmin 4 z opcjami, które nie nadają się do środowisk
+  produkcyjnych.
+
+3. Uruchomienie serwisu bazodanowego za pomocą polecenia:
+  ```bash
+  docker compose up -d
+  ```
+4. Przejście do katalogu oprogramowania serwerowego a następnie skonfigurowanie aplikacji:
+  ```bash
+  cd loris/app/src/loris
+  # konfiguracja pliku appsettings.Development.json opisana w dalszej części
+  ```
+4. Zaaplikowanie migracji a następnie uruchomienie aplikacji:
+  ```bash
+  dotnet ef database update
+  dotnet run
+  ```
+
+==== Konfiguracja aplikacji<konfiguracja_backend>
+
+@appsettings przedstawia zawartość pliku z przykładowymi ustawieniami. Aby
+skonfigurować aplikację należy skopiować plik oraz zapisać go pod ścieżką
+`appsettings.Development.json` oraz uzepełnić pola według opisu.
+
+#figure(caption: [Zawartość pliku `appsettings.Development.Example.Json`])[
+
+  ```json
+  {
+    "Logging": {
+      "LogLevel": {
+        "Default": "Debug",
+        "Microsoft.EntityFrameworkCore": "Warning"
+      }
+    },
+    "Kestrel": {
+      "Endpoints": {
+        "Http": {
+          "Url": "http://0.0.0.0:5158"
+        }
+      }
+    },
+    "ConnectionStrings": {
+      "Timescale": ""
+    },
+    "Chirpstack": {
+      "Integration": {
+        "Host": "",
+        "Port": "",
+        "ApplicationId": "",
+        "ReconnectInterval": "",
+        "ConnectTimeout": ""
+      },
+      "DeviceService": {
+        "Host": "",
+        "Port": "",
+        "ApiToken": "",
+        "Downlink": {
+          "RetryCount": 3
+        }
+      }
+    },
+    "JwtSettings": {
+      "Key": "this-is-a-demo-key-please-replace-with-a-long-random-secret-256-bit",
+      "Issuer": "https://loris.com",
+      "Audience": "https://loris-api.com",
+      "ExpiryMinutes": 15
+    }
+  }
+  ```
+]<appsettings>
+
+Wyjaśnienie elementów konfiguracji:
+- *`Kestrel.Endpoints.Http.Url`* -- _Wymagany_ -- Określa adres i port na którym serwer webowy
+  będzie nasłuchiwał zapytań HTTP. Adres `0.0.0.0` oznacza wszystkie adresy.
+- *`ConnectionStrings.Timescale`* -- _Wymagany_ -- Ciąg znaków uwierzytelniający połączenie z
+  bazą danych. Dla przykładowej konfiguracji bazy danych z pliku
+  `docker-compose.yml` jest równy:
+  `Host=localhost;Port=6543;Database=loris;Username=postgres;Password=password`
+- *`ChirpStack`*
+  - *`Integration`*
+    - *`Host`* -- _Wymagany_ -- Adres brokera MQTT Serwera ChirpStack.
+    - *`Port`* -- (_1883_) -- Port brokera MQTT Serwera ChirpStack.
+    - *`ApplicationId`* -- Id aplikacji ChirpStack dla zaawansowanych wdrożeń.
+    - *`ReconnectInterval`* -- (_5_) -- Czas (w sekundach) oczekiwania na.
+      ponowną próbę połączenia do brokera w przypadku niepowodzenia.
+    - *`ConnectTimeout`* -- (_5_) -- Limit czasu (w sekundach) łączenia do brokera. Po upłynięciu próba zostanie przerwana, i ponowiona po _ReconnectInterval_ s.
+  - *`DeviceService`*
+    - *`Host`* -- _Wymagany_ -- Adres IP lub domena, pod którą dostępne jest API
+      Serwera ChirpStack.
+    - *`ApiToken`* -- _Wymagany_ -- Token API służący do autoryzacji operacji na
+      Tenancie ChirpStack. Można go uzyskać z CLI lub interfejsu webowego ChirpStack.
+    - *`Port`* -- (_8080_) -- Port API Serwera ChirpStack.
+    - *`Downlink`*
+      - *`RetryCount`* -- (_3_) -- Liczba ponownych prób wysłania niepotwierdzonej
+        wiadomości downlink.
+- *`JwtSettings`* -- Wartości z pliku `appsettings.Development.example.json` są
+  gotowe do użycia w omawianym środowisku.
+  - *`Key`* -- _Wymagany_ -- Klucz tajny o długości co najmniej 256 bitów. W
+    środowisku deweloperskim wczytywany z appsettings, na produkcji zostanie
+    zastąpiony bezpieczniejszym rozwiązaniem.
+  - *`Issuer`* -- _Wymagany_ -- Wystawca tokenu JWT (claim `iss` z RFC 7519).
+  - *`Audience`* -- _Wymagany_ -- Odbiorcy, dla których przeznaczony jest token JWT
+    (claim `aud` z RFC 7519).
+  - *`ExpiryMinutes`* -- _Wymagany_ -- Czas ważności tokenu (w minutach). Ze względów
+    bezpieczeństwa powinien być krótki.
+
+// Add bibliography and create Bibiliography section
 
 #pagebreak()
 #bibliography("bibliography.bib")
