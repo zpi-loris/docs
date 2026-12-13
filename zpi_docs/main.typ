@@ -1869,7 +1869,6 @@ Rezultatem były przetestowane, gotowe do integracji podmoduły, z których
 wyszczególniono:
 
 ===== `loris`
-#todo("Jak zdążę Diagram przepływu loris")
 Podmoduł loris jest podstawą działania całego silnika. Łączy funkcjonalność
 wszystkich podmodułów i stanowi środowisko wykonawcze całego frameworku.
 
@@ -1953,6 +1952,38 @@ architektoniczne:
 
 #pagebreak()
 = Implementacja
+
+== Opis implementacji silnika frameworku do urządzeń brzegowych
+Główny silnik frameworku opiera się na przepływie danych między podmodułami.
+Aby sprawnie zaimplementować współbieżne procesowanie kolejek z wiadomościami
+postawiono na logiczny podział silnika na wątki wedle kierunku komunikacji.
+
+#todo("Diagram przepływu loris")
+
+W ten sposób silnik został podzielony na 5 wątków:
+- główny wątek programu,
+- wątek przetwarzania kolejki uplink,
+- wątek komunikacji uplink,
+- wątek przetwarzania kolejki downlink,
+- wątek komunikacji downlink.
+
+Komunikacja między poszczególnymi wątkami odbywa się za pomocą kolejek z
+wiadomościami (ang. _message queue_). W ten sposób wątek downlink, może
+oczekiwać aż w kolejce _downlink_q_ pojawi się wiadomość, którą należy
+przetworzyć. Jądro systemu Zephyr ma możliwość usypiania urządzenia jeżeli
+wszystkie wątki są nieaktywne. Nieaktywność wątków rozumiana jest jako brak
+aktualnie wykonywanej przez nie pracy, gdzie oczekiwanie na komunikat się do
+tego zalicza. Pozwoliło to na wykorzystanie responsywnej i modularnej
+architektury, której wdrożenie cechuje się wysoką energooszczędnością urządzeń.
+
+Sensory wykonujące pomiary mogą mieć różne interwały wybudzenia, co narodziło
+pytanie jak zaplanować kolejność ich wybudzeń bez zbędnego odpytywania kolejki
+z sensorami. Aby rozwiązać ten problem kolejność wybudzeń oparto na strukturze
+kopca (ang. _min heap_). W ten sposób do kopca dla każdego sensora po wykonanym
+odczycie, dodawany jest kolejny czas jego wybudzenia. Zaraz po tym, pobierany
+jest kolejny czas wybudzenia urządzenia, na podstawie elementu znajdującego się
+w korzeniu kopca. Dzięki temu program gwarantuje poprawność wybudzeń i
+kolejności wykonanych pomiarów bez zbędnego odpytywania kolejki sensorów.
 
 == Automatyzacje
 
@@ -2079,52 +2110,52 @@ Wytworzenie oprogramowania składało się z następujących kroków#footnote[Cz
 6. Zdefiniowanie konfiguracji sprzętowej urządzenia -- zwłaszcza modułu LoRa --
   w pliku `app.overlay`:
   ```c
-  &spi3 {
-    status = "okay";
-    cs-gpios = <&gpio0 5 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
-
-    sx1276: lora@0 {
-      compatible = "semtech,sx1276";
-      reg = <0>;
-
-      reset-gpios = <&gpio0 21 GPIO_ACTIVE_LOW>;
-
-      dio-gpios = <&gpio0 16 (GPIO_PULL_DOWN | GPIO_ACTIVE_HIGH)>,
-        <&gpio0 17 (GPIO_PULL_DOWN | GPIO_ACTIVE_HIGH)>;
-      spi-max-frequency = <1000000>;
-      power-amplifier-output = "pa-boost";
-    };
-  };
-
-  // przykład konfiguracji brzęczka oraz sondy temperatury
-  / {
-    aliases {
-      lora0 = &sx1276;
-      soil-temp-sensor = &soil_ds18b20;
-      buzzer = &buzzer;
-    };
-
-    buzzer: buzzer {
-      compatible = "gpio-buzzer";
-      gpios = <&gpio1 0 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
-    };
-
-    w1_bus: w1-bus {
-      compatible = "zephyr,w1-gpio";
-      gpios = <&gpio1 1 (GPIO_ACTIVE_HIGH | GPIO_OPEN_DRAIN)>;
+    &spi3 {
       status = "okay";
+      cs-gpios = <&gpio0 5 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
 
-      soil_ds18b20: soil_ds18b20 {
-        compatible = "maxim,ds18b20";
-        family-code = <0x28>;
-        resolution = <12>;
-        status = "okay";
+      sx1276: lora@0 {
+        compatible = "semtech,sx1276";
+        reg = <0>;
+  "feat(schematics): food dispenser schematic updated"
+        reset-gpios = <&gpio0 21 GPIO_ACTIVE_LOW>;
+
+        dio-gpios = <&gpio0 16 (GPIO_PULL_DOWN | GPIO_ACTIVE_HIGH)>,
+          <&gpio0 17 (GPIO_PULL_DOWN | GPIO_ACTIVE_HIGH)>;
+        spi-max-frequency = <1000000>;
+        power-amplifier-output = "pa-boost";
       };
     };
-  };
 
-  // reszta konfiguracji sprzętowej układu
-  // ...
+    // przykład konfiguracji brzęczka oraz sondy temperatury
+    / {
+      aliases {
+        lora0 = &sx1276;
+        soil-temp-sensor = &soil_ds18b20;
+        buzzer = &buzzer;
+      };
+
+      buzzer: buzzer {
+        compatible = "gpio-buzzer";
+        gpios = <&gpio1 0 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+      };
+
+      w1_bus: w1-bus {
+        compatible = "zephyr,w1-gpio";
+        gpios = <&gpio1 1 (GPIO_ACTIVE_HIGH | GPIO_OPEN_DRAIN)>;
+        status = "okay";
+
+        soil_ds18b20: soil_ds18b20 {
+          compatible = "maxim,ds18b20";
+          family-code = <0x28>;
+          resolution = <12>;
+          status = "okay";
+        };
+      };
+    };
+
+    // reszta konfiguracji sprzętowej układu
+    // ...
   ```
 7. Zdefiniowanie funkcji obsługujących czujniki oraz funkcje w pliku
   `src/main.c`. Przykład obsługi sondy temperatury:
