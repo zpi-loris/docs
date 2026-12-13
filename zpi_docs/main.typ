@@ -1657,9 +1657,339 @@ narzutem rzędu 7~KB pamięci nieulotnej i 1~KB pamięci operacyjnej oraz domyś
 nie wykorzystuje dynamicznej alokacji pamięci, co eliminuje ryzyko fragmentacji
 sterty.
 
+#pagebreak()
+= Implementacja
+
+#pagebreak()
+= Demonstracja produktu programowego
+== Przykładowe urządzenia końcowe
+W ramach przykładowego wdrożenia systemu przygotowano 3 różne przykładowe
+urządzenia końcowe pozwalające zobrazować 2 ważne sytuacje dla systemu:
+- automatyzacja na podstawie danych z czujników na tym samym urządzeniu,
+- automatyzacja na podstawie danych z czujników z innego urządzenia.
+
+=== Urządzenie 1 -- monitor roślin
+Głównym zadaniem monitora roślin jest pomiar warunków uprawy i hodowli za pomocą
+trzech sensorów:
+- czujnika temperatury otoczenia DS18B20,
+- sondy temperatury gleby opartej na DS18B20,
+- pojemnościowego czujnika wilgotności gleby DFRobot.
+
+Urządzenie posiada również 4 elementy wykonawcze:
+- czerwoną diodę LED,
+- żółtą diodę LED,
+- zieloną diodę LED,
+- aktywny brzęczek z generatorem.
+
+Do celów informacyjnych do układu dołączona została również dioda LED RGB o
+wspólnej katodzie.
+
+
+==== Schemat elektroniczny i budowa
+Schemat monitora został przedstawiony na @schemat_monitora[rysunku].
+
+#align(center)[
+  #figure(caption: [Schemat elektroniczny monitora roślin])[
+    #image("assets/plant_monitor_schematic.pdf")
+  ]<schemat_monitora>
+]
+
+Aby zabezpieczyć urządzenie, zaprojektowano i wydrukowano w technologii 3D
+obudowę do niego, która została przedstawiona na @obudowa_monitor[rysunku].
+
+#align(center)[
+  #figure(caption: [Urządzenie 1 bez pokrywy (po lewej); urządzenie 1 w pełnej
+    obudowie (po prawej)])[
+    #columns(2)[
+      #image("assets/placeholder.svg")
+      #colbreak()
+      #image("assets/placeholder.svg")
+    ]
+  ]<obudowa_monitor>
+]
+
+==== Oprogramowanie
+Poniższa procedura demonstruje wykorzystanie frameworka _loris_ z perspektywy
+programisty urządzeń końcowych na przykładzie integracji monitora roślin w
+ramach wdrożenia demonstracyjnego. Ze względu na to, że proces tworzenia
+aplikacji Zephyr dla kolejnych urządzeń przebiega analogicznie i różni się
+jedynie obsługą konkretnych czujników oraz funkcji wykonawczych, pełny przebieg
+pokazano wyłącznie dla urządzenia 1.
+
+Wytworzenie oprogramowania składało się z następujących kroków#footnote[Część
+  detali specyficznych dla urządzenia została pominięta w celu zachowania
+  przejrzystości -- pokazane zostały jedynie przykładowe elementy potrzebne do
+  obsłużenia brzęczka oraz sondy temperatury]:
+1. Pobranie RTOS Zephyr zgodnie z dokumentacją systemu @zephyr_getting_started,
+2. Utworzenie nowej aplikacji Zephyr,
+3. Pobranie repozytorium systemu _loris_,
+4. Dołączenie modułu `loris` do aplikacji za pomocą poniższego pliku
+  `CMakeLists.txt`:
+  ```cmake
+  cmake_minimum_required(VERSION 3.28.0)
+
+  list(APPEND EXTRA_ZEPHYR_MODULES
+    # ścieżka do modułu libloris w pobranym repozytorium
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../modules/libloris/ 
+  )
+
+  find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
+
+  project(
+    plant_monitor
+    VERSION 1.0
+    DESCRIPTION "Plant monitor"
+    LANGUAGES C
+  )
+
+  target_sources(app PRIVATE src/main.c)
+  ```
+5. Włączenie modułu za pomocą pliku konfiguracji `prj.conf`:
+  ```ini
+  CONFIG_LORIS=y
+  CONFIG_LORIS_RECONNECT_INTERVAL=10
+  CONFIG_LORA=y
+  CONFIG_LORAWAN=y
+  CONFIG_LORAWAN_SYSTEM_MAX_RX_ERROR=100
+  CONFIG_LORAWAN_REGION_EU868=y
+  CONFIG_MIN_HEAP=y
+  CONFIG_ZMS=y
+  CONFIG_FLASH=y
+  CONFIG_FLASH_MAP=y
+  CONFIG_MAIN_STACK_SIZE=16384
+  CONFIG_IDLE_STACK_SIZE=2048
+  CONFIG_ISR_STACK_SIZE=2048
+
+  CONFIG_PM=y
+  CONFIG_PM_DEVICE=y
+  CONFIG_PM_LOG_LEVEL_DBG=y
+  CONFIG_COUNTER=y
+
+  # włączenie modułów potrzebnych do obsługi brzęczka i sondy
+  CONFIG_BUZZER=y
+  CONFIG_BUZZER_GPIO=y
+
+  CONFIG_SENSOR=y
+  CONFIG_W1=y
+  CONFIG_W1_NET=y
+
+  # reszta ustawień, specyficzna dla danego urządzenia
+  # ...
+  ```
+6. Zdefiniowanie konfiguracji sprzętowej urządzenia -- zwłaszcza modułu LoRa --
+  w pliku `app.overlay`:
+  ```c
+  &spi3 {
+    status = "okay";
+    cs-gpios = <&gpio0 5 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+
+    sx1276: lora@0 {
+      compatible = "semtech,sx1276";
+      reg = <0>;
+
+      reset-gpios = <&gpio0 21 GPIO_ACTIVE_LOW>;
+
+      dio-gpios = <&gpio0 16 (GPIO_PULL_DOWN | GPIO_ACTIVE_HIGH)>,
+        <&gpio0 17 (GPIO_PULL_DOWN | GPIO_ACTIVE_HIGH)>;
+      spi-max-frequency = <1000000>;
+      power-amplifier-output = "pa-boost";
+    };
+  };
+
+  // przykład konfiguracji brzęczka oraz sondy temperatury
+  / {
+    aliases {
+      lora0 = &sx1276;
+      soil-temp-sensor = &soil_ds18b20;
+      buzzer = &buzzer;
+    };
+
+    buzzer: buzzer {
+      compatible = "gpio-buzzer";
+      gpios = <&gpio1 0 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+    };
+
+    w1_bus: w1-bus {
+      compatible = "zephyr,w1-gpio";
+      gpios = <&gpio1 1 (GPIO_ACTIVE_HIGH | GPIO_OPEN_DRAIN)>;
+      status = "okay";
+
+      soil_ds18b20: soil_ds18b20 {
+        compatible = "maxim,ds18b20";
+        family-code = <0x28>;
+        resolution = <12>;
+        status = "okay";
+      };
+    };
+  };
+
+  // reszta konfiguracji sprzętowej układu
+  // ...
+  ```
+7. Zdefiniowanie funkcji obsługujących czujniki oraz funkcje w pliku
+  `src/main.c`. Przykład obsługi sondy temperatury:
+  ```c
+  static const struct device* soil_temp_sensor =
+    DEVICE_DT_GET(DT_ALIAS(soil_temp_sensor));
+
+  bool read_temp(const struct device* dev, struct sensor_value* out) {
+    if (sensor_sample_fetch_chan(dev, SENSOR_CHAN_AMBIENT_TEMP) != 0) {
+      return false;
+    }
+
+    if (sensor_channel_get(dev, SENSOR_CHAN_AMBIENT_TEMP, out) != 0) {
+      return false;
+    }
+
+    return true;
+  }
+
+  result_t report_soil_temp(report_t* out, sensor_t* sensor) {
+    set_info_led(0, 80, 0);
+
+    struct sensor_value sensor_value;
+    float value;
+    if (!read_temp(soil_temp_sensor, &sensor_value)) {
+      set_info_led(0, 0, 0);
+      return ERROR;
+    }
+    value = sensor_value_to_float(&sensor_value);
+
+    *out = (report_t){ .sensor_id = sensor->id,
+                       .which_value = REPORT_VALUE_FLOAT,
+                       .value.float_val = value };
+    set_info_led(0, 0, 0);
+    return OK;
+  }
+  ```
+
+  Przykład obsługi brzęczka:
+  ```c
+  static const struct device* buzzer = DEVICE_DT_GET(DT_ALIAS(buzzer));
+
+  result_t function_buzz_beep(void* v_msecs) {
+    int32_t msecs = *(int32_t*)v_msecs;
+    if (msecs < 0) {
+      LOG_WRN("Invalid beep time: %d - smaller than 0", msecs);
+      return ERROR;
+    }
+
+    buzzer_beep(buzzer, msecs);
+    k_sleep(K_MSEC(msecs));
+    return OK;
+  }
+  ```
+8. Konfiguracja i dołączenie do sieci LoRaWAN w pętli głównej w pliku
+  `src/main.c`:
+  ```c
+  uint8_t dev_eui[] = LORAWAN_DEV_EUI;
+  uint8_t join_eui[] = LORAWAN_JOIN_EUI;
+  uint8_t app_key[] = LORAWAN_APP_KEY;
+
+  lr_lw_join_otaa_config_t cfg = {
+    .dev_eui = dev_eui,
+    .join_eui = join_eui,
+    .app_key = app_key,
+    .nwk_key = app_key,
+  };
+
+  while (lr_lw_join_otaa(&cfg, LORAWAN_REGION_EU868) != LR_LW_OK) {
+    k_sleep(K_SECONDS(REJOIN_RETRY_SECONDS));
+  }
+
+  if (lr_lw_set_datarate(LORAWAN_DR_5) != LR_LW_OK) {
+    LOG_ERR("Failed to set datarate!");
+  }
+  ```
+9. Inicjalizacja frameworku i podpięcie czujników oraz funkcji w pętli głównej w
+  pliku `src/main.c`; przykład dla brzęczka i sondy:
+  ```c
+  capabilities_t capabilities;
+
+  capabilities_init(&capabilities, "plant-monitor", DEVICE_CLASS_A);
+  capabilities_add_sensor(
+      &capabilities,
+      "Soil temp sensor",
+      "Measures the temperature of the soil",
+      SENSOR_VALUE_TYPE_FLOAT,
+      SENSOR_SEMANTICS_TEMPERATURE,
+      "C",
+      &report_soil_temp,
+      60
+  );
+
+  capabilities_add_function(
+      &capabilities,
+      "Beep for n msecs",
+      "Buzzer beep",
+      FUNC_ARG_TYPE_INT,
+      &function_buzz_beep
+  );
+  ```
+10. Wywołanie głównej pętli frameworku w pętli głównej w pliku `src/main.c`:
+  ```c
+  lr_start(&capabilities);
+  ```
+11. Zbudowanie aplikacji i wgranie jej na mikrokontroler za pomocą komend w
+  powłoce:
+  ```bash
+  # w katalogu aplikacji
+  west build -p always -b "doit_esp32_devkit_v1/esp32/procpu" 
+  west flash
+  ```
+
+Po udanym wgraniu skompilowanego oprogramowania na mikrokontroler urządzenie
+jest gotowe do pracy w systemie _loris_.
+
+
+
+=== Urządzenie 2 -- irygator roślin
+Przeznaczeniem irygatora roślin jest automatyzacja podlewania upraw na podstawie
+odczytów z monitora roślin. Wykorzystana do tego została pompa perystaltyczna
+zasilana napięciem 5~V.
+
+Urządzenie udostępnia 3 funkcje wirtualne:
+- włączenie pompy,
+- włączenie pompy na $N$ sekund,
+- wyłączenie pompy
+oraz 1 wirtualny czujnik:
+- stan pompy (włączona/wyłączona).
+
+
+==== Schemat elektroniczny i budowa
+Schemat irygatora został przedstawiony na @schemat_irygatora[rysunku].
+
+#align(center)[
+  #figure(caption: [Schemat elektroniczny irygatora roślin])[
+    #image("assets/plant_irrigator_schematic.pdf")
+  ]<schemat_irygatora>
+]
+
+Do tego urządzenia również została zaprojektowana i wydrukowana obudowa
+(przedstawiona na @obudowa_irygatora[rysunku]).
+
+#align(center)[
+  #figure(caption: [Urządzenie 2 bez pokrywy (po lewej); urządzenie 2 w pełnej
+    obudowie (po prawej)])[
+    #columns(2)[
+      #image("assets/placeholder.svg")
+      #colbreak()
+      #image("assets/placeholder.svg")
+    ]
+  ]<obudowa_irygatora>
+]
+
+=== Urządzenie 3 -- inteligentny paszownik
+#todo[Inteligentny paszownik]
+
+== Bramka LoRaWAN
+#todo[Przykładowa bramka na Rpi5 (nawet dwie) i obudowy do nich]
+
 
 // #TODO: opisać rozmaite wzorce projektowe tu wykorzystane np. komunikacja
 // między wątkami, semafory, protobuf jako protokół komunikacji projektowy (to
 // może nawet w osobnym punkcie)
 // Add bibliography and create Bibiliography section
+
+#pagebreak()
 #bibliography("bibliography.bib")
