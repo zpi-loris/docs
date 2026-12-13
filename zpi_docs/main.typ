@@ -2003,7 +2003,7 @@ obudowę do niego, która została przedstawiona na @obudowa_monitor[rysunku].
     #grid(
       columns: 2,
       gutter: 1em,
-      image("assets/placeholder.svg"), image("assets/placeholder.svg"),
+      image("assets/monitor_bez_pokrywy.webp"), image("assets/monitor.webp"),
     )
   ]<obudowa_monitor>
 ]
@@ -2274,7 +2274,7 @@ Do tego urządzenia również została zaprojektowana i wydrukowana obudowa
     #grid(
       columns: 2,
       gutter: 1em,
-      image("assets/placeholder.svg"), image("assets/placeholder.svg"),
+      image("assets/irygator_bez_pokrywy.webp"), image("assets/irygator.webp"),
     )
   ]<obudowa_irygatora>
 ]
@@ -2317,12 +2317,12 @@ Dla bramki zaprojektowano i wydrukowano obudowę 3D, którą przedstawiono na
 @obudowa_bramki[rysunku].
 
 #align(center)[
-  #figure(caption: [Bramka poza obudową (po lewej); bramka w obudowie (po
+  #figure(caption: [Bramka bez pokrywy (po lewej); bramka w pełnej obudowie (po
     prawej)])[
     #grid(
       columns: 2,
       gutter: 1em,
-      image("assets/placeholder.svg"), image("assets/placeholder.svg"),
+      image("assets/bramka_bez_pokrywy.webp"), image("assets/bramka.webp"),
     )
   ]<obudowa_bramki>
 ]
