@@ -2892,9 +2892,9 @@ komunikacji z backendem. Domyślnie przyjmuje ona wartość `/tmp/loris.socket`.
 Wykorzystanie klienta, po jego zainstalowaniu, opiera się na poleceniu
 `loris`.
 
-Aplikacja oferuje opcję pomocy `--help`. Jej wynik został przedstawiony na
+Aby wyświetlić dostępne opcje należy skorzystać z flagi `--help`. Wynik wywołania został przedstawiony na
 @cli_help[listingu].
-#figure(caption: [Wynik opcji pomocy klienta CLI])[
+#figure(caption: [Wynik wywołania klienta CLI z flagą `--help`])[
   ```man
   $ loris --help
   usage: loris [-h] {device,devices,automations,validate,apply,users} ...
