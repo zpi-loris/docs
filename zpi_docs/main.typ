@@ -248,6 +248,45 @@ składają się:
   )
 ]
 
+= Stan wiedzy w obszarze przedsięwzięcia
+
+Dostępne na rynku systemy zdalnej rozproszonej automatyki opierają się w
+większości na technologiach krótkodystansowych (np. Bluetooth LE, ZigBee) lub
+energochłonnych (np. 5G, WiFi), które do działania wymagają odpowiedniej
+infrastruktury i stałego źródła zasilania. Rozwiązaniem umożliwiającym
+połączenie energooszczędności z długodystansowym transferem danych jest
+technologia radiowa LoRa oraz oparty na niej protokół komunikacyjny LoRaWAN.
+Alternatywne technologie LPWAN (ang. _Low-Power Wide-Area Network_), jak np.
+NB-IoT i LTE-M wymagają stałych opłat abonamentowych, ponieważ oparte są na
+sieci komórkowej @compare_lpwan. Z kolei komercyjne platformy automatyzacji dla
+rolnictwa (np. _iMETOS_, _Libelium_) to rozwiązania drogie, zamknięte i
+skupione na pasywnej telemetrii.
+
+LoRa to stosunkowo nowa technologia w radiokomunikacji. Warstwa fizyczna
+została opracowana przez firmę Semtech, a protokół LoRaWAN sformalizowano
+dopiero w 2015 roku wraz z powstaniem The LoRa Alliance @lora_book. Z tego
+powodu liczba rozwiązań opartych na LoRa jest wciąż ograniczona. Wśród
+rozwiązań publicznych i otwartoźródłowych największe znaczenie mają The Things
+Network oraz ChirpStack, z którego skorzystano w pracy.
+
+The Things Network (TTN) to społecznościowa sieć LoRaWAN, uruchomiona w 2015 roku w
+Amsterdamie. Jej użytkownicy samodzielnie instalują bramki, które współdzielą z
+innymi, dzięki czemu tworzą wspólną infrastrukturę. Za warstwę serwerową
+odpowiada The Things Stack, rozwijany przez firmę The Things Industries.
+
+ChirpStack to serwer sieciowy LoRaWAN, przeznaczony do samodzielnego
+hostowania. Składa się z serwera sieciowego i aplikacyjnego (w wersji
+4.0 zrealizowane jako jeden proces) oraz oprogramowania do bramki LoRaWAN
+@chirpstack_web.
+
+Projekt _loris_ wyróżnia się na tle istniejących rozwiązań połączeniem
+niskokosztowej, otwartej architektury opartej na LoRaWAN z dwukierunkową
+automatyką, której podstawą jest silnik reguł sterowany zdarzeniami. System
+umożliwia zdalne sterowanie elementami wykonawczymi, takimi jak jazy, śluzy,
+elektrozawory i pompy, w oparciu o zbierane dane. Wybór ChirpStack, a nie TTN,
+wynika z potrzeby pełnej kontroli nad siecią i danymi oraz swobodnego wysyłania
+poleceń do urządzeń, co jest kluczowe dla sterowania.
+
 #pagebreak()
 = Założenia wstępne
 Głównym ograniczeniem w planowaniu automatyzacji i monitorowania w rolnictwie jest
