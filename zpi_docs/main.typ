@@ -940,6 +940,13 @@ uwagę skupiono na klasach niewystępujących w protokole.
   Użytkownicy mają różne zakresy uprawnień korzystania z platformy. Każdy
   użytownik ma przydzieloną rolę oraz unikalną nazwę użytkownika. Użytkownicy
   mogą logować się na platformie.
+- *Urządzenia* -- Protokół przewiduje 2 stany fizyczne w jakich może znajdować
+  się urządzenie: _łączenia_ oraz _standardowy_. W rozpatrywanym wycinku
+  uzupełniono listę o: _ignorowany_ oraz _rozłączony_. Stan _ignorowany_ to
+  sztuczne wyłączenie urządzenia z rozpatrywanych jako aktywnie oczekujących na
+  połączenie. Stan _rozłączony_ przeznaczony jest dla urządzenia które było
+  połączone z systemem i zostało rozłączone. Stan ten utrzymuje się do momentu
+  kolejnego nadania uplinku _Capabilities_.
 
 ==== Model konceptualny
 
@@ -1016,7 +1023,6 @@ rozbito na cztery opcjonalne kolumny o różnych typach (`int_value`,
 `float_value`, `string_value`, `bool_value`), z których wypełniana jest jedna,
 zgodna z typem wartości czujnika.
 
-
 Na tym etapie prac nie była znana dokładna struktura bloków automatyzacji. W
 szczególności zdefiniowano, że system ma umożliwiać stopniowe rozszerzanie
 możliwości budowania reguł dodając nowe rodzaje bloków w miarę rozwoju
@@ -1024,6 +1030,10 @@ oprogramowania. Aby zapewnić taką elastyczność zaproponowane zostało
 rozwiązanie polegające na serializacji każdej z list bloków (`triggers`,
 `conditions`, `actions`) do formatu JSON, a następnie zapisywanie struktur w
 kolumnie o specjalnym typie `jsonb` udostępnianym przez RDBMS.
+
+Typy wyliczeniowe pojawiające się w protokole powielono, natomiast dla stanu
+urządzenia zdefiniowano typ wyliczeniowy `device_status` z wartościami
+`PENDING`, `IGNORED`, `ACTIVE`, `DISCONNECTED`.
 
 Przy implementacji wykorzystano hybrydowe rozwiązanie łączące przygotowanie
 roboczej bazy danych oraz tzw. podejścia "code-first" które umożliwia
@@ -1244,7 +1254,7 @@ obiekt _StateCache_.
 
 #mermaid-figure(
   profile: diagrams,
-  caption: [Some diagram],
+  caption: [Diagram przepływu danych w komponencie _Ingestion_],
   site-config: (layout: "dagre"),
   ```
   flowchart LR
@@ -1292,9 +1302,60 @@ obiekt _StateCache_.
   ```,
 )<ingestion_flow>
 
-#figure[
-  #todo[Diagram sekwencji dla konsumenta DeviceChannel]
-]<dev_consumer_sequence>
+#todo[Wypisz rodzaje wiadomości na kanałach]
+
+#mermaid-figure(
+  profile: diagrams,
+  caption: [Diagram sekwencji konsumenta kanału _DeviceChannel_],
+  ```
+  sequenceDiagram
+      participant dev_consumer as DeviceChannelConsumer
+      participant dev_channel@{ "type" : "queue" } as DeviceChannel
+      participant cache@{ "type" : "database" } as StateCache
+      participant db_channel@{ "type" : "queue" } as DbWriteChannel
+      participant event_channel@{ "type" : "queue" } as EventChannel
+
+      loop Dopóki działa aplikacja
+          dev_consumer ->> dev_channel: Odpytanie o nową wiadomość
+          dev_channel -->> dev_consumer: Nowa wiadomość uplink
+
+          alt Report
+              dev_consumer ->> cache: Pobierz urządzenie i sensor
+              cache -->> dev_consumer: urządzenie i sensor / brak
+              alt urządzenie / sensor nieznane || DeviceStatus != ACTIVE
+                  Note over dev_consumer: Porzucenie
+              else Report zaakceptowany
+                  dev_consumer ->> cache: Pobranie ostatniego odczytu
+                  cache -->> dev_consumer: poprzedni odczyt (lub brak)
+                  dev_consumer ->> event_channel: SensorEventMessage (Previous, Current)
+                  dev_consumer ->> db_channel: ReportWriteMessage
+                  dev_consumer ->> cache: Zaktualizowanie ostatniego odczytu
+              end
+
+          else Capabilities
+              dev_consumer ->> cache: Pobierz urządzenie
+              cache -->> dev_consumer: urządzenie / brak
+              alt DeviceStatus == ACTIVE
+                  Note over dev_consumer: Porzucenie
+              else pozostałe przypadki
+                  opt DeviceStatus == DISCONNECTED
+                      dev_consumer ->> cache: DeviceStatus = PENDING
+                  end
+                  dev_consumer ->> db_channel: CapabilitiesWriteMessage
+              end
+
+          else Ping
+              dev_consumer ->> cache: Pobierz urządzenie
+              cache -->> dev_consumer: urządzenie / brak
+              alt urządzenie nieznane || DeviceStatus != ACTIVE
+                  Note over dev_consumer: Porzucenie
+              else Ping zaakceptowany
+                  dev_consumer ->> db_channel: PingWriteMessage
+              end
+          end
+      end
+  ```,
+)<dev_consumer_sequence>
 
 ==== API
 Komponent udostępniający interfejs REST API umożliwiający połączenie
@@ -1489,6 +1550,12 @@ a następnie podjęciu decyzji o zignorowaniu lub ponowieniu. Na
       end
   ```,
 )<sequence_retry>
+
+=== Automatyzacje
+
+#todo[Opisać dostępne automatyzacje, sposób działania oraz obsługę przez
+  klienta CLI, Web GUI oraz backend, w szczególności różnice w formacie (JSON vs
+  YAML) oraz sposób transformacji]
 
 #pagebreak()
 == Serwer ChirpStack
