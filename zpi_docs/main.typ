@@ -796,7 +796,7 @@ C4Context
     System(iot, "Platforma IoT", "Agreguje, przetwarza i udostępnia dane z urządzeń. Dostępna przez klienta CLI oraz interfejs webowy")
 
     Boundary(b1, "Warstwa LoRaWAN") {
-        System_Ext(chirpstack, "Serwer ChirpStack")
+        System_Ext(chirpstack, "ChirpStack", "Zarządza siecią LoRaWAN, aplikacjami oraz integracjami")
         System_Ext(gateways, "Bramki LoRaWAN", "Odbierają ramki radiowe od urządzeń i przekazują je do serwera sieciowego")
         System_Ext(devices, "Urządzenia brzegowe", "Wysyłają pomiary i odbierają polecenia")
     }
@@ -887,7 +887,7 @@ C4Container
     }
 
     System_Boundary(b2, "Warstwa LoRaWAN") {
-        System_Ext(chirpstack, "ChirpStack", "Serwer ChirpStack")
+        System_Ext(chirpstack, "ChirpStack", "Zarządza siecią LoRaWAN, aplikacjami oraz integracjami")
     }
 
     Rel(user, cli, "Przegląda i konfiguruje system, wysyła polecenia")
@@ -1146,7 +1146,7 @@ aplikacji.
   ```
   C4Component
 
-  System_Ext(chirpstack, "ChirpStack", "Serwer ChirpStack")
+  System_Ext(chirpstack, "ChirpStack", "Zarządza siecią LoRaWAN, aplikacjami oraz integracjami")
 
   Container_Boundary(loris, "Loris [ASP.NET Core]") {
       Component(integration, "Integration", "MQTT client", "Integracja danych z
@@ -1395,6 +1395,8 @@ wszystkich endpointów.
   table.header([*Metoda*], [*Endpoint*], [*Opis (ang)*]),
   ..rows,
 )
+
+#pagebreak()
 == Serwer ChirpStack
 ChirpStack jest otwartoźródłowym serwerem sieciowym LoRaWAN, odpowiedzialnym za
 zarządzanie urządzeniami końcowymi, bramkami oraz aplikacjami w sieci. Funkcje
@@ -1408,7 +1410,7 @@ C4Context
     System_Ext(iot, "Platforma IoT", "Agreguje, przetwarza i udostępnia dane z urządzeń. Dostępna przez klienta CLI oraz interfejs webowy")
 
     Boundary(b1, "Warstwa LoRaWAN") {
-        System(chirpstack, "Serwer ChirpStack")
+        System(chirpstack, "ChirpStack", "Zarządza siecią LoRaWAN, aplikacjami oraz integracjami")
         System_Ext(gateways, "Bramki LoRaWAN", "Odbierają ramki radiowe od urządzeń i przekazują je do serwera sieciowego")
         System_Ext(devices, "Urządzenia brzegowe", "Wysyłają pomiary i odbierają polecenia")
     }
@@ -1426,51 +1428,57 @@ C4Context
   profile: diagrams,
   caption: [Kontekst systemu -- Serwer ChirpStack],
 )
+
+
 #pagebreak()
-
-
 === Architektura Serwera ChirpStack
-#let chirpstack-container-source = ```mermaid
-C4Container
-    System_Ext(client, "Platforma IoT", "Aplikacja lub skrypt zarządzający siecią")
 
-    System_Ext(mqttfwd, "Bramka LoRaWAN", "Odbierają ramki radiowe od urządzeń i przekazują je do serwera sieciowego")
-
-    System_Boundary(serwer, "Serwer ChirpStack") {
-        Container(cs, "ChirpStack", "Serwer sieciowy LoRaWAN", "Zarządza urządzeniami, aplikacjami i ramkami")
-        ContainerQueue(broker, "Broker MQTT", "MQTT", "Wymiana wiadomości między komponentami")
-    }
-
-    Boundary(integ, "Integracje") {
-        Container_Ext(http, "HTTP", "Webhook", "Przekazuje zdarzenia przez HTTP")
-        Container_Ext(mqttint, "MQTT", "MQTT", "Publikuje zdarzenia do zewnętrznego brokera")
-        Container_Ext(etc, "Inne", "", "Pozostałe integracje")
-    }
-
-    Rel(client, cs, "Zarządza siecią", "gRPC")
-    BiRel(mqttfwd, broker, "Ramki radiowe", "MQTT")
-    BiRel(cs, broker, "Uplinki i downlinki", "MQTT")
-    Rel(cs, etc, "Zdarzenia urządzeń")
-    Rel(cs, mqttint, "Zdarzenia urządzeń", "MQTT")
-    Rel(cs, http, "Zdarzenia urządzeń", "HTTP")
-
-    UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
-```
-
-#mermaid-figure(
-  chirpstack-container-source,
-  profile: diagrams,
-  caption: [Kontekst systemu -- Serwer ChirpStack],
-)
-
-Ramki LoRaWAN odebrane przez bramki trafiają do brokera MQTT, a z niego do
-serwera ChirpStack. Ponieważ ta sama ramka może zostać odebrana przez kilka
-bramek jednocześnie, serwer dokonuje jej deduplikacji. Następnie weryfikuje
+W typowym wdrożeniu serwera opisywanym w dokumentacji ChirpStacka @chirpstack_docs
+wymieniono kilka współpracujących elementów. Niezależnie od instalacji
+najważniejszymi są: broker MQTT oraz sam serwer. Na
+@chirpstack_container[diagramie] przedstawiono zależności. Ramki LoRaWAN
+odebrane przez bramki trafiają do brokera MQTT, a z niego do serwera
+ChirpStack. Ponieważ ta sama ramka może zostać odebrana przez kilka bramek
+jednocześnie, serwer dokonuje jej deduplikacji. Następnie weryfikuje
 integralność ramki oraz poprawność licznika ramek. Poprawnie zweryfikowany
 uplink jest odszyfrowywany, a jego zawartość przekazywana do integracji, w tym
-do platformy IoT, w postaci zdarzeń. Downlinki są umieszczane w kolejce i
-wysyłane do urządzenia przez najlepszą dostępną bramkę, zgodnie z klasą
-urządzenia.
+do platformy IoT, poprzez brokera MQTT pod postacią zdarzeń. Serwer poprzez
+MQTT udostępnia również inne zdarzenia, takie jak: status urządzenia,
+dołączenie do sieci czy potwierdzenie downlinku.
+
+Klienci mają możliwość kolejkowania downlinków poprzez MQTT lub serwis API gRPC
+(zalecane przez ChirpStack).  Downlinki są umieszczane w kolejce i wysyłane do
+urządzenia przez najlepszą dostępną bramkę, zgodnie z klasą urządzenia.
+
+#mermaid-figure(
+  profile: diagrams,
+  caption: [Kontekst systemu ChirpStack],
+  ```
+  C4Container
+      System_Ext(client, "Platforma IoT", "Agreguje, przetwarza i udostępnia dane
+      z urządzeń. Dostępna przez klienta CLI oraz interfejs webowy")
+
+      System_Ext(gateway, "Bramka LoRaWAN", "Odbierają ramki radiowe od urządzeń i przekazują je do serwera sieciowego")
+
+      System_Boundary(system, "ChirpStack") {
+          Container(cs, "ChirpStack", "", "Zarządza
+          urządzeniami, aplikacjami i ramkami")
+          ContainerQueue(broker, "Broker MQTT", "MQTT", "Wymiana wiadomości
+          między komponentami")
+      }
+
+      BiRel(cs, broker, "Uplinki i downlinki", "MQTT")
+      BiRel(gateway, broker, "Ramki radiowe", "MQTT")
+      UpdateRelStyle(gateway, broker, $offsetX="90", $offsetY="-150")
+
+      Rel(client, broker, "Nasłuchuje eventów ChirpStack", "MQTT")
+      Rel(client, cs, "Kolejkuje downlinki", "gRPC")
+
+
+      UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
+  ```,
+)<chirpstack_container>
+
 
 == Bramka LoRaWAN
 #todo("Bramka LoRaWAN")
@@ -1489,7 +1497,7 @@ C4Context
     System_Ext(iot, "Platforma IoT", "Agreguje, przetwarza i udostępnia dane z urządzeń. Dostępna przez klienta CLI oraz interfejs webowy")
 
     Boundary(b1, "Warstwa LoRaWAN") {
-        System_Ext(chirpstack, "ChirpStack", "Serwer ChirpStack")
+        System_Ext(chirpstack, "ChirpStack", "Zarządza siecią LoRaWAN, aplikacjami oraz integracjami")
         System_Ext(gateways, "Bramki LoRaWAN", "Odbierają ramki radiowe od urządzeń i przekazują je do serwera sieciowego")
         System(devices, "Urządzenia brzegowe", "Wysyłają pomiary i odbierają polecenia")
     }
@@ -1581,6 +1589,8 @@ W ten sposób wytworzony system nie wymaga od użytkownika wchodzenia w szczegó
 implementacyjne, a jedynie dołączenia własnego urządzenia do systemu za pomocą
 przygotowanego API.
 #pagebreak()
+
+
 
 ==== Architektura frameworku
 
@@ -1678,6 +1688,32 @@ ograniczonymi zasobami @nanopb_docs. Wybrana biblioteka charakteryzuje się
 narzutem rzędu 7~KB pamięci nieulotnej i 1~KB pamięci operacyjnej oraz domyślnie
 nie wykorzystuje dynamicznej alokacji pamięci, co eliminuje ryzyko fragmentacji
 sterty.
+
+==== Wykorzystane wzorce projektowe i architektoniczne
+Podczas projektowania frameworku wykorzystano wzorce projektowe i
+architektoniczne:
+1. *Result* -- jawne zwracanie wyniku operacji za pomocą specjalnego typu
+  zamiast polegania na kodach błędu,
+2. *Fasada* -- udostępnienie uproszczonego interfejsu API
+  (np. `capabilities_init`, `lr_lw_join_otaa`, `lr_start`), który ukrywa przed
+  programistą urządzenia złożoność wielowątkowości RTOS Zephyr, serializacji
+  Protobuf oraz obsługi stosu LoRaWAN,
+3. *Budowniczy* -- stopniowe konstruowanie struktury możliwości urządzenia
+  poprzez inicjalizację obiektu oraz rejestrację kolejnych sensorów i funkcji
+  przed uruchomieniem pętli głównej frameworku,
+4. *Odwrócenie kontroli i funkcje zwrotne* -- przekazanie kontroli nad
+  odczytywaniem wartości z sensorów oraz wykonywaniem funkcji do środowiska
+  wykonawczego frameworku poprzez rejestrację w nim funkcji zwrotnych
+  użytkownika,
+5. *Mediator* -- odseparowanie podmodułów (np. `capabilities`, `codec` i
+  `lorawan`) i scentralizowanie komunikacji między nimi w głównym podmodule
+  `loris`,
+6. *Maszyna stanów* -- modelowanie cyklu życia urządzenia w
+  oparciu o rozłączne tryby pracy (tryb łączenia oraz tryb standardowy),
+7. *Producent--Konsument* -- asynchroniczna wymiana danych pomiędzy wątkami z
+  wykorzystaniem kolejek wiadomości,
+8. *Adapter* -- izolacja zewnętrznych modułów (np. Zephyr ZMS) za pomocą
+  spójnych interfejsów wewnętrznych frameworku.
 
 #pagebreak()
 = Implementacja
@@ -2092,9 +2128,6 @@ kroków dokonywanych na Raspberry Pi 5:
 Po dodaniu bramki do Serwera ChirpStack jest ona gotowa do pracy w systemie
 _loris_.
 
-// #TODO: opisać rozmaite wzorce projektowe tu wykorzystane np. komunikacja
-// między wątkami, semafory, protobuf jako protokół komunikacji projektowy (to
-// może nawet w osobnym punkcie)
 // Add bibliography and create Bibiliography section
 
 #pagebreak()
