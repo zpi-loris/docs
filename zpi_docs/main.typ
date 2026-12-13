@@ -133,12 +133,14 @@ składają się:
 Dostępne na rynku systemy zdalnej rozproszonej automatyki opierają się w
 większości na technologiach krótkodystansowych (np. Bluetooth LE, ZigBee) lub
 energochłonnych (np. 5G, WiFi), które do działania wymagają odpowiedniej
-infrastruktury i stałego źródła zasilania. Alternatywne technologie LPWAN (ang.
-_Low-Power Wide-Area Network_), jak np. NB-IoT i LTE-M wymagają stałych opłat
-abonamentowych, ponieważ oparte są na sieci komórkowej. Z kolei komercyjne
-platformy automatyzacji dla rolnictwa (np. _iMETOS_, _Libelium_) to rozwiązania
-drogie, zamknięte i skupione na pasywnej telemetrii. Na tle konkurencji
-wyróżnia się technologia LoRa.
+infrastruktury i stałego źródła zasilania. Rozwiązaniem umożliwiającym
+połączenie energooszczędności z długodystansowym transferem danych jest
+technologia radiowa LoRa oraz oparty na niej protokół komunikacyjny LoRaWAN.
+Alternatywne technologie LPWAN (ang. _Low-Power Wide-Area Network_), jak np.
+NB-IoT i LTE-M wymagają stałych opłat abonamentowych, ponieważ oparte są na
+sieci komórkowej @compare_lpwan. Z kolei komercyjne platformy automatyzacji dla
+rolnictwa (np. _iMETOS_, _Libelium_) to rozwiązania drogie, zamknięte i
+skupione na pasywnej telemetrii.
 
 LoRa to stosunkowo nowa technologia w radiokomunikacji. Warstwa fizyczna
 została opracowana przez firmę Semtech, a protokół LoRaWAN sformalizowano
@@ -164,31 +166,6 @@ umożliwia zdalne sterowanie elementami wykonawczymi, takimi jak jazy, śluzy,
 elektrozawory i pompy, w oparciu o zbierane dane. Wybór ChirpStack, a nie TTN,
 wynika z potrzeby pełnej kontroli nad siecią i danymi oraz swobodnego wysyłania
 poleceń do urządzeń, co jest kluczowe dla sterowania.
-
-= Stan wiedzy w obszarze przedsięwzięcia
-LoRa to stosunkowo nowa technologia w świecie radiokomunikacji. Sformalizowana
-została dopiero w 2015 roku wraz z powstaniem The LoRa Alliance @lora_book. Z
-racji tego faktu ilość rozwiązań opartych na technologii LoRa jest wciąż
-ograniczona. Z rozwiązań publicznych i otwartoźródłowych warto wymienić The
-Things Network oraz ChirpStack, z którego skorzystano w pracy.
-
-Dostępne na rynku systemy zdalnej rozproszonej automatyki opierają się w
-większości na technologiach krótkodystansowych (np. Bluetooth LE, ZigBee) lub
-energochłonnych (np. 5G, WiFi), które do działania wymagają odpowiedniej
-infrastruktury i stałego źródła zasilania. Rozwiązaniem umożliwiającym
-połączenie energooszczędności z długodystansowym transferem danych jest
-technologia radiowa LoRa oraz oparty na niej protokół komunikacyjny LoRaWAN.
-Alternatywne technologie LPWAN (ang. _Low-Power Wide-Area Network_), jak np.
-NB-IoT i LTE-M wymagają stałych opłat abonamentowych, ponieważ oparte są na
-sieci komórkowej. Z kolei komercyjne platformy automatyzacji dla rolnictwa (np.
-_iMETOS_, _Libelium_) to rozwiązania drogie, zamknięte i skupione na pasywnej
-telemetrii.
-
-Projekt _loris_ wyróżnia się na tle istniejących rozwiązań połączeniem
-niskokosztowej, otwartej architektury opartej na LoRaWAN z dwukierunkową
-automatyką opartą na silniku reguł sterowanym zdarzeniami. System umożliwia
-zdalne sterowanie elementami wykonawczymi, np.: jazami, śluzami, elektrozaworami
-i pompami, w oparciu o zbierane dane.
 
 = Słownik pojęć
 #[
