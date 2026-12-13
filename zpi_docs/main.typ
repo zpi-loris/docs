@@ -119,6 +119,10 @@
   [*UART*],
   [z ang. _Universal Asynchronous Receiver-Transmitter_ -- moduł sprzętowy do
     szeregowej asynchronicznej wymiany danych między urządzeniami elektronicznymi],
+
+  [*GPIO*],
+  [z ang. _General Purpose Input/Output_ -- uniwersalne piny cyfrowe
+    wejścia/wyjścia],
 )
 
 = Cel i zakres przedsięwzięcia
@@ -1953,6 +1957,102 @@ architektoniczne:
 
 #pagebreak()
 = Implementacja
+== Urządzenia brzegowe
+#todo[]
+
+== Bramka LoRaWAN
+W ramach implementacji wsparcia bramek LoRaWAN wytworzono dwa obrazy Docker,
+plik Docker Compose służący do ich automatycznego i powtarzalnego wdrażania,
+skrypt Bash zapewniający odpowiednie przekazanie urządzeń do uruchamianych
+kontenerów oraz przykładową konfigurację dla pasma 868 MHz.
+
+=== Docker
+Wytworzono obrazy:
+- aplikacji ChirpStack Concentratord,
+- aplikacji ChirpStack MQTT Forwarder wraz z systemem dynamicznej konfiguracji
+  na podstawie przekazanych do kontenera zmiennych środowiskowych.
+
+Wdrożenie może być konfigurowane dynamicznie za pomocą zmiennych środowiskowych:
+1. `MQTT_BROKER_ADDR` -- adres brokera MQTT Serwera ChirpStack,
+2. `MQTT_USERNAME` -- użytkownik połączenia MQTT,
+3. `MQTT_PASSWORD` -- hasło połączenia MQTT.
+
+Plik Docker Compose zawiera konfigurację wdrożeniową obu obrazów. Jego zawartość
+przedstawia @compose_bramki[listing].
+#figure(caption: [Zawartość pliku `docker-compose.yml`])[
+  ```yml
+  name: gateway-chirpstack-stack
+  services:
+    init-ipc-permissions:
+      image: busybox
+      command: ["chown", "-R", "1000:1000", "/tmp/chirpstack"]
+      volumes:
+        - chirpstack-ipc:/tmp/chirpstack
+      restart: "no"
+
+    concentratord:
+      build:
+        context: ./concentratord/
+      devices:
+        - "/dev/gpiochip0:/dev/gpiochip0"
+        - "/dev/spidev0.0:/dev/spidev0.0"
+        - "/dev/i2c-1:/dev/i2c-1"
+        - "/dev/ttyAMA0:/dev/ttyAMA0"
+      volumes:
+        - chirpstack-ipc:/tmp/chirpstack
+      group_add:
+        - "${DIALOUT_GID:-20}"
+        - "${GPIO_GID:-986}"
+        - "${I2C_GID:-987}"
+        - "${SPI_GID:-989}"
+      depends_on:
+        init-ipc-permissions:
+          condition: service_completed_successfully
+
+    mqtt-forwarder:
+      build:
+        context: ./mqtt_forwarder/
+      depends_on:
+        - concentratord
+      volumes:
+        - chirpstack-ipc:/tmp/chirpstack
+      environment:
+        - MQTT_BROKER_ADDR=tcp://192.168.1.10:1883
+
+  volumes:
+    chirpstack-ipc:
+  ```
+]<compose_bramki>
+
+
+Ponieważ komunikacja kontenerów oparta jest na IPC, wykorzystano również lekki
+obraz `busybox` do jej inicjalizacji poprzez nadanie odpowiednich uprawnień
+systemowi plików we współdzielonym wolumenie.
+
+Do kontenera `concentratord` przekazywane są następujące urządzenia:
+- `/dev/gpiochip0` -- kontroler GPIO wykorzystywany do zarządzania układem
+  Semtech SX130x,
+- `/dev/spidev0.0` -- kontroler SPI wykorzystywany do komunikacji z układem
+  Semtech SX130x,
+- `/dev/i2c-1` -- kontroler I2C wykorzystywany do odczytów z czujnika
+  temperatury na płytce HAT,
+- `/dev/ttyAMA0` -- urządzenie wykorzystywane do komunikacji z odbiornikiem GNSS
+  na płytce HAT za pomocą UART.
+
+=== Skrypt inicjalizujący urządzenia
+Ponieważ wytworzone obrazy polegają na odpowiednim przekazaniu do nich
+fizycznych urządzeń, wykonano skrypt w języku Bash do inicjalizacji i
+zapewnienia właściwych uprawnień interfejsów sprzętowych.
+
+Działanie skryptu obejmuje m.in.:
+- weryfikację dostępności urządzeń,
+- wdrożenie koniecznych reguł `udev`,
+- przypisanie urządzeniom odpowiednich grup, zgodnych z regułami `udev`,
+- przygotowanie pliku `.env` zawierającego prawidłowo przypisane zmienne
+  środowiskowe z identyfikatorami grup urządzeń, które są wykorzystywane w pliku
+  `docker-compose.yml`,
+- opcjonalne wstrzymanie standardowego serwisu `systemd`
+  `serial-getty@.service` blokującego działanie UART.
 
 == Automatyzacje
 
