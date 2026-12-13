@@ -38,6 +38,8 @@
     )
   }
 
+  show regex("\\b\\p{L} +"): it => { it.text.trim(" ", at: end) + [~] }
+
   // Replaces '.' with ',' in math equations
   show math.equation: it => {
     show regex("\d+\.\d+"): it => {
