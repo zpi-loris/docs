@@ -83,8 +83,8 @@ i pompami, w oparciu o zbierane dane.
 == Technologie
 
 Do budowy urządzeń i frameworku wykorzystano projekt Zephyr. Backend platformy
-IoT zbudowano z wykorzystaniem ASP.NET Core, klienta webowego oparto na React +
-typescript a klienta CLI napisano w Python. Jako serwer sieciowy i aplikacyjny
+IoT zbudowano z wykorzystaniem ASP.NET Core, klienta webowego oparto na React oraz
+TypeScript, a klienta CLI napisano w języku Python. Jako serwer sieciowy i aplikacyjny
 LoRaWAN wybrano ChirpStack wykorzystując typowe wdrożenie z brokerem MQTT oraz
 bramką opartą na MQTT Forwarder dostarczanym przez projekt. W celu
 minimalizacji czasu transmisji zdefiniowano autorski protokół oparty na
