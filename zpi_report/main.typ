@@ -82,10 +82,10 @@ i pompami, w oparciu o zbierane dane.
 
 == Technologie
 
-Do budowy urządzeń i frameworku wykorzystano projekt Zephyr. Backend platformy
+Do budowy oprogramowania urządzeń i frameworku wykorzystano system czasu rzeczywistego Zephyr. Backend platformy
 IoT zbudowano z wykorzystaniem ASP.NET Core, klienta webowego oparto na React oraz
 TypeScript, a klienta CLI napisano w języku Python. Jako serwer sieciowy i aplikacyjny
-LoRaWAN wybrano ChirpStack wykorzystując typowe wdrożenie z brokerem MQTT oraz
+LoRaWAN wybrano ChirpStack, wykorzystując typowe wdrożenie z brokerem MQTT oraz
 bramką opartą na MQTT Forwarder dostarczanym przez projekt. W celu
 minimalizacji czasu transmisji zdefiniowano autorski protokół oparty na
 formacie Protobuf@viotti2022benchmark.
@@ -93,7 +93,7 @@ formacie Protobuf@viotti2022benchmark.
 #let logos = ()
 #for file in read("assets/technologies/index").trim("\n").split("\n") {
   let filename = file.split("/").at(-1)
-  let label = filename.split(".").slice(0, -1).join()
+  let label = filename.split(".").slice(0, -1).join(".")
 
   logos.push(
     stack(dir: ttb, spacing: 4pt)[
@@ -125,10 +125,9 @@ formacie Protobuf@viotti2022benchmark.
 
 == Główne założenia i ograniczenia projektowe
 Protokół LoRaWAN w Europie wykorzystuje nielicencjonowane pasmo radiowe 868
-MHz@lorawan_spec, którego wykorzystanie jest prawnie znacząco ograniczone.
-Urządzenia mogą nadawać tylko przez 1% czasu swojego działania, a przekazywanie
-wiadomości zwrotnych jest ograniczone tylko do wyznaczonych okresów po
-transmisji urządzenia.
+MHz@lorawan_spec. Zgodnie z prawem urządzenia mogą nadawać tylko przez 
+1% czasu swojego działania, a przekazywanie wiadomości zwrotnych jest ograniczone 
+tylko do wyznaczonych okresów po transmisji urządzenia.
 
 Założono zasięg transmisji do 3 km na terenie otwartym przy braku dostępu do
 sieci energetycznej -- urządzenia końcowe mogą wykorzystywać tryby głębokiego
