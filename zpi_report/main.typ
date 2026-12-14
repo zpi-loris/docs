@@ -80,13 +80,54 @@ automatyką opartą na silniku reguł sterowanym zdarzeniami. System umożliwia
 zdalne sterowanie elementami wykonawczymi, np.: jazami, śluzami, elektrozaworami
 i pompami, w oparciu o zbierane dane.
 
+== Technologie
+
+Do budowy oprogramowania urządzeń i frameworku wykorzystano system czasu rzeczywistego Zephyr. Backend platformy
+IoT zbudowano z wykorzystaniem ASP.NET Core, klienta webowego oparto na React oraz
+TypeScript, a klienta CLI napisano w języku Python. Jako serwer sieciowy i aplikacyjny
+LoRaWAN wybrano ChirpStack, wykorzystując typowe wdrożenie z brokerem MQTT oraz
+bramką opartą na MQTT Forwarder dostarczanym przez projekt. W celu
+minimalizacji czasu transmisji zdefiniowano autorski protokół oparty na
+formacie Protobuf@viotti2022benchmark.
+
+#let logos = ()
+#for file in read("assets/technologies/index").trim("\n").split("\n") {
+  let filename = file.split("/").at(-1)
+  let label = filename.split(".").slice(0, -1).join(".")
+
+  logos.push(
+    stack(dir: ttb, spacing: 4pt)[
+      #align(center + horizon)[
+        #image(file, width: 100%, height: 2.5em, fit: "contain")
+      ]
+      #text(size: 0.8em)[
+        #align(center)[#label]
+      ]
+    ],
+  )
+}
+
+#let cols = 8
+
+#stack(
+  dir: ttb,
+  ..logos
+    .chunks(cols)
+    .map(row => align(center)[
+      #grid(
+        columns: (100% / cols,) * row.len(),
+        inset: (x: 1pt, y: 4pt),
+        ..row,
+      )
+    ]),
+)
+
+
 == Główne założenia i ograniczenia projektowe
 Protokół LoRaWAN w Europie wykorzystuje nielicencjonowane pasmo radiowe 868
-MHz@lorawan_spec, którego wykorzystanie jest prawnie znacząco ograniczone. Z
-tego powodu w projekcie wykorzystano format wymiany danych _Protocol Buffers_,
-który pozwala na efektywną serializację wiadomości strukturalnych
-@viotti2022benchmark, aby zmaksymalizować wydajność systemu i zminimalizować
-czas transmisji.
+MHz@lorawan_spec. Zgodnie z prawem urządzenia mogą nadawać tylko przez 
+1% czasu swojego działania, a przekazywanie wiadomości zwrotnych jest ograniczone 
+tylko do wyznaczonych okresów po transmisji urządzenia.
 
 Założono zasięg transmisji do 3 km na terenie otwartym przy braku dostępu do
 sieci energetycznej -- urządzenia końcowe mogą wykorzystywać tryby głębokiego
