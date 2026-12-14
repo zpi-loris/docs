@@ -387,7 +387,7 @@ Analizowany układ wykorzystuje aktuator, który ze względu na swoją
 specyfikę znacząco zwiększa średnie natężenie prądu. Po wykluczeniu z obliczeń
 okresów pracy pompy uzyskano średnie natężenie#footnote[Pomiary zostały wykonane
   dla bardzo wysokiej częstotliwości raportowania (co 30 sekund), co powoduje
-  znaczące zawyżenie średniego natężenia. Wraz ze zmniejszaniem częstotliwości,
+  znaczące zawyżenie wyniku. Wraz ze zmniejszaniem częstotliwości,
   średnie natężenie maleje logarytmicznie i dąży do poziomu natężenia
   pobieranego przez urządzenie w trybie uśpienia.]:
 
