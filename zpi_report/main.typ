@@ -447,9 +447,10 @@ systemu. Do najważniejszych z nich należą:
 - Integracja gotowych urządzeń brzegowych od certyfikowanych producentów z
   systemem.
 - Aplikacja mobilna z platformą IoT.
-- Dalszy rozwój automatyzacji o dodatkowe warunki, wyzwalacze lub akcje, w tym:
-  - wyzwalacz czasowy typu CRON,
-  - warunki agregujące dane z wielu pomiarów, warunki binarne AND/OR.
+- Rozbudowa automatyzacji o dodatkowe warunki, wyzwalacze i akcje, w tym:
+    - wyzwalacze czasowe typu _CRON_,
+    - warunki agregujące dane z wielu pomiarów,
+    - warunki logiczne (AND/OR).
 - Udostępnienie integracji z innymi systemami poprzez proxy MQTT
 - Telemetria czasu rzeczywistego przez WebSockety
 
