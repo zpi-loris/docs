@@ -114,6 +114,65 @@ użytkowników.
 
 = Rezultaty
 
+== Automatyzacje
+
+System umożliwia automatyzowanie działań urządzeń brzegowych. Reguły zapisywane
+są w języku YAML i aplikowane poprzez klienta CLI lub interfejs webowy.
+Automatyzacje składają się z list wyzwalaczy, dodatkowych warunków oraz akcji.
+Przykładowa reguła została przedstawiona na @automatyzacja[listingu]. System
+zapewnia szczegółową walidacje reguł sprawdzając poprawność nazw urządzeń oraz
+wartości określanych przy funkcjach/czujnikach. Klient webowy dba również o
+poprawność składni YAML
+
+#figure(
+  caption: [Przykładowa reguła automatyzacja zapisana w YAML],
+  ```yaml
+  - id: 7c1e4b2a-9d53-4f0a-b8e6-2a41c9d7f315
+    name: Uruchom pompę na krytyczną wilgotność gleby
+    triggers:
+      - sensor:
+          device: Plant monitor
+          sensor: Soil moisture sensor
+          crossed: 15
+          top-bottom: true
+    conditions:
+      - time:
+          after: "08:00"
+          before: "20:00"
+    actions:
+      - device-call:
+          device: Plant irigator
+          function: Water pump on for n seconds
+          value: 900
+      - http:
+        post: https://ntfy.sh/loris-demo
+        text: Wilgotność gleby spadła poniżej 15%.
+        headers:
+          - header: Title
+            value: Uruchomiono pompy
+  ```,
+)<automatyzacja>
+
+=== Akcje
+W ramach akcji możliwe jest uruchamianie funkcji urządzeń brzegowych
+(aktuatorów) a także integracja z innymi systemami poprzez zapytania HTTP (np.
+powiadomienia push HTTP). Wszystkie akcje z listy są uruchamiane jednocześnie a
+powodzenie każdej z nich zapisywane w dzienniku.
+
+=== Wyzwalacze
+Każdy z listy może niezależnie od innych uruchomić automatyzację. Dostępne są wyzwalacze
+oparte na:
+- danych z czujników ("nowa wartość", "zmiana w przedziale", "przekroczenie
+  progu"),
+- zmianach czasu ("o określonej godzinie")
+
+=== Dodatkowe warunki
+Możliwa jest budowa złożonej logiki biznesowej w regułach za pomocą dodatkowych
+warunków. Każdy z listy musi zostać spełniony aby automatyzacja zakończyła sie
+sukcesem (aby uruchomiono akcje). Dostępne są warunki oparte na:
+- danych z czujników, t.j. ostatnich znanych wartości odczytów ("w przedziale", "(nie)równa $x$")
+- okresach czasu ("przed" i/lub "po" określonej godzinie, zakresy dzień/noc)
+
 == Urządzenia końcowe
 W ramach projektu wytworzony został framework do tworzenia oprogramowania dla
 urządzeń końcowych zgodnego z pełnym systemem _loris_. Framework oparty jest na
