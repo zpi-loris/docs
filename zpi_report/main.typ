@@ -446,7 +446,7 @@ bez dostępu do infrastruktury sieciowej i energetycznej.
   - wyzwalaczy czasowych typu _CRON_,
   - warunków agregujących dane z wielu pomiarów,
   - warunków binarnych _AND_/_OR_.
-- Umożliwienie przekazywania danych z platformy IoT do systemów zewnętrznych poprzez proxy MQTT
+- Umożliwienie przekazywania danych z platformy IoT do systemów zewnętrznych poprzez proxy MQTT.
 
 #bibliography("bibliography.bib", full: true)
 
