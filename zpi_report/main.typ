@@ -409,6 +409,15 @@ Uzyskane rezultaty potwierdzają, że wytworzony system zapewnia energooszczędn
 monitorowanie, sterowanie i automatyzowanie procesów na rozległych obszarach
 bez dostępu do infrastruktury sieciowej i energetycznej.
 
+= Kierunki rozwoju
+- Umożliwienie zdalnej konfiguracji urządzenia w systemie, w tym interwały
+  pomiarów z sensorów, włączanie i wyłączanie poszczególnych funkcjonalności
+  urządzenia.
+- Integracja systemu z The Things Network.
+- Integracja gotowych urządzeń brzegowych od certyfikowanych producentów z
+  systemem.
+- Aplikacja mobilna z platformą IoT.
+
 #bibliography("bibliography.bib", full: true)
 
 
