@@ -125,8 +125,8 @@ formacie Protobuf@viotti2022benchmark.
 
 == Główne założenia i ograniczenia projektowe
 Protokół LoRaWAN w Europie wykorzystuje nielicencjonowane pasmo radiowe 868
-MHz@lorawan_spec. Zgodnie z prawem urządzenia mogą nadawać tylko przez 
-1% czasu swojego działania, a przekazywanie wiadomości zwrotnych jest ograniczone 
+MHz@lorawan_spec. Zgodnie z prawem urządzenia mogą nadawać tylko przez
+1% czasu swojego działania, a przekazywanie wiadomości zwrotnych jest ograniczone
 tylko do wyznaczonych okresów po transmisji urządzenia.
 
 Założono zasięg transmisji do 3 km na terenie otwartym przy braku dostępu do
@@ -340,6 +340,22 @@ została zaprojektowana obudowa.
       image("assets/irygator_bez_pokrywy.webp"), image("assets/irygator.webp"),
     )
   ]<obudowa_irygatora>
+]
+
+==== Inteligentny paszownik
+Prototyp inteligentego paszownika odpowiada za dozowanie paszy lub dowolnego
+innego pożywienia za pomocą silnika serwo wpiętego w mechanizm wirnika
+łopatkowego. Urządzenie zostało wyposażone również w wagę, która wskazuje ile
+pożywienia znajduje się na punkcie żywienia.
+
+#align(center)[
+  #figure(caption: [Paszownik z zewnątrz (po lewej); Układ elektroniczny (po prawej)])[
+    #grid(
+      columns: 2,
+      gutter: 1em,
+      image("assets/paszownik.webp", height: 35%), image("assets/paszownik_uklad.webp", height: 35%),
+    )
+  ]
 ]
 
 == Bramka LoRaWAN
