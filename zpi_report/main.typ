@@ -18,10 +18,10 @@
     komunikacji w standardzie LoRaWAN: od urządzeń końcowych, przez bramki,
     serwer, aż po aplikację kliencką oraz jej interfejs. Efektem wytworzonego
     systemu jest udostępnienie możliwości monitorowania oraz automatyzacji na
-    dużych dystansach (ok. 5 km), co pozwala na efektywniejszą kontrolę nad
+    dalekich dystansach (ok. 5 km), co pozwala na efektywniejszą kontrolę nad
     uprawami oraz oszczędność czasu i środków. System jest otwarty oraz
     agnostyczny względem urządzeń końcowych, co pozwala na jego wykorzystanie w
-    rozmaitych obszarach - nie tylko w rolnictwie.],
+    rozmaitych obszarach -- nie tylko w rolnictwie.],
   authors: (
     "Wojciech Burda",
     "Tomasz Gadziński",
@@ -65,9 +65,8 @@ oprogramowaniu, który:
 Dostępne na rynku systemy zdalnej rozproszonej automatyki opierają się w
 większości na technologiach krótkodystansowych (np. Bluetooth LE, ZigBee) lub
 energochłonnych (np. 5G, WiFi), które do działania wymagają odpowiedniej
-infrastruktury i stałego źródła zasilania. Rozwiązaniem umożliwiającym
-połączenie energooszczędności z długodystansowym transferem danych jest
-technologia radiowa LoRa oraz oparty na niej protokół komunikacyjny LoRaWAN.
+infrastruktury i stałego źródła zasilania.
+
 Alternatywne technologie LPWAN (ang. _Low-Power Wide-Area Network_), jak np.
 NB-IoT i LTE-M wymagają stałych opłat abonamentowych, ponieważ oparte są na
 sieci komórkowej. Z kolei komercyjne platformy automatyzacji dla rolnictwa (np.
@@ -228,27 +227,26 @@ szczególnie ważnych w komunikacji bezprzewodowej). Dodatkowo Zephyr oferuje
 wiele gotowych modułów, które można zintegrować z własnym projektem. W ten
 sposób we frameworku _loris_ wykorzystany został m.in. moduł protokołu LoRaWAN.
 Istotną zaletą Zephyra jest także jego ugruntowana pozycja na rynku embedded
-jako jednego z najbezpieczniejszych i najbardziej niezawodnych systemów czasu
+jako jednego z najbardziej niezawodnych systemów czasu
 rzeczywistego@zephyr_turns_10.
 
 === Framework
 W trakcie pisania oprogramowania urządzeń końcowych wyspecjalizowanych dla
-zastosowań rolniczych, podjęliśmy decyzję, aby wytworzyć framework, który
-pozwoli na stosunkowo prostą integrację dowolnych urządzeń końcowych z pełnym
-systemem _loris_. W ten sposób nasz system stał się de facto agnostyczny
-względem urządzeń końcowych i zastosowań w świecie rzeczywistym, co pozwala na
-jego wszechstronne wykorzystanie.
+zastosowań rolniczych, podjęto decyzję, aby wytworzyć framework, który pozwoli
+na stosunkowo prostą integrację dowolnych urządzeń końcowych z pełnym systemem
+_loris_. W ten sposób system stał się de facto agnostyczny względem urządzeń
+końcowych i zastosowań w świecie rzeczywistym, co pozwala na jego wszechstronne
+wykorzystanie.
 
 Aby zintegrować własne urządzenie z systemem _loris_ należy skorzystać z
 zaledwie trzech funkcji udostępnianych przez API frameworku i wypełnić je
 zgodnie z przeznaczeniem własnego urządzenia.
 
 Na szerokości pasma całego systemu komunikacja odbywa się za pomocą Protobufa
--- bardzo _lekkiego_ formatu danych, pozwalającego na serializację
-ustrukturyzowanych danych @protobuf_docs. Wywołując API, framework
-automatycznie serializuje dane do typu Protobuf, po czym przesyła je dalej,
-wykorzystując do tego dalekosiężną technologię radiową *LoRa* oraz protokół
-LoRaWAN.
+-- _lekkiego_ formatu danych, pozwalającego na serializację ustrukturyzowanych
+danych @protobuf_docs. Wywołując API, framework automatycznie serializuje dane
+do typu Protobuf, po czym przesyła je dalej, wykorzystując do tego dalekosiężną
+technologię radiową LoRa oraz protokół LoRaWAN.
 
 === Przykłady urządzeń końcowych
 Aby w pełni przetestować wdrożenie projektu, przygotowane zostały trzy
