@@ -322,6 +322,22 @@ została zaprojektowana obudowa.
   ]<obudowa_irygatora>
 ]
 
+==== Inteligentny paszownik
+Prototyp inteligentnego paszownika odpowiada za dozowanie paszy lub dowolnego
+innego pożywienia za pomocą silnika serwo wpiętego w mechanizm wirnika
+łopatkowego. Urządzenie zostało wyposażone również w wagę, która wskazuje ile
+pożywienia znajduje się na punkcie żywienia.
+
+#align(center)[
+  #figure(caption: [Paszownik z zewnątrz (po lewej); Układ elektroniczny (po prawej)])[
+    #grid(
+      columns: 2,
+      gutter: 1em,
+      image("assets/paszownik.webp", height: 35%), image("assets/paszownik_uklad.webp", height: 35%),
+    )
+  ]
+]
+
 == Bramka LoRaWAN
 Jednym z kluczowych elementów zaprojektowanych w ramach projektu jest bramka
 LoRaWAN oparta na otwartoźródłowym oprogramowaniu ChirpStack działająca na
