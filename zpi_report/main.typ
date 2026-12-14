@@ -353,6 +353,14 @@ LoRaWAN@lorawan_spec.
 // TODO: wymyślić lepszą nazwę
 == Aplikacja
 
+Dostęp do funkcjonalności platformy zapewniają dwie aplikacje klienckie: interfejs
+wiersza poleceń oraz graficzny interfejs webowy. Oba klienty umożliwiają
+zarządzanie urządzeniami końcowymi i automatyzacjami oraz uruchamianie elementów
+wykonawczych. Klient webowy zapewnia dodatkowo z poziomu przeglądarki graficzną
+prezentację pomiarów w postaci wykresów.
+
+// TODO: tutaj można ewentualnie zamieścić ekran np. ekran aktywnych urządzeń interfejsu webowego jeśli wystarczy miejsca
+
 #pagebreak()
 = Wnioski
 
