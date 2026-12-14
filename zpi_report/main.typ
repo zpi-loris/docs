@@ -125,8 +125,8 @@ formacie Protobuf@viotti2022benchmark.
 
 == Główne założenia i ograniczenia projektowe
 Protokół LoRaWAN w Europie wykorzystuje nielicencjonowane pasmo radiowe 868
-MHz@lorawan_spec. Zgodnie z prawem urządzenia mogą nadawać tylko przez 
-1% czasu swojego działania, a przekazywanie wiadomości zwrotnych jest ograniczone 
+MHz@lorawan_spec. Zgodnie z prawem urządzenia mogą nadawać tylko przez
+1% czasu swojego działania, a przekazywanie wiadomości zwrotnych jest ograniczone
 tylko do wyznaczonych okresów po transmisji urządzenia.
 
 Założono zasięg transmisji do 3 km na terenie otwartym przy braku dostępu do
@@ -153,6 +153,7 @@ użytkowników.
   ),
 )<architektura>
 
+#pagebreak()
 = Rezultaty
 
 == Automatyzacje
@@ -249,27 +250,6 @@ automatycznie serializuje dane do typu Protobuf, po czym przesyła je dalej,
 wykorzystując do tego dalekosiężną technologię radiową *LoRa* oraz protokół
 LoRaWAN.
 
-
-=== Moduł LoRaWAN
-Ważnym elementem frameworku jest moduł LoRaWAN zapewniający łatwą
-konfigurację parametrów protokołu oraz uruchomienie całego wymaganego stosu
-oprogramowania.
-
-Dla potrzeb tego komponentu opracowany został dodatkowo moduł pamięci nieulotnej
-bazowany na systemie Zephyr Memory Storage@zephyr_zms_docs. Wyróżnia się on
-wykorzystaniem wyrównywania zużycia (ang. _wear leveling_), co zapewnia
-najwyższą możliwą żywotność różnych rodzajów pamięci, dzięki czemu framework
-odpowiednio wspiera różne systemy na chipie (ang. _SoC_ -- _system on a chip_) i
-płytki uruchomieniowe.
-
-=== Moduł kodeku wiadomości
-Do celów transmisji danych wykorzystywany jest autorski moduł kodowania i
-dekodowania (kodek) do formatu _Protocol Buffers_ oparty na bibliotece Nanopb.
-Została ona stworzona specjalnie z myślą o systemach wbudowanych i zapewnia
-minimalny narzut pamięciowy (zarówno w skompilowanym artefakcie binarnym
-projektu, jak i pamięci operacyjnej)@nanopb_docs, zatem system może być
-wykorzystany również na urządzeniach o bardzo ograniczonych zasobach.
-
 === Przykłady urządzeń końcowych
 Aby w pełni przetestować wdrożenie projektu, przygotowane zostały trzy
 przykładowe jednostki końcowe. Demonstrują one najważniejsze możliwości systemu
@@ -286,7 +266,7 @@ podlewania.
 #align(center)[
   #figure(supplement: [Rysunek], caption: [Schemat elektroniczny monitora
     roślin])[
-    #image("assets/plant_monitor_schematic.pdf")
+    #image("assets/plant_monitor_schematic.pdf", width: 80%)
   ]
 ]
 
@@ -324,7 +304,7 @@ powiązana z monitorem roślin -- na podstawie mierzonych przez niego warunków
     supplement: [Rysunek],
     caption: [Schemat elektroniczny irygatora roślin],
   )[
-    #image("assets/plant_irrigator_schematic.pdf")
+    #image("assets/plant_irrigator_schematic.pdf", width: 80%)
   ]
 ]
 
@@ -373,6 +353,7 @@ LoRaWAN@lorawan_spec.
 // TODO: wymyślić lepszą nazwę
 == Aplikacja
 
+#pagebreak()
 = Wnioski
 
 Zrealizowany projekt pokazał, że w oparciu o protokół LoRaWAN oraz otwarte
@@ -394,9 +375,48 @@ pomiaru ze strony #link("https://www.ve2dbe.com/rmonline_s.asp").
   ]<profil_wysokosciowy>
 ]
 
+Zmierzono również natężenie prądu dla układu irygatora roślin. Zmiany natężenia w
+czasie przedstawia wykres na @natezenie[rysunku].
+#align(center)[
+  #figure(caption: [Wykres natężenia prądu w czasie dla irygatora roślin])[
+    #image("assets/natezenie_pradu_irygator.png")
+  ]<natezenie>
+]
+
+Analizowany układ wykorzystuje aktuator, który ze względu na swoją specyfikę
+znacząco zwiększa średnie natężenie prądu (widoczne na diagramie poziomy
+powyżej 0.8 $"mA"$). Po wykluczeniu z obliczeń
+okresów pracy pompy uzyskano średnie natężenie#footnote[Pomiary zostały wykonane
+  dla bardzo wysokiej częstotliwości raportowania (co 30 sekund), co powoduje
+  znaczące zawyżenie wyniku. Wraz ze zmniejszaniem częstotliwości,
+  średnie natężenie maleje logarytmicznie i dąży do poziomu natężenia
+  pobieranego przez urządzenie w trybie uśpienia.]:
+
+#linebreak()
+$ I_"śr" approx 0.0015"A" approx 1.5 "mA" $
+
+
+
+#linebreak()
+Przyjmując wykorzystanie niewielkiego akumulatora o pojemnosci $3300 "mAh"$,
+przewiduje się następujący czas pracy urządzenia:
+
+#linebreak()
+$ (3300 "mAh")/(1.5 "mA") = 2200 "godzin" approx 91 "dni" approx 3 "miesięce" $
+#linebreak()
+
 Uzyskane rezultaty potwierdzają, że wytworzony system zapewnia energooszczędne
 monitorowanie, sterowanie i automatyzowanie procesów na rozległych obszarach
 bez dostępu do infrastruktury sieciowej i energetycznej.
+
+= Kierunki rozwoju
+- Umożliwienie zdalnej konfiguracji urządzenia w systemie, w tym interwały
+  pomiarów z sensorów, włączanie i wyłączanie poszczególnych funkcjonalności
+  urządzenia.
+- Integracja systemu z The Things Network.
+- Integracja gotowych urządzeń brzegowych od certyfikowanych producentów z
+  systemem.
+- Aplikacja mobilna z platformą IoT.
 
 #bibliography("bibliography.bib", full: true)
 
