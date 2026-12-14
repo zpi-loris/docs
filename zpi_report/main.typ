@@ -441,6 +441,12 @@ bez dostępu do infrastruktury sieciowej i energetycznej.
 - Integracja gotowych urządzeń brzegowych od certyfikowanych producentów z
   systemem.
 - Aplikacja mobilna z platformą IoT.
+- Rozwój automatyzacji poprzez utworzenie nowych wyzwalaczy, warunków oraz
+  akcji, a w szczególności:
+  - wyzwalaczy czasowych typu _CRON_,
+  - warunków agregujących dane z wielu pomiarów,
+  - warunków binarnych _AND_/_OR_.
+- Umożliwienie integracji platformy IoT z innymi systemami poprzez proxy MQTT
 
 #bibliography("bibliography.bib", full: true)
 
