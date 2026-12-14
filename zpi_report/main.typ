@@ -125,7 +125,7 @@ oraz wartości określanych przy funkcjach i czujnikach. Klient webowy dba
 również o poprawność składni YAML.
 
 #figure(
-  caption: [Przykładowa reguła automatyzacja zapisana w YAML],
+  caption: [Przykładowa reguła automatyzacji zapisana w formacie YAML],
   ```yaml
   - id: 7c1e4b2a-9d53-4f0a-b8e6-2a41c9d7f315
     name: Uruchom pompę na krytyczną wilgotność gleby
@@ -145,11 +145,11 @@ również o poprawność składni YAML.
           function: Water pump on for n seconds
           value: 900
       - http:
-        post: https://ntfy.sh/loris-demo
-        text: Wilgotność gleby spadła poniżej 15%.
-        headers:
-          - header: Title
-            value: Uruchomiono pompy
+          post: https://ntfy.sh/loris-demo
+          text: Wilgotność gleby spadła poniżej 15%.
+          headers:
+            - header: Title
+              value: Uruchomiono pompy
   ```,
 )<automatyzacja>
 
@@ -157,7 +157,7 @@ również o poprawność składni YAML.
 W ramach akcji możliwe jest uruchamianie funkcji urządzeń brzegowych
 (aktuatorów), a także integracja z innymi systemami poprzez zapytania HTTP (np.
 powiadomienia push HTTP). Wszystkie akcje z listy są uruchamiane jednocześnie, a
-powodzenie każdej z nich zapisywane w dzienniku.
+powodzenie każdej z nich jest zapisywane w dzienniku.
 
 === Wyzwalacze
 Każdy z listy może niezależnie od innych uruchomić automatyzację. Dostępne są wyzwalacze
@@ -170,7 +170,7 @@ oparte na:
 Możliwa jest budowa złożonej logiki biznesowej za pomocą dodatkowych
 warunków. Każdy z listy musi zostać spełniony aby automatyzacja zakończyła się
 sukcesem -- uruchomieniem akcji. Dostępne są warunki oparte na:
-- danych z czujników, t.j. ostatnich znanych wartości odczytów ("w przedziale", "(nie)równa $x$"),
+- danych z czujników, tj. ostatnich znanych wartościach odczytów ("w przedziale", "(nie)równa $x$"),
 - okresach czasu ("przed" i/lub "po" określonej godzinie, zakresy dzień/noc).
 
 == Urządzenia końcowe
