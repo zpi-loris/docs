@@ -80,13 +80,23 @@ automatyką opartą na silniku reguł sterowanym zdarzeniami. System umożliwia
 zdalne sterowanie elementami wykonawczymi, np.: jazami, śluzami, elektrozaworami
 i pompami, w oparciu o zbierane dane.
 
+== Technologie
+
+Do budowy urządzeń i frameworku wykorzystano projekt Zephyr. Backend platformy
+IoT zbudowano z wykorzystaniem ASP.NET Core, klienta webowego oparto na React +
+typescript a klienta CLI napisano w Python. Jako serwer sieciowy i aplikacyjny
+LoRaWAN wybrano ChirpStack wykorzystując typowe wdrożenie z brokerem MQTT oraz
+bramką opartą na MQTT Forwarder dostarczanym przez projekt. W celu
+minimalizacji czasu transmisji zdefiniowano autorski protokół oparty na
+formacie Protobuf@viotti2022benchmark.
+
+
 == Główne założenia i ograniczenia projektowe
 Protokół LoRaWAN w Europie wykorzystuje nielicencjonowane pasmo radiowe 868
-MHz@lorawan_spec, którego wykorzystanie jest prawnie znacząco ograniczone. Z
-tego powodu w projekcie wykorzystano format wymiany danych _Protocol Buffers_,
-który pozwala na efektywną serializację wiadomości strukturalnych
-@viotti2022benchmark, aby zmaksymalizować wydajność systemu i zminimalizować
-czas transmisji.
+MHz@lorawan_spec, którego wykorzystanie jest prawnie znacząco ograniczone.
+Urządzenia mogą nadawać tylko przez 1% czasu swojego działania, a przekazywanie
+wiadomości zwrotnych jest ograniczone tylko do wyznaczonych okresów po
+transmisji urządzenia.
 
 Założono zasięg transmisji do 3 km na terenie otwartym przy braku dostępu do
 sieci energetycznej -- urządzenia końcowe mogą wykorzystywać tryby głębokiego
