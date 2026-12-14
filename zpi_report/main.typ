@@ -343,7 +343,7 @@ została zaprojektowana obudowa.
 ]
 
 ==== Inteligentny paszownik
-Prototyp inteligentego paszownika odpowiada za dozowanie paszy lub dowolnego
+Prototyp inteligentnego paszownika odpowiada za dozowanie paszy lub dowolnego
 innego pożywienia za pomocą silnika serwo wpiętego w mechanizm wirnika
 łopatkowego. Urządzenie zostało wyposażone również w wagę, która wskazuje ile
 pożywienia znajduje się na punkcie żywienia.
