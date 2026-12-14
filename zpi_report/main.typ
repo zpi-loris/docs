@@ -398,9 +398,8 @@ $ I_"śr" approx 0.0015"A" approx 1.5 "mA" $
 
 
 #linebreak()
-Przyjmując wykorzystanie niewielkiego akumulatora o pojemności $3300 "mAh"$,
-uzyskane średnie natężenie pozwala uzyskać następujący przewidywany czas pracy
-urządzenia na jednym akumulatorze:
+Przyjmując wykorzystanie niewielkiego akumulatora o pojemnosci $3300 "mAh"$,
+przewiduje się następujący czas pracy urządzenia:
 
 #linebreak()
 $ (3300 "mAh")/(1.5 "mA") = 2200 "godzin" approx 91 "dni" approx 3 "miesięce" $
