@@ -92,13 +92,27 @@ Założono zasięg transmisji do 3 km na terenie otwartym przy braku dostępu do
 sieci energetycznej -- urządzenia końcowe mogą wykorzystywać tryby głębokiego
 uśpienia oraz być przez długi czas zasilane bateryjnie.
 
-System jest otwarty i pozwala na jego proste rozbudowywanie oraz wytwarzanie i
-dodawanie urządzeń końcowych dostosowanych do konkretnych potrzeb użytkowników.
+Zależności Platformy IoT ograniczono do minimum. Założono, że istnieje na rynku
+potrzeba wdrażania systemów coraz bliżej źródła danych (model _Edge
+computing_). Architekturę rozwiązania w notacji C4 przedstawia
+@architektura[diagram]. Nasze rozwiązanie umożliwia zintegrowanie platformy,
+serwera ChirpStack oraz bramki na jednym urządzeniu fizycznym minimalizując
+zależności sieciowe.
+
+System jest otwarty i pozwala na prostą rozbudowę poprzez wytwarzanie
+dodatkowych urządzeń brzegowych dostosowanych do konkretnych potrzeb
+użytkowników.
+
+#figure(
+  caption: [Diagram kontenerów systemu _loris_],
+  supplement: [Diagram],
+  image(
+    "assets/diagram_kontenerów_loris.svg",
+    width: 110%,
+  ),
+)<architektura>
 
 = Rezultaty
-
-#figure(image("assets/placeholder.svg", width: 50%), caption: [Diagram architektury aplikacji])
-#lorem(100)
 
 == Urządzenia końcowe
 W ramach projektu wytworzony został framework do tworzenia oprogramowania dla
