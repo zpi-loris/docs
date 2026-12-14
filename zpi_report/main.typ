@@ -168,7 +168,7 @@ oparte na:
 
 === Dodatkowe warunki
 Możliwa jest budowa złożonej logiki biznesowej za pomocą dodatkowych
-warunków. Każdy z listy musi zostać spełniony aby automatyzacja zakończyła się
+warunków. Każdy z listy musi zostać spełniony, aby automatyzacja zakończyła się
 sukcesem -- uruchomieniem akcji. Dostępne są warunki oparte na:
 - danych z czujników, tj. ostatnich znanych wartościach odczytów ("w przedziale", "(nie)równa $x$"),
 - okresach czasu ("przed" i/lub "po" określonej godzinie, zakresy dzień/noc).
