@@ -438,7 +438,7 @@ monitorowanie, sterowanie i automatyzowanie procesów na rozległych obszarach
 bez dostępu do infrastruktury sieciowej i energetycznej.
 
 = Kierunki rozwoju
-W trakcie tworzeniu projektu dostrzeżono wiele możliwości na dalszy rozwój
+W trakcie tworzenia projektu dostrzeżono wiele możliwości na dalszy rozwój
 systemu. Do najważniejszych z nich należą:
 - Umożliwienie zdalnej konfiguracji urządzenia w systemie, w tym interwały
   pomiarów z sensorów, włączanie i wyłączanie poszczególnych funkcjonalności
@@ -447,10 +447,12 @@ systemu. Do najważniejszych z nich należą:
 - Integracja gotowych urządzeń brzegowych od certyfikowanych producentów z
   systemem.
 - Aplikacja mobilna z platformą IoT.
-- Dalszy rozwój automatyzacji o dodatkowe warunki, wyzwalacze lub akcje, w tym:
-  - wyzwalacz czasowy typu CRON,
-  - warunki agregujące dane z wielu pomiarów, warunki binarne AND/OR.
-- Udostępnienie integracji z innymi systemami poprzez proxy MQTT
+- Rozbudowa automatyzacji o dodatkowe warunki, wyzwalacze i akcje, w tym:
+    - wyzwalacze czasowe typu _CRON_,
+    - warunki agregujące dane z wielu pomiarów,
+    - warunki logiczne (AND/OR).
+- Umożliwienie przekazywania danych z platformy IoT do systemów zewnętrznych
+  poprzez proxy MQTT.
 - Telemetria czasu rzeczywistego przez WebSockety
 
 #bibliography("bibliography.bib", full: true)
