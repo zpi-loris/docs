@@ -115,6 +115,11 @@
     }
   }
 
+  set list(indent: 17pt, body-indent: 5.1pt, spacing: 12.9pt, marker: [•])
+  set enum(indent: 12pt, body-indent: 5pt, spacing: 12.9pt)
+  show list: set block(above: 12.8pt, below: 12.8pt)
+  show enum: set block(above: 12.8pt, below: 12.8pt)
+
   set footnote.entry(
     separator: line(length: 40%, stroke: 0.4pt),
     clearance: 6pt,
