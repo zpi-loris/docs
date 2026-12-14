@@ -266,14 +266,23 @@ oprogramowanie jest możliwe utworzenie kompletnego systemu długodystansowego
 monitorowania i sterowania, który obejmuje wszystkie warstwy przepływu danych: od
 urządzeń końcowych, przez bramki, serwer sieciowy i aplikacyjny, aż po platformę IoT.
 
-Za najbardziej istotne osiągnięcie zespołu uznajemy połączenie dalekiego zasięgu z
-działającą w obu kierunkach automatyką bazującą na silniku reguł sterowanym
+Za najbardziej istotne osiągnięcie zespołu uznajemy połączenie dalekiego zasięgu
+z działającą w obu kierunkach automatyką bazującą na silniku reguł sterowanym
 zdarzeniami. W testach w terenie otwartym uzyskano zasięg transmisji ponad 5 km,
 przekraczający założony na wstępie cel odległości.
+@profil_wysokosciowy[Rysunek]. przedstawia profil wysokościowy wykonanego
+pomiaru ze strony #link("https://www.ve2dbe.com/rmonline_s.asp").
 
-Uzyskane rezultaty potwierdzają, że wytworzony system zapewnia energooszczędne 
-monitorowanie, sterowanie i automatyzowanie procesów na rozległych obszarach 
-bez dostępu do infrastruktury sieciowej i energetycznej. 
+#align(center)[
+  #figure(caption: [Profil wysokościowy pomiaru zasięgu transmisji LoRaWAN na
+    odcinku $5.31 "km"$])[
+    #image("assets/mapa_testy_zasiegu.jpg")
+  ]<profil_wysokosciowy>
+]
+
+Uzyskane rezultaty potwierdzają, że wytworzony system zapewnia energooszczędne
+monitorowanie, sterowanie i automatyzowanie procesów na rozległych obszarach
+bez dostępu do infrastruktury sieciowej i energetycznej.
 
 #bibliography("bibliography.bib", full: true)
 
