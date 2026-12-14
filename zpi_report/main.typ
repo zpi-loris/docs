@@ -264,18 +264,16 @@ LoRaWAN@lorawan_spec.
 Zrealizowany projekt pokazał, że w oparciu o protokół LoRaWAN oraz otwarte
 oprogramowanie jest możliwe utworzenie kompletnego systemu długodystansowego
 monitorowania i sterowania, który obejmuje wszystkie warstwy przepływu danych: od
-urządzeń końcowych, przez bramki, serwer sieciowy, aż po interfejs webowy oraz
-interfejs wiersza poleceń.
+urządzeń końcowych, przez bramki, serwer sieciowy i aplikacyjny, aż po platformę IoT.
 
 Za najbardziej istotne osiągnięcie zespołu uznajemy połączenie dalekiego zasięgu z
 działającą w obu kierunkach automatyką bazującą na silniku reguł sterowanym
 zdarzeniami. W testach w terenie otwartym uzyskano zasięg transmisji ponad 5 km,
 przekraczający założony na wstępie cel odległości.
 
-Uzyskane rezultaty potwierdzają, że wytworzony system odpowiada potrzebom rolnictwa
-i innych powiązanych sektorów, zapewniając energooszczędne monitorowanie, sterowanie
-i automatyzowanie procesów na rozległych obszarach bez dostępu do infrastruktury
-sieciowej i energetycznej.
+Uzyskane rezultaty potwierdzają, że wytworzony system zapewnia energooszczędne 
+monitorowanie, sterowanie i automatyzowanie procesów na rozległych obszarach 
+bez dostępu do infrastruktury sieciowej i energetycznej. 
 
 #bibliography("bibliography.bib", full: true)
 
