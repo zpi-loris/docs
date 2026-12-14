@@ -383,8 +383,9 @@ czasie przedstawia wykres na @natezenie[rysunku].
   ]<natezenie>
 ]
 
-Analizowany układ wykorzystuje aktuator, który ze względu na swoją
-specyfikę znacząco zwiększa średnie natężenie prądu. Po wykluczeniu z obliczeń
+Analizowany układ wykorzystuje aktuator, który ze względu na swoją specyfikę
+znacząco zwiększa średnie natężenie prądu (widoczne na diagramie poziomy
+powyżej 0.8 $"mA"$). Po wykluczeniu z obliczeń
 okresów pracy pompy uzyskano średnie natężenie#footnote[Pomiary zostały wykonane
   dla bardzo wysokiej częstotliwości raportowania (co 30 sekund), co powoduje
   znaczące zawyżenie wyniku. Wraz ze zmniejszaniem częstotliwości,
