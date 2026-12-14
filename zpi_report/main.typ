@@ -214,6 +214,7 @@ sukcesem -- uruchomieniem akcji. Dostępne są warunki oparte na:
 - danych z czujników, tj. ostatnich znanych wartościach odczytów ("w przedziale", "(nie)równa $x$"),
 - okresach czasu ("przed" i/lub "po" określonej godzinie, zakresy dzień/noc).
 
+#pagebreak()
 == Urządzenia końcowe
 W ramach projektu wytworzony został framework do tworzenia oprogramowania dla
 urządzeń końcowych zgodnego z pełnym systemem _loris_. Framework oparty jest na
@@ -448,9 +449,9 @@ systemu. Do najważniejszych z nich należą:
   systemem.
 - Aplikacja mobilna z platformą IoT.
 - Rozbudowa automatyzacji o dodatkowe warunki, wyzwalacze i akcje, w tym:
-    - wyzwalacze czasowe typu _CRON_,
-    - warunki agregujące dane z wielu pomiarów,
-    - warunki logiczne (AND/OR).
+  - wyzwalacze czasowe typu _CRON_,
+  - warunki agregujące dane z wielu pomiarów,
+  - warunki logiczne (AND/OR).
 - Umożliwienie przekazywania danych z platformy IoT do systemów zewnętrznych
   poprzez proxy MQTT.
 - Telemetria czasu rzeczywistego przez WebSockety
