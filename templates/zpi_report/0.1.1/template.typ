@@ -73,6 +73,23 @@
   set math.equation(numbering: "(1)")
   show math.equation: set text(weight: 400)
 
+  // Nice background for code samples
+  show raw.where(block: true): it => {
+    let i = 0
+    set par(justify: false)
+    grid(
+      columns: (100%, 100%),
+      column-gutter: -100%,
+      align: left + top,
+      block(width: 100%, inset: 1em, for line in it.text.split("\n") {
+        i += 1
+        box(width: 0pt, align(right, str(i) + h(2em)))
+        linebreak()
+      }),
+      block(fill: luma(248), stroke: 1pt + black, width: 100%, inset: 1em, it),
+    )
+  }
+
   set heading(numbering: (..n) => if n.pos().len() <= 3 { numbering("1.1.1", ..n) })
   show heading.where(level: 1): it => block(
     width: 100%,
@@ -89,23 +106,13 @@
     },
   )
 
-  show heading.where(level: 2): it => block(above: 19.5pt, below: 11.5pt, sticky: true, {
-    set par(first-line-indent: 0pt, justify: false)
-    set text(size: 12pt, weight: 700)
-    if it.numbering != none [#counter(heading).display(it.numbering)#h(1em)]
-    it.body
-  })
-
-  show heading.where(level: 3): it => {
-    block(above: 19pt, below: 0pt, height: 0pt)[]
-    text(weight: 700, it.body)
-    h(1em)
-  }
-
-  show heading.where(level: 4): it => {
-    block(above: 19pt, below: 0pt, height: 0pt)[]
-    text(weight: 700, it.body)
-    h(1em)
+  show heading: it => {
+    if it.level >= 3 {
+      set par(justify: true, first-line-indent: 0pt)
+      text(12pt, fill: black, weight: "bold", [#block([#it.body #linebreak()])])
+    } else {
+      it
+    }
   }
 
   set list(indent: 17pt, body-indent: 5.1pt, spacing: 12.9pt, marker: [•])
