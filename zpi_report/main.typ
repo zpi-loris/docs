@@ -352,7 +352,7 @@ LoRaWAN@lorawan_spec.
 ]
 
 // TODO: wymyślić lepszą nazwę
-== Aplikacja
+== Platforma IoT
 
 Dostęp do funkcjonalności platformy zapewniają dwie aplikacje klienckie: interfejs
 wiersza poleceń oraz graficzny interfejs webowy. Oba klienty umożliwiają
