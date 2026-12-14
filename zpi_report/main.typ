@@ -116,13 +116,13 @@ użytkowników.
 
 == Automatyzacje
 
-System umożliwia automatyzowanie działań urządzeń brzegowych. Reguły zapisywane
-są w języku YAML i aplikowane poprzez klienta CLI lub interfejs webowy.
-Automatyzacje składają się z list wyzwalaczy, dodatkowych warunków oraz akcji.
-Przykładowa reguła została przedstawiona na @automatyzacja[listingu]. System
-zapewnia szczegółową walidacje reguł sprawdzając poprawność nazw urządzeń oraz
-wartości określanych przy funkcjach/czujnikach. Klient webowy dba również o
-poprawność składni YAML
+System umożliwia automatyzowanie działania urządzeń brzegowych. Reguły
+zapisywane są w języku YAML i aplikowane poprzez klienta CLI lub interfejs
+webowy. Automatyzacje składają się z list wyzwalaczy, dodatkowych warunków oraz
+akcji. Przykładowa reguła została przedstawiona na @automatyzacja[listingu].
+Zaimplementowano szczegółową walidację która sprawdza poprawność nazw urządzeń
+oraz wartości określanych przy funkcjach i czujnikach. Klient webowy dba
+również o poprawność składni YAML.
 
 #figure(
   caption: [Przykładowa reguła automatyzacja zapisana w YAML],
@@ -155,8 +155,8 @@ poprawność składni YAML
 
 === Akcje
 W ramach akcji możliwe jest uruchamianie funkcji urządzeń brzegowych
-(aktuatorów) a także integracja z innymi systemami poprzez zapytania HTTP (np.
-powiadomienia push HTTP). Wszystkie akcje z listy są uruchamiane jednocześnie a
+(aktuatorów), a także integracja z innymi systemami poprzez zapytania HTTP (np.
+powiadomienia push HTTP). Wszystkie akcje z listy są uruchamiane jednocześnie, a
 powodzenie każdej z nich zapisywane w dzienniku.
 
 === Wyzwalacze
@@ -164,14 +164,14 @@ Każdy z listy może niezależnie od innych uruchomić automatyzację. Dostępne
 oparte na:
 - danych z czujników ("nowa wartość", "zmiana w przedziale", "przekroczenie
   progu"),
-- zmianach czasu ("o określonej godzinie")
+- zmianach czasu ("o określonej godzinie").
 
 === Dodatkowe warunki
-Możliwa jest budowa złożonej logiki biznesowej w regułach za pomocą dodatkowych
-warunków. Każdy z listy musi zostać spełniony aby automatyzacja zakończyła sie
-sukcesem (aby uruchomiono akcje). Dostępne są warunki oparte na:
-- danych z czujników, t.j. ostatnich znanych wartości odczytów ("w przedziale", "(nie)równa $x$")
-- okresach czasu ("przed" i/lub "po" określonej godzinie, zakresy dzień/noc)
+Możliwa jest budowa złożonej logiki biznesowej za pomocą dodatkowych
+warunków. Każdy z listy musi zostać spełniony aby automatyzacja zakończyła się
+sukcesem -- uruchomieniem akcji. Dostępne są warunki oparte na:
+- danych z czujników, t.j. ostatnich znanych wartości odczytów ("w przedziale", "(nie)równa $x$"),
+- okresach czasu ("przed" i/lub "po" określonej godzinie, zakresy dzień/noc).
 
 == Urządzenia końcowe
 W ramach projektu wytworzony został framework do tworzenia oprogramowania dla
