@@ -438,7 +438,7 @@ monitorowanie, sterowanie i automatyzowanie procesów na rozległych obszarach
 bez dostępu do infrastruktury sieciowej i energetycznej.
 
 = Kierunki rozwoju
-W trakcie tworzeniu projektu dostrzeżono wiele możliwości na dalszy rozwój
+W trakcie tworzenia projektu dostrzeżono wiele możliwości na dalszy rozwój
 systemu. Do najważniejszych z nich należą:
 - Umożliwienie zdalnej konfiguracji urządzenia w systemie, w tym interwały
   pomiarów z sensorów, włączanie i wyłączanie poszczególnych funkcjonalności
