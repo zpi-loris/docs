@@ -18,7 +18,7 @@
     komunikacji w standardzie LoRaWAN: od urządzeń końcowych, przez bramki,
     serwer, aż po aplikację kliencką oraz jej interfejs. Efektem wytworzonego
     systemu jest udostępnienie możliwości monitorowania oraz automatyzacji na
-    dużych dystansach (ok. 3 km), co pozwala na efektywniejszą kontrolę nad
+    dużych dystansach (ok. 5 km), co pozwala na efektywniejszą kontrolę nad
     uprawami oraz oszczędność czasu i środków. System jest otwarty oraz
     agnostyczny względem urządzeń końcowych, co pozwala na jego wykorzystanie w
     rozmaitych obszarach - nie tylko w rolnictwie.],
@@ -47,8 +47,8 @@ komórkowe wymagają abonamentu i zużywają więcej energii, co utrudnia zasila
 urządzeń z baterii lub niewielkiego panelu słonecznego. Odpowiedzią na te
 ograniczenia jest modulacja LoRa, która umożliwia przesyłanie niewielkich
 ilości danych na duże odległości przy bardzo niskim poborze energii. Na jej
-bazie powstał protokół LoRaWAN, opisujący całą ścieżkę komunikacji: od
-urządzeń końcowych, przez bramki, aż po serwer sieciowy i aplikację kliencką.
+bazie powstał protokół LoRaWAN, opisujący całą ścieżkę komunikacji: od urządzeń
+końcowych, przez bramki, serwer sieciowy i aplikacyjny aż po platformę IoT.
 
 Celem projektu było opracowanie systemu opartego na LoRaWAN i otwartym
 oprogramowaniu, który:
@@ -149,7 +149,7 @@ użytkowników.
   supplement: [Diagram],
   image(
     "assets/diagram_kontenerów_loris.svg",
-    width: 110%,
+    width: 96%,
   ),
 )<architektura>
 
@@ -263,13 +263,6 @@ Celem tego urządzenia jest monitorowanie parametrów środowiskowych roślin, a
 na ich podstawie system mógł podejmować decyzje, jak np. automatyzacja
 podlewania.
 
-#align(center)[
-  #figure(supplement: [Rysunek], caption: [Schemat elektroniczny monitora
-    roślin])[
-    #image("assets/plant_monitor_schematic.pdf", width: 80%)
-  ]
-]
-
 Urządzenie udostępnia dane z następujących podzespołów:
 - czujnika temperatury otoczenia,
 - sondy temperatury gleby,
@@ -293,20 +286,12 @@ technologii druku 3D.
   ]<obudowa_monitor>
 ]
 
+#pagebreak()
 ==== Irygator roślin
 Główną odpowiedzialnością tego urządzenia jest irygacja roślin za pomocą pompy
 perystaltycznej w sposób zautomatyzowany przez system. Jego praca jest ściśle
 powiązana z monitorem roślin -- na podstawie mierzonych przez niego warunków
 środowiskowych silnik automatyzacji podejmuje decyzje o podlewaniu.
-
-#align(center)[
-  #figure(
-    supplement: [Rysunek],
-    caption: [Schemat elektroniczny irygatora roślin],
-  )[
-    #image("assets/plant_irrigator_schematic.pdf", width: 80%)
-  ]
-]
 
 Układ udostępnia tylko stan pompy i zapewnia jedynie możliwość uruchomienia jej
 na określony czas. Do urządzenia, podobnie jak w przypadku monitora, również
@@ -375,6 +360,27 @@ zarządzanie urządzeniami końcowymi i automatyzacjami oraz uruchamianie elemen
 wykonawczych. Klient webowy zapewnia dodatkowo z poziomu przeglądarki graficzną
 prezentację pomiarów w postaci wykresów.
 
+#figure(
+  ```
+  usage: loris [-h] {device,devices,automations,validate,apply,users} ...
+
+  Use this tool to communicate with the running loris client.
+
+  positional arguments:
+    {device,devices,automations,validate,apply,users}
+                          Subcommand help
+      device              Device submenu
+      devices             List devices
+      automations         List automations
+      validate            Validate the automation file
+      apply               Apply the automation file
+      users               Users submenu
+
+  options:
+    -h, --help            show this help message and exit
+  ```,
+  caption: [Lista możliwości klienta CLI],
+)
 // TODO: tutaj można ewentualnie zamieścić ekran np. ekran aktywnych urządzeń interfejsu webowego jeśli wystarczy miejsca
 
 #pagebreak()
@@ -403,7 +409,7 @@ Zmierzono również natężenie prądu dla układu irygatora roślin. Zmiany nat
 czasie przedstawia wykres na @natezenie[rysunku].
 #align(center)[
   #figure(caption: [Wykres natężenia prądu w czasie dla irygatora roślin])[
-    #image("assets/natezenie_pradu_irygator.png")
+    #image("assets/natezenie_pradu_irygator.png", height: 22%)
   ]<natezenie>
 ]
 
@@ -434,6 +440,8 @@ monitorowanie, sterowanie i automatyzowanie procesów na rozległych obszarach
 bez dostępu do infrastruktury sieciowej i energetycznej.
 
 = Kierunki rozwoju
+W trakcie tworzeniu projektu dostrzeżono wiele możliwości na dalszy rozwój
+systemu. Do najważniejszych z nich należą:
 - Umożliwienie zdalnej konfiguracji urządzenia w systemie, w tym interwały
   pomiarów z sensorów, włączanie i wyłączanie poszczególnych funkcjonalności
   urządzenia.
@@ -441,6 +449,11 @@ bez dostępu do infrastruktury sieciowej i energetycznej.
 - Integracja gotowych urządzeń brzegowych od certyfikowanych producentów z
   systemem.
 - Aplikacja mobilna z platformą IoT.
+- Dalszy rozwój automatyzacji o dodatkowe warunki, wyzwalacze lub akcje, w tym:
+  - wyzwalacz czasowy typu CRON,
+  - warunki agregujące dane z wielu pomiarów, warunki binarne AND/OR.
+- Udostępnienie integracji z innymi systemami poprzez proxy MQTT
+- Telemetria czasu rzeczywistego przez WebSockety
 
 #bibliography("bibliography.bib", full: true)
 
