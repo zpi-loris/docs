@@ -451,7 +451,8 @@ systemu. Do najważniejszych z nich należą:
     - wyzwalacze czasowe typu _CRON_,
     - warunki agregujące dane z wielu pomiarów,
     - warunki logiczne (AND/OR).
-- Udostępnienie integracji z innymi systemami poprzez proxy MQTT
+- Umożliwienie przekazywania danych z platformy IoT do systemów zewnętrznych
+  poprzez proxy MQTT.
 - Telemetria czasu rzeczywistego przez WebSockety
 
 #bibliography("bibliography.bib", full: true)
