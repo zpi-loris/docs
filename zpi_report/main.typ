@@ -61,6 +61,7 @@ oprogramowaniu, który:
   także poza rolnictwem.
 
 
+#pagebreak()
 = Prace związane z tematem
 Dostępne na rynku systemy zdalnej rozproszonej automatyki opierają się w
 większości na technologiach krótkodystansowych (np. Bluetooth LE, ZigBee) lub
@@ -121,7 +122,7 @@ formacie Protobuf@viotti2022benchmark.
     ]),
 )
 
-
+#pagebreak()
 == Główne założenia i ograniczenia projektowe
 Protokół LoRaWAN w Europie wykorzystuje nielicencjonowane pasmo radiowe 868
 MHz@lorawan_spec. Zgodnie z prawem urządzenia mogą nadawać tylko przez
@@ -148,7 +149,7 @@ użytkowników.
   supplement: [Diagram],
   image(
     "assets/diagram_kontenerów_loris.svg",
-    width: 96%,
+    width: 110%,
   ),
 )<architektura>
 
@@ -214,6 +215,7 @@ sukcesem -- uruchomieniem akcji. Dostępne są warunki oparte na:
 - danych z czujników, tj. ostatnich znanych wartościach odczytów ("w przedziale", "(nie)równa $x$"),
 - okresach czasu ("przed" i/lub "po" określonej godzinie, zakresy dzień/noc).
 
+#pagebreak()
 == Urządzenia końcowe
 W ramach projektu wytworzony został framework do tworzenia oprogramowania dla
 urządzeń końcowych zgodnego z pełnym systemem _loris_. Framework oparty jest na
@@ -284,7 +286,6 @@ technologii druku 3D.
   ]<obudowa_monitor>
 ]
 
-#pagebreak()
 ==== Irygator roślin
 Główną odpowiedzialnością tego urządzenia jest irygacja roślin za pomocą pompy
 perystaltycznej w sposób zautomatyzowany przez system. Jego praca jest ściśle
@@ -304,7 +305,7 @@ została zaprojektowana obudowa.
     )
   ]<obudowa_irygatora>
 ]
-
+#pagebreak()
 ==== Inteligentny paszownik
 Prototyp inteligentnego paszownika odpowiada za dozowanie paszy lub dowolnego
 innego pożywienia za pomocą silnika serwo wpiętego w mechanizm wirnika
@@ -316,7 +317,7 @@ pożywienia znajduje się na punkcie żywienia.
     #grid(
       columns: 2,
       gutter: 1em,
-      image("assets/paszownik.webp", height: 35%), image("assets/paszownik_uklad.webp", height: 35%),
+      image("assets/paszownik.webp", height: 30%), image("assets/paszownik_uklad.webp", height: 30%),
     )
   ]
 ]
@@ -399,7 +400,7 @@ pomiaru ze strony #link("https://www.ve2dbe.com/rmonline_s.asp").
 #align(center)[
   #figure(caption: [Profil wysokościowy pomiaru zasięgu transmisji LoRaWAN na
     odcinku $5.31 "km"$])[
-    #image("assets/mapa_testy_zasiegu.jpg")
+    #image("assets/mapa_testy_zasiegu.jpg", height: 17%)
   ]<profil_wysokosciowy>
 ]
 
@@ -407,7 +408,7 @@ Zmierzono również natężenie prądu dla układu irygatora roślin. Zmiany nat
 czasie przedstawia wykres na @natezenie[rysunku].
 #align(center)[
   #figure(caption: [Wykres natężenia prądu w czasie dla irygatora roślin])[
-    #image("assets/natezenie_pradu_irygator.png", height: 22%)
+    #image("assets/natezenie_pradu_irygator.png", height: 20%)
   ]<natezenie>
 ]
 
