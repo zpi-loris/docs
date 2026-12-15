@@ -214,7 +214,6 @@ sukcesem -- uruchomieniem akcji. Dostępne są warunki oparte na:
 - danych z czujników, tj. ostatnich znanych wartościach odczytów ("w przedziale", "(nie)równa $x$"),
 - okresach czasu ("przed" i/lub "po" określonej godzinie, zakresy dzień/noc).
 
-#pagebreak()
 == Urządzenia końcowe
 W ramach projektu wytworzony został framework do tworzenia oprogramowania dla
 urządzeń końcowych zgodnego z pełnym systemem _loris_. Framework oparty jest na
