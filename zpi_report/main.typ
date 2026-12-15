@@ -400,7 +400,7 @@ pomiaru ze strony #link("https://www.ve2dbe.com/rmonline_s.asp").
 #align(center)[
   #figure(caption: [Profil wysokościowy pomiaru zasięgu transmisji LoRaWAN na
     odcinku $5.31 "km"$])[
-    #image("assets/mapa_testy_zasiegu.jpg", height: 17%)
+    #image("assets/mapa_testy_zasiegu.jpg", height: 16%)
   ]<profil_wysokosciowy>
 ]
 
@@ -408,7 +408,7 @@ Zmierzono również natężenie prądu dla układu irygatora roślin. Zmiany nat
 czasie przedstawia wykres na @natezenie[rysunku].
 #align(center)[
   #figure(caption: [Wykres natężenia prądu w czasie dla irygatora roślin])[
-    #image("assets/natezenie_pradu_irygator.png", height: 20%)
+    #image("assets/natezenie_pradu_irygator.png", height: 22%)
   ]<natezenie>
 ]
 
