@@ -18,10 +18,10 @@
     komunikacji w standardzie LoRaWAN: od urządzeń końcowych, przez bramki,
     serwer, aż po aplikację kliencką oraz jej interfejs. Efektem wytworzonego
     systemu jest udostępnienie możliwości monitorowania oraz automatyzacji na
-    dużych dystansach (ok. 3 km), co pozwala na efektywniejszą kontrolę nad
+    dalekich dystansach (ok. 5 km), co pozwala na efektywniejszą kontrolę nad
     uprawami oraz oszczędność czasu i środków. System jest otwarty oraz
     agnostyczny względem urządzeń końcowych, co pozwala na jego wykorzystanie w
-    rozmaitych obszarach - nie tylko w rolnictwie.],
+    rozmaitych obszarach -- nie tylko w rolnictwie.],
   authors: (
     "Wojciech Burda",
     "Tomasz Gadziński",
@@ -47,8 +47,8 @@ komórkowe wymagają abonamentu i zużywają więcej energii, co utrudnia zasila
 urządzeń z baterii lub niewielkiego panelu słonecznego. Odpowiedzią na te
 ograniczenia jest modulacja LoRa, która umożliwia przesyłanie niewielkich
 ilości danych na duże odległości przy bardzo niskim poborze energii. Na jej
-bazie powstał protokół LoRaWAN, opisujący całą ścieżkę komunikacji: od
-urządzeń końcowych, przez bramki, aż po serwer sieciowy i aplikację kliencką.
+bazie powstał protokół LoRaWAN, opisujący całą ścieżkę komunikacji: od urządzeń
+końcowych, przez bramki, serwer sieciowy i aplikacyjny aż po platformę IoT.
 
 Celem projektu było opracowanie systemu opartego na LoRaWAN i otwartym
 oprogramowaniu, który:
@@ -61,13 +61,13 @@ oprogramowaniu, który:
   także poza rolnictwem.
 
 
+#pagebreak()
 = Prace związane z tematem
 Dostępne na rynku systemy zdalnej rozproszonej automatyki opierają się w
 większości na technologiach krótkodystansowych (np. Bluetooth LE, ZigBee) lub
 energochłonnych (np. 5G, WiFi), które do działania wymagają odpowiedniej
-infrastruktury i stałego źródła zasilania. Rozwiązaniem umożliwiającym
-połączenie energooszczędności z długodystansowym transferem danych jest
-technologia radiowa LoRa oraz oparty na niej protokół komunikacyjny LoRaWAN.
+infrastruktury i stałego źródła zasilania.
+
 Alternatywne technologie LPWAN (ang. _Low-Power Wide-Area Network_), jak np.
 NB-IoT i LTE-M wymagają stałych opłat abonamentowych, ponieważ oparte są na
 sieci komórkowej. Z kolei komercyjne platformy automatyzacji dla rolnictwa (np.
@@ -122,7 +122,7 @@ formacie Protobuf@viotti2022benchmark.
     ]),
 )
 
-
+#pagebreak()
 == Główne założenia i ograniczenia projektowe
 Protokół LoRaWAN w Europie wykorzystuje nielicencjonowane pasmo radiowe 868
 MHz@lorawan_spec. Zgodnie z prawem urządzenia mogą nadawać tylko przez
@@ -215,6 +215,7 @@ sukcesem -- uruchomieniem akcji. Dostępne są warunki oparte na:
 - danych z czujników, tj. ostatnich znanych wartościach odczytów ("w przedziale", "(nie)równa $x$"),
 - okresach czasu ("przed" i/lub "po" określonej godzinie, zakresy dzień/noc).
 
+#pagebreak()
 == Urządzenia końcowe
 W ramach projektu wytworzony został framework do tworzenia oprogramowania dla
 urządzeń końcowych zgodnego z pełnym systemem _loris_. Framework oparty jest na
@@ -228,27 +229,26 @@ szczególnie ważnych w komunikacji bezprzewodowej). Dodatkowo Zephyr oferuje
 wiele gotowych modułów, które można zintegrować z własnym projektem. W ten
 sposób we frameworku _loris_ wykorzystany został m.in. moduł protokołu LoRaWAN.
 Istotną zaletą Zephyra jest także jego ugruntowana pozycja na rynku embedded
-jako jednego z najbezpieczniejszych i najbardziej niezawodnych systemów czasu
+jako jednego z najbardziej niezawodnych systemów czasu
 rzeczywistego@zephyr_turns_10.
 
 === Framework
 W trakcie pisania oprogramowania urządzeń końcowych wyspecjalizowanych dla
-zastosowań rolniczych, podjęliśmy decyzję, aby wytworzyć framework, który
-pozwoli na stosunkowo prostą integrację dowolnych urządzeń końcowych z pełnym
-systemem _loris_. W ten sposób nasz system stał się de facto agnostyczny
-względem urządzeń końcowych i zastosowań w świecie rzeczywistym, co pozwala na
-jego wszechstronne wykorzystanie.
+zastosowań rolniczych, podjęto decyzję, aby wytworzyć framework, który pozwoli
+na stosunkowo prostą integrację dowolnych urządzeń końcowych z pełnym systemem
+_loris_. W ten sposób system stał się de facto agnostyczny względem urządzeń
+końcowych i zastosowań w świecie rzeczywistym, co pozwala na jego wszechstronne
+wykorzystanie.
 
 Aby zintegrować własne urządzenie z systemem _loris_ należy skorzystać z
 zaledwie trzech funkcji udostępnianych przez API frameworku i wypełnić je
 zgodnie z przeznaczeniem własnego urządzenia.
 
 Na szerokości pasma całego systemu komunikacja odbywa się za pomocą Protobufa
--- bardzo _lekkiego_ formatu danych, pozwalającego na serializację
-ustrukturyzowanych danych @protobuf_docs. Wywołując API, framework
-automatycznie serializuje dane do typu Protobuf, po czym przesyła je dalej,
-wykorzystując do tego dalekosiężną technologię radiową *LoRa* oraz protokół
-LoRaWAN.
+-- _lekkiego_ formatu danych, pozwalającego na serializację ustrukturyzowanych
+danych @protobuf_docs. Wywołując API, framework automatycznie serializuje dane
+do typu Protobuf, po czym przesyła je dalej, wykorzystując do tego dalekosiężną
+technologię radiową LoRa oraz protokół LoRaWAN.
 
 === Przykłady urządzeń końcowych
 Aby w pełni przetestować wdrożenie projektu, przygotowane zostały trzy
@@ -262,13 +262,6 @@ własnych urządzeń dla potencjalnych użytkowników systemu.
 Celem tego urządzenia jest monitorowanie parametrów środowiskowych roślin, aby
 na ich podstawie system mógł podejmować decyzje, jak np. automatyzacja
 podlewania.
-
-#align(center)[
-  #figure(supplement: [Rysunek], caption: [Schemat elektroniczny monitora
-    roślin])[
-    #image("assets/plant_monitor_schematic.pdf", width: 80%)
-  ]
-]
 
 Urządzenie udostępnia dane z następujących podzespołów:
 - czujnika temperatury otoczenia,
@@ -299,15 +292,6 @@ perystaltycznej w sposób zautomatyzowany przez system. Jego praca jest ściśle
 powiązana z monitorem roślin -- na podstawie mierzonych przez niego warunków
 środowiskowych silnik automatyzacji podejmuje decyzje o podlewaniu.
 
-#align(center)[
-  #figure(
-    supplement: [Rysunek],
-    caption: [Schemat elektroniczny irygatora roślin],
-  )[
-    #image("assets/plant_irrigator_schematic.pdf", width: 80%)
-  ]
-]
-
 Układ udostępnia tylko stan pompy i zapewnia jedynie możliwość uruchomienia jej
 na określony czas. Do urządzenia, podobnie jak w przypadku monitora, również
 została zaprojektowana obudowa.
@@ -321,7 +305,7 @@ została zaprojektowana obudowa.
     )
   ]<obudowa_irygatora>
 ]
-
+#pagebreak()
 ==== Inteligentny paszownik
 Prototyp inteligentnego paszownika odpowiada za dozowanie paszy lub dowolnego
 innego pożywienia za pomocą silnika serwo wpiętego w mechanizm wirnika
@@ -333,7 +317,7 @@ pożywienia znajduje się na punkcie żywienia.
     #grid(
       columns: 2,
       gutter: 1em,
-      image("assets/paszownik.webp", height: 35%), image("assets/paszownik_uklad.webp", height: 35%),
+      image("assets/paszownik.webp", height: 30%), image("assets/paszownik_uklad.webp", height: 30%),
     )
   ]
 ]
@@ -367,7 +351,7 @@ LoRaWAN@lorawan_spec.
 ]
 
 // TODO: wymyślić lepszą nazwę
-== Aplikacja
+== Platforma IoT
 
 Dostęp do funkcjonalności platformy zapewniają dwie aplikacje klienckie: interfejs
 wiersza poleceń oraz graficzny interfejs webowy. Oba klienty umożliwiają
@@ -375,6 +359,27 @@ zarządzanie urządzeniami końcowymi i automatyzacjami oraz uruchamianie elemen
 wykonawczych. Klient webowy zapewnia dodatkowo z poziomu przeglądarki graficzną
 prezentację pomiarów w postaci wykresów.
 
+#figure(
+  ```
+  usage: loris [-h] {device,devices,automations,validate,apply,users} ...
+
+  Use this tool to communicate with the running loris client.
+
+  positional arguments:
+    {device,devices,automations,validate,apply,users}
+                          Subcommand help
+      device              Device submenu
+      devices             List devices
+      automations         List automations
+      validate            Validate the automation file
+      apply               Apply the automation file
+      users               Users submenu
+
+  options:
+    -h, --help            show this help message and exit
+  ```,
+  caption: [Lista możliwości klienta CLI],
+)
 // TODO: tutaj można ewentualnie zamieścić ekran np. ekran aktywnych urządzeń interfejsu webowego jeśli wystarczy miejsca
 
 #pagebreak()
@@ -395,7 +400,7 @@ pomiaru ze strony #link("https://www.ve2dbe.com/rmonline_s.asp").
 #align(center)[
   #figure(caption: [Profil wysokościowy pomiaru zasięgu transmisji LoRaWAN na
     odcinku $5.31 "km"$])[
-    #image("assets/mapa_testy_zasiegu.jpg")
+    #image("assets/mapa_testy_zasiegu.jpg", height: 16%)
   ]<profil_wysokosciowy>
 ]
 
@@ -403,7 +408,7 @@ Zmierzono również natężenie prądu dla układu irygatora roślin. Zmiany nat
 czasie przedstawia wykres na @natezenie[rysunku].
 #align(center)[
   #figure(caption: [Wykres natężenia prądu w czasie dla irygatora roślin])[
-    #image("assets/natezenie_pradu_irygator.png")
+    #image("assets/natezenie_pradu_irygator.png", height: 22%)
   ]<natezenie>
 ]
 
@@ -434,6 +439,8 @@ monitorowanie, sterowanie i automatyzowanie procesów na rozległych obszarach
 bez dostępu do infrastruktury sieciowej i energetycznej.
 
 = Kierunki rozwoju
+W trakcie tworzenia projektu dostrzeżono wiele możliwości na dalszy rozwój
+systemu. Do najważniejszych z nich należą:
 - Umożliwienie zdalnej konfiguracji urządzenia w systemie, w tym interwały
   pomiarów z sensorów, włączanie i wyłączanie poszczególnych funkcjonalności
   urządzenia.
@@ -441,6 +448,13 @@ bez dostępu do infrastruktury sieciowej i energetycznej.
 - Integracja gotowych urządzeń brzegowych od certyfikowanych producentów z
   systemem.
 - Aplikacja mobilna z platformą IoT.
+- Rozbudowa automatyzacji o dodatkowe warunki, wyzwalacze i akcje, w tym:
+  - wyzwalacze czasowe typu _CRON_,
+  - warunki agregujące dane z wielu pomiarów,
+  - warunki logiczne (AND/OR).
+- Umożliwienie przekazywania danych z platformy IoT do systemów zewnętrznych
+  poprzez proxy MQTT.
+- Telemetria czasu rzeczywistego przez WebSockety
 
 #bibliography("bibliography.bib", full: true)
 
